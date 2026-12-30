@@ -20,7 +20,7 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **Why MVVM?** View models are plain classes, so a test can check "a tired runner sees Rest today" without opening a screen. The cost is an extra file for most screens.
 
-**Why is the engine a struct with one function?** The same input always gives the same answer, with no hidden state or clock. That makes it possible to test 41,472 combinations of runner, recovery and check-in and check that none suggests an unsafe run.
+**Why is the engine a struct with one function?** The same input always gives the same answer, with no hidden state or clock. That makes it possible to test 27,648 combinations of runner, recovery and check-in and check that none suggests an unsafe run.
 
 **What is the hardest bug you designed around?** Health data changes during the day. If the app only looked at the latest guidance, a run could change the advice and cost the runner their stamp. So it saves the morning's suggestion and judges the stamp against that.
 
