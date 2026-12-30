@@ -1,0 +1,40 @@
+import Foundation
+
+public struct Stamp: Codable, Hashable, Sendable {
+    public enum Source: String, Codable, Sendable { case run, walk, strength, lesson }
+    public var day: Day
+    public var source: Source
+    public init(day: Day, source: Source) {
+        self.day = day
+        self.source = source
+    }
+}
+
+public struct EarnedPostcard: Codable, Hashable, Sendable, Identifiable {
+    public var id: String
+    public var day: Day
+    public init(id: String, day: Day) {
+        self.id = id
+        self.day = day
+    }
+}
+
+/// What the app creates and may sync through iCloud.
+/// Heart rate, sleep, symptoms and fitness scores must never be added here:
+/// App Store guideline 5.1.3 bars personal health information from iCloud.
+public struct RunnerProfile: Codable, Equatable, Sendable {
+    public enum Detail: String, Codable, CaseIterable, Sendable { case automatic, simple, full }
+
+    public var goal: Goal?
+    public var stage: Stage = .runWalk
+    /// The next session in the run and walk plan.
+    public var planPosition = 0
+    public var stageStarted: Day?
+    public var detail: Detail = .automatic
+    public var hasSeenNumbersNote = false
+    public var stamps: [Stamp] = []
+    public var postcards: [EarnedPostcard] = []
+    public var lessonsRead: [String] = []
+
+    public init(goal: Goal? = nil) { self.goal = goal }
+}

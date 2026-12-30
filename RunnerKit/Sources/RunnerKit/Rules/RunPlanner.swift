@@ -1,0 +1,104 @@
+import Foundation
+
+/// Decides what a run looks like. Whether to run at all is the guidance engine's job.
+public struct RunPlanner: Sendable {
+    public var settings: GuidanceSettings
+    public init(settings: GuidanceSettings = .init()) { self.settings = settings }
+
+    /// Nine weeks, three runs a week, based on the NHS Couch to 5K plan.
+    public static let runWalkPlan: [PlannedRun] = {
+        func session(_ blocks: [Block]) -> PlannedRun {
+            let nonstop = blocks.count == 1 && blocks[0].times == 1 && blocks[0].segments.count == 1
+            return PlannedRun(name: nonstop ? "Easy run" : "Run and walk", blocks: blocks)
+        }
+        func line(_ parts: Segment...) -> [Block] { [Block(parts)] }
+        let week1 = session([Block([Segment(.run, 1), Segment(.walk, 1.5)], times: 8)])
+        let week2 = session([Block([Segment(.run, 1.5), Segment(.walk, 2)], times: 6)])
+        let week3 = session([Block([Segment(.run, 1.5), Segment(.walk, 1.5), Segment(.run, 3), Segment(.walk, 3)], times: 2)])
+        let week4 = session(line(Segment(.run, 3), Segment(.walk, 1.5), Segment(.run, 5), Segment(.walk, 2.5),
+                                 Segment(.run, 3), Segment(.walk, 1.5), Segment(.run, 5)))
+        let nonstop = { (minutes: Double) in session(line(Segment(.run, minutes))) }
+        return [week1, week1, week1, week2, week2, week2, week3, week3, week3, week4, week4, week4,
+                session(line(Segment(.run, 5), Segment(.walk, 3), Segment(.run, 5), Segment(.walk, 3), Segment(.run, 5))),
+                session(line(Segment(.run, 8), Segment(.walk, 5), Segment(.run, 8))),
+                nonstop(20),
+                session(line(Segment(.run, 5), Segment(.walk, 3), Segment(.run, 8), Segment(.walk, 3), Segment(.run, 5))),
+                session(line(Segment(.run, 10), Segment(.walk, 3), Segment(.run, 10))),
+                nonstop(25), nonstop(25), nonstop(25), nonstop(25),
+                nonstop(28), nonstop(28), nonstop(28),
+                nonstop(30), nonstop(30), nonstop(30)]
+    }()
+
+    static func easy(_ minutes: Double) -> PlannedRun {
+        PlannedRun(name: "Easy run", blocks: [Block([Segment(.run, minutes)])])
+    }
+
+    public func next(_ profile: RunnerProfile, log: TrainingLog, history: HealthHistory, today: Day) -> PlannedRun {
+        switch profile.stage {
+        case .runWalk:
+            return Self.runWalkPlan[min(max(profile.planPosition, 0), Self.runWalkPlan.count - 1)]
+        case .steady:
+            return Self.easy(capped(30, log: log, today: today))
+        case .build:
+            let hadKeyRun = log.results.contains { $0.run.style.isHard && today - $0.day <= settings.weekLookbackDays }
+            if !hadKeyRun, let key = keyRun(profile.goal, log: log, history: history, today: today) { return key }
+            return Self.easy(capped(30, log: log, today: today))
+        }
+    }
+
+    /// The same run as last time, or an easier one after a long break.
+    public func repeating(_ profile: RunnerProfile, log: TrainingLog, history: HealthHistory, daysSinceRun: Int?, today: Day) -> PlannedRun {
+        if let days = daysSinceRun, days >= settings.stepBackAfterDaysOff {
+            guard profile.stage == .runWalk else { return Self.easy(25) }
+            return Self.runWalkPlan[max(0, profile.planPosition - 1 - settings.stepBackSessions)]
+        }
+        // A repeat day exists to ease off, so it never repeats a faster or longer run.
+        if let last = log.results.last?.run, !last.style.isHard { return last }
+        return profile.stage == .runWalk
+            ? Self.runWalkPlan[max(0, min(profile.planPosition, Self.runWalkPlan.count) - 1)]
+            : Self.easy(capped(30, log: log, today: today))
+    }
+
+    private func keyRun(_ goal: Goal?, log: TrainingLog, history: HealthHistory, today: Day) -> PlannedRun? {
+        switch goal {
+        case .firstFiveK:
+            let done = log.results.contains { $0.isNonstopFiveK }
+            return done ? nil : longer(log: log, today: today)
+        case .runFarther:
+            return longer(log: log, today: today)
+        case .getFitter:
+            return PlannedRun(name: "Faster run", style: .faster, blocks: [
+                Block([Segment(.run, 9)]),
+                Block([Segment(.quick, 1), Segment(.run, 2)], times: 6),
+                Block([Segment(.run, 3)]),
+            ])
+        case .stayActive, nil:
+            return nil
+        }
+    }
+
+    private func longer(log: TrainingLog, today: Day) -> PlannedRun {
+        let minutes = limit(log: log, today: today)
+        return PlannedRun(name: "Longer run", style: .longer, blocks: [Block([Segment(.run, minutes)])])
+    }
+
+    /// No run may be more than 10% longer than the longest in the past 30 days.
+    private func limit(log: TrainingLog, today: Day) -> Double {
+        let longest = log.longestNonstop(from: today.adding(-30), through: today.adding(-1))
+        return ((longest > 0 ? longest : 25) * settings.longestRunIncrease + 0.0001).rounded(.down)
+    }
+
+    private func capped(_ minutes: Double, log: TrainingLog, today: Day) -> Double {
+        min(minutes, limit(log: log, today: today))
+    }
+}
+
+extension RunResult {
+    /// True only for a run with no walking whose running part must have covered 5 km.
+    /// The recorded distance includes the warm-up and cool-down walks, so allow for them.
+    public var isNonstopFiveK: Bool {
+        guard finishedEveryPart, !run.hasWalkBreaks, let kilometers else { return false }
+        let walked = (run.warmup + run.cooldown) * 0.1  // 6 km an hour, a brisk walk
+        return kilometers - walked >= 5
+    }
+}

@@ -1,0 +1,14 @@
+// Change these three lines to make the app yours. Everything else follows from them.
+APP_ID = com.example.postcardruns
+APP_DISPLAY_NAME = Postcard Runs
+// Your team's 10-character ID. Leave it empty and pick your team in Xcode instead, if you prefer.
+DEVELOPMENT_TEAM =
+
+// Syncing through iCloud needs a paid Apple Developer membership.
+// To turn it on, set ICLOUD_SYNC to YES and use the second entitlements file.
+ICLOUD_SYNC = NO
+APP_ENTITLEMENTS = Config/App.entitlements
+// APP_ENTITLEMENTS = Config/App-iCloud.entitlements
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1

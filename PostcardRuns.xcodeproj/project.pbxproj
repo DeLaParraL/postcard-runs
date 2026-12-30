@@ -1,0 +1,855 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0253552A4567AFD612001159 /* WorkoutPlanBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FECFC28BF0B49166553009E /* WorkoutPlanBuilder.swift */; };
+		03BEB9960197781F1996139A /* Shared.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 478F6066F1190B7C1B536A62 /* Shared.xcassets */; };
+		09183670EAD87461835653BB /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00EA41A7B8B465529DDA592 /* Theme.swift */; };
+		0BCB47475EFCFD7610F790E3 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9F88A9C776DA3584C20C37 /* TodayView.swift */; };
+		0CA3E22C60DE8C43557586FA /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DE6D34B1991A88C5D92F141D /* BarlowCondensed-Bold.ttf */; };
+		0CAACFA5366067D915B922C8 /* Shared.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 478F6066F1190B7C1B536A62 /* Shared.xcassets */; };
+		0DF76D0B0830B09C9828A507 /* WorkoutPlanBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FECFC28BF0B49166553009E /* WorkoutPlanBuilder.swift */; };
+		2358640070FDBFB9A675ABB1 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00EA41A7B8B465529DDA592 /* Theme.swift */; };
+		26235C04044DA490A162B9E3 /* RunnerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0BA010CAC643AF61924F1365 /* RunnerKit */; };
+		29EA81F6631C808F358845F5 /* LogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1BA2930F0DC8191FEB6783 /* LogStore.swift */; };
+		2A3E4033A20A491C856F57A5 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C3897D801EA6D02231863B2 /* RootView.swift */; };
+		2B035DDA9AE636FBAEF267B3 /* PostcardRunsWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 954E594B0D0AA1C1E0ABD844 /* PostcardRunsWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2C2CD59B5F5E756BB3FC5272 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 29AE69B9302F522129C36555 /* PrivacyInfo.xcprivacy */; };
+		4483C3FE170362F068CC58BD /* PostcardRunsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFD4E3FBB56D132EB4CE7C80 /* PostcardRunsApp.swift */; };
+		44A969CC47435B4613C87B7A /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DE6D34B1991A88C5D92F141D /* BarlowCondensed-Bold.ttf */; };
+		46EBF64674A2BEA42F9C4D57 /* SnapshotPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7725A8BAE052BAF1EF32488A /* SnapshotPublisher.swift */; };
+		60C80E437C893C6984823B0E /* SharedStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1150747567EBEBFD324D9562 /* SharedStorage.swift */; };
+		6BF5A9C2C18716B0F6BF1237 /* RunnerKit in Frameworks */ = {isa = PBXBuildFile; productRef = F2586E3F35D5D00C287201EA /* RunnerKit */; };
+		6D05EA139F6CF784AB78CD36 /* SetupViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E704833F0F1652E14945E6 /* SetupViews.swift */; };
+		7157BB92B1FBBBFBAF1C5791 /* Watch.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E233102F64CA036FD6E226D8 /* Watch.xcassets */; };
+		74746B355C770C8A8D2C22B3 /* PostcardRunsWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C38A7F87BC7692131726EE7E /* PostcardRunsWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		76925BC8E2028850FD5F9A42 /* Shared.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 478F6066F1190B7C1B536A62 /* Shared.xcassets */; };
+		94553D2358A655B21CCFED3B /* LessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F96F0A5965590401703F8BC /* LessonView.swift */; };
+		970154DC3D0395CCF3CD2B45 /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DE6D34B1991A88C5D92F141D /* BarlowCondensed-Bold.ttf */; };
+		A37C81698C4124C9886A9F84 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10AC41BA343515CA8C24358 /* SettingsView.swift */; };
+		A69F4AB220345BCA62898299 /* WatchPlanSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A659F05925B5D16CF8F6C6 /* WatchPlanSender.swift */; };
+		AFA0692743A1035E5B2F6EAB /* App.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1DC59146D0D24C33FC55F184 /* App.xcassets */; };
+		B8C16ADB09EFCF887FAF5BBF /* PostcardRunsWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30FD3D7951A5AC8752A56EC /* PostcardRunsWatchApp.swift */; };
+		BBE5DAA4E253AA2D1897549C /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = A246A01B19365922D0613FA3 /* Components.swift */; };
+		C4E1DB825957608C18A9D78B /* TodayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 730665AD7E35D6424E3CC2CB /* TodayWidget.swift */; };
+		C6C1466A46E2533F8A237B19 /* WatchTodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184BA49CCDE20AFBADE90ECE /* WatchTodayView.swift */; };
+		DDB9DE5C9D64989B98E34B8D /* Widget.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9F6AF9197DCE53C32B936817 /* Widget.xcassets */; };
+		E1EC50001AAC2737CA1A567B /* SharedStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1150747567EBEBFD324D9562 /* SharedStorage.swift */; };
+		E50A59BB3907A4EBE9CC0407 /* HealthKitReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A75EC68644DE4463B16F24 /* HealthKitReader.swift */; };
+		E581CD4485D3402926EFB265 /* SavedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDBB1C8D3BFB111967A3EBC6 /* SavedModels.swift */; };
+		E7A6384F6E4B11BE8F3D0E3C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2ABC2B3367253DE26AB2F66E /* PrivacyInfo.xcprivacy */; };
+		EE5A1B70549B79DA2CED58F0 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B52B43C3E396B9B80D36EEF5 /* ProfileStore.swift */; };
+		F03101423AD6B58FE7DCA126 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00EA41A7B8B465529DDA592 /* Theme.swift */; };
+		F04B467014618398768A71A5 /* RunnerKit in Frameworks */ = {isa = PBXBuildFile; productRef = B8341229631B81402C069EF0 /* RunnerKit */; };
+		F2277B49D806D94F201D2742 /* DaySheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EA11A97678AD343E194A3F1 /* DaySheets.swift */; };
+		F5D887FE3781F5DC19128230 /* OtherTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47C182CAC3A4BD6A0588064D /* OtherTabs.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4D399AEF8C87389DF2D49215 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A3D540C58A0C463D87C0328 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D4CDA37980B62FE62718B684;
+			remoteInfo = PostcardRunsWidget;
+		};
+		AEFE867CC59410B3B1EA49E0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A3D540C58A0C463D87C0328 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E440C32CAEE622BB06479C76;
+			remoteInfo = PostcardRunsWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		18B8A7B7091A4C2FF91AD9C7 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				74746B355C770C8A8D2C22B3 /* PostcardRunsWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2266ACAB9D17820C6CA6D02B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				2B035DDA9AE636FBAEF267B3 /* PostcardRunsWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0066250F8C7DB09A7D3F7A23 /* App-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "App-Info.plist"; sourceTree = "<group>"; };
+		1150747567EBEBFD324D9562 /* SharedStorage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedStorage.swift; sourceTree = "<group>"; };
+		184BA49CCDE20AFBADE90ECE /* WatchTodayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchTodayView.swift; sourceTree = "<group>"; };
+		1C3897D801EA6D02231863B2 /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		1DC59146D0D24C33FC55F184 /* App.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = App.xcassets; sourceTree = "<group>"; };
+		1F7FF70949F2AA36A1E6BBC3 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		1FECFC28BF0B49166553009E /* WorkoutPlanBuilder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutPlanBuilder.swift; sourceTree = "<group>"; };
+		29AE69B9302F522129C36555 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		2ABC2B3367253DE26AB2F66E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		2B9F88A9C776DA3584C20C37 /* TodayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		311D59858D36209C90DDEC57 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		44A640F1B513FFF0EC264ED2 /* PostcardRuns.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PostcardRuns.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		478F6066F1190B7C1B536A62 /* Shared.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Shared.xcassets; sourceTree = "<group>"; };
+		47C182CAC3A4BD6A0588064D /* OtherTabs.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OtherTabs.swift; sourceTree = "<group>"; };
+		599B82474E1071C5CEE00881 /* App-iCloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "App-iCloud.entitlements"; sourceTree = "<group>"; };
+		6EA11A97678AD343E194A3F1 /* DaySheets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DaySheets.swift; sourceTree = "<group>"; };
+		730665AD7E35D6424E3CC2CB /* TodayWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodayWidget.swift; sourceTree = "<group>"; };
+		7725A8BAE052BAF1EF32488A /* SnapshotPublisher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SnapshotPublisher.swift; sourceTree = "<group>"; };
+		92E0FABF1F3A391909F849CE /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		954E594B0D0AA1C1E0ABD844 /* PostcardRunsWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PostcardRunsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9F6AF9197DCE53C32B936817 /* Widget.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Widget.xcassets; sourceTree = "<group>"; };
+		9F96F0A5965590401703F8BC /* LessonView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LessonView.swift; sourceTree = "<group>"; };
+		A00EA41A7B8B465529DDA592 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A14BE7BD4EE5DEB6EF4CFF09 /* Widget-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Widget-Info.plist"; sourceTree = "<group>"; };
+		A246A01B19365922D0613FA3 /* Components.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		A4A1EF01A9200291B1D40F96 /* Watch-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Watch-Info.plist"; sourceTree = "<group>"; };
+		B10AC41BA343515CA8C24358 /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B1A75EC68644DE4463B16F24 /* HealthKitReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthKitReader.swift; sourceTree = "<group>"; };
+		B2E704833F0F1652E14945E6 /* SetupViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetupViews.swift; sourceTree = "<group>"; };
+		B30FD3D7951A5AC8752A56EC /* PostcardRunsWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PostcardRunsWatchApp.swift; sourceTree = "<group>"; };
+		B52B43C3E396B9B80D36EEF5 /* ProfileStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
+		BBFFBBD81C41FA3F618DAC05 /* Base.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		C38A7F87BC7692131726EE7E /* PostcardRunsWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PostcardRunsWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C7A659F05925B5D16CF8F6C6 /* WatchPlanSender.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchPlanSender.swift; sourceTree = "<group>"; };
+		CC15D95816EAC4A529E926E2 /* Widget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
+		CD1BA2930F0DC8191FEB6783 /* LogStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LogStore.swift; sourceTree = "<group>"; };
+		DE6D34B1991A88C5D92F141D /* BarlowCondensed-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "BarlowCondensed-Bold.ttf"; sourceTree = "<group>"; };
+		DFD4E3FBB56D132EB4CE7C80 /* PostcardRunsApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PostcardRunsApp.swift; sourceTree = "<group>"; };
+		E233102F64CA036FD6E226D8 /* Watch.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Watch.xcassets; sourceTree = "<group>"; };
+		EDBB1C8D3BFB111967A3EBC6 /* SavedModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SavedModels.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		29AA145F7D5719F4D121B10C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F04B467014618398768A71A5 /* RunnerKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		528AF03697636421E347FBFF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				26235C04044DA490A162B9E3 /* RunnerKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB2A47F7058EB11EB20516DC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6BF5A9C2C18716B0F6BF1237 /* RunnerKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		217F79C5CF5ACCA1EE9569BE /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				BBFFBBD81C41FA3F618DAC05 /* Base.xcconfig */,
+				0066250F8C7DB09A7D3F7A23 /* App-Info.plist */,
+				A4A1EF01A9200291B1D40F96 /* Watch-Info.plist */,
+				A14BE7BD4EE5DEB6EF4CFF09 /* Widget-Info.plist */,
+				92E0FABF1F3A391909F849CE /* App.entitlements */,
+				599B82474E1071C5CEE00881 /* App-iCloud.entitlements */,
+				CC15D95816EAC4A529E926E2 /* Widget.entitlements */,
+			);
+			name = Config;
+			path = Config;
+			sourceTree = "<group>";
+		};
+		31804AC399650CC2FAC9D2CA /* Assets */ = {
+			isa = PBXGroup;
+			children = (
+				1DC59146D0D24C33FC55F184 /* App.xcassets */,
+				BC5A7C1C6B37204A4BEE37EB /* Fonts */,
+				478F6066F1190B7C1B536A62 /* Shared.xcassets */,
+				E233102F64CA036FD6E226D8 /* Watch.xcassets */,
+				9F6AF9197DCE53C32B936817 /* Widget.xcassets */,
+			);
+			name = Assets;
+			path = Assets;
+			sourceTree = "<group>";
+		};
+		5A8424130382497532955F7B /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				B30FD3D7951A5AC8752A56EC /* PostcardRunsWatchApp.swift */,
+				2ABC2B3367253DE26AB2F66E /* PrivacyInfo.xcprivacy */,
+				184BA49CCDE20AFBADE90ECE /* WatchTodayView.swift */,
+			);
+			name = Watch;
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		5C239C42F0E01FFBA760BA1B /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				730665AD7E35D6424E3CC2CB /* TodayWidget.swift */,
+			);
+			name = Widget;
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		98B1CDEA7E075B654D52E9FB /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B702335A8ABD8EA2B5BAACF7 /* Design */,
+				DFD4E3FBB56D132EB4CE7C80 /* PostcardRunsApp.swift */,
+				29AE69B9302F522129C36555 /* PrivacyInfo.xcprivacy */,
+				D562946B77989DEEF46EE579 /* Screens */,
+				CA369CDC5B10EB1785E515BA /* Services */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		B702335A8ABD8EA2B5BAACF7 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				A246A01B19365922D0613FA3 /* Components.swift */,
+			);
+			name = Design;
+			path = Design;
+			sourceTree = "<group>";
+		};
+		BC5A7C1C6B37204A4BEE37EB /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				DE6D34B1991A88C5D92F141D /* BarlowCondensed-Bold.ttf */,
+			);
+			name = Fonts;
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		C312C552599E37F592EFB7E6 = {
+			isa = PBXGroup;
+			children = (
+				CC6E999A401D5307F313BAD3 /* Products */,
+				217F79C5CF5ACCA1EE9569BE /* Config */,
+				98B1CDEA7E075B654D52E9FB /* App */,
+				5A8424130382497532955F7B /* Watch */,
+				5C239C42F0E01FFBA760BA1B /* Widget */,
+				F5351C79FD651755D06BD6D7 /* Shared */,
+				31804AC399650CC2FAC9D2CA /* Assets */,
+			);
+			sourceTree = "<group>";
+		};
+		CA369CDC5B10EB1785E515BA /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B1A75EC68644DE4463B16F24 /* HealthKitReader.swift */,
+				CD1BA2930F0DC8191FEB6783 /* LogStore.swift */,
+				B52B43C3E396B9B80D36EEF5 /* ProfileStore.swift */,
+				EDBB1C8D3BFB111967A3EBC6 /* SavedModels.swift */,
+				7725A8BAE052BAF1EF32488A /* SnapshotPublisher.swift */,
+				C7A659F05925B5D16CF8F6C6 /* WatchPlanSender.swift */,
+			);
+			name = Services;
+			path = Services;
+			sourceTree = "<group>";
+		};
+		CC6E999A401D5307F313BAD3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				44A640F1B513FFF0EC264ED2 /* PostcardRuns.app */,
+				C38A7F87BC7692131726EE7E /* PostcardRunsWatch.app */,
+				954E594B0D0AA1C1E0ABD844 /* PostcardRunsWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D562946B77989DEEF46EE579 /* Screens */ = {
+			isa = PBXGroup;
+			children = (
+				6EA11A97678AD343E194A3F1 /* DaySheets.swift */,
+				9F96F0A5965590401703F8BC /* LessonView.swift */,
+				47C182CAC3A4BD6A0588064D /* OtherTabs.swift */,
+				1C3897D801EA6D02231863B2 /* RootView.swift */,
+				B10AC41BA343515CA8C24358 /* SettingsView.swift */,
+				B2E704833F0F1652E14945E6 /* SetupViews.swift */,
+				2B9F88A9C776DA3584C20C37 /* TodayView.swift */,
+			);
+			name = Screens;
+			path = Screens;
+			sourceTree = "<group>";
+		};
+		F5351C79FD651755D06BD6D7 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				1150747567EBEBFD324D9562 /* SharedStorage.swift */,
+				A00EA41A7B8B465529DDA592 /* Theme.swift */,
+				1FECFC28BF0B49166553009E /* WorkoutPlanBuilder.swift */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D4CDA37980B62FE62718B684 /* PostcardRunsWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DAB8845BEBA9FE76C95A6992 /* Build configuration list for PBXNativeTarget "PostcardRunsWidget" */;
+			buildPhases = (
+				0F46D6652133F2AF31C9CEC3 /* Sources */,
+				29AA145F7D5719F4D121B10C /* Frameworks */,
+				BCBAB6A6B4D8941A7D4823EB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PostcardRunsWidget;
+			packageProductDependencies = (
+				B8341229631B81402C069EF0 /* RunnerKit */,
+			);
+			productName = PostcardRunsWidget;
+			productReference = 954E594B0D0AA1C1E0ABD844 /* PostcardRunsWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		E440C32CAEE622BB06479C76 /* PostcardRunsWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 174FB4F41BEE29D3A711FF9B /* Build configuration list for PBXNativeTarget "PostcardRunsWatch" */;
+			buildPhases = (
+				83D284274238BAC152953BC6 /* Sources */,
+				528AF03697636421E347FBFF /* Frameworks */,
+				FF409994722B310FE45454D9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PostcardRunsWatch;
+			packageProductDependencies = (
+				0BA010CAC643AF61924F1365 /* RunnerKit */,
+			);
+			productName = PostcardRunsWatch;
+			productReference = C38A7F87BC7692131726EE7E /* PostcardRunsWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		ECBD1AFA63A074C8CE15A424 /* PostcardRuns */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F3BC0962F14ECB350E9D95E9 /* Build configuration list for PBXNativeTarget "PostcardRuns" */;
+			buildPhases = (
+				715F2676C31E6F04853CE6E1 /* Sources */,
+				BB2A47F7058EB11EB20516DC /* Frameworks */,
+				0DBB2F968D3A99E2923D2823 /* Resources */,
+				2266ACAB9D17820C6CA6D02B /* Embed Foundation Extensions */,
+				18B8A7B7091A4C2FF91AD9C7 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				07151FA8C16544039BDD0B86 /* PBXTargetDependency */,
+				DF53BD3D1E512D33E2990937 /* PBXTargetDependency */,
+			);
+			name = PostcardRuns;
+			packageProductDependencies = (
+				F2586E3F35D5D00C287201EA /* RunnerKit */,
+			);
+			productName = PostcardRuns;
+			productReference = 44A640F1B513FFF0EC264ED2 /* PostcardRuns.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5A3D540C58A0C463D87C0328 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1640;
+			};
+			buildConfigurationList = 49E850F3CEF7C482B5201F9B /* Build configuration list for PBXProject "PostcardRuns" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C312C552599E37F592EFB7E6;
+			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				5D372C1CC23701933A945DD1 /* XCLocalSwiftPackageReference "RunnerKit" */,
+			);
+			preferredProjectObjectVersion = 100;
+			productRefGroup = CC6E999A401D5307F313BAD3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				ECBD1AFA63A074C8CE15A424 /* PostcardRuns */,
+				E440C32CAEE622BB06479C76 /* PostcardRunsWatch */,
+				D4CDA37980B62FE62718B684 /* PostcardRunsWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0DBB2F968D3A99E2923D2823 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AFA0692743A1035E5B2F6EAB /* App.xcassets in Resources */,
+				970154DC3D0395CCF3CD2B45 /* BarlowCondensed-Bold.ttf in Resources */,
+				03BEB9960197781F1996139A /* Shared.xcassets in Resources */,
+				2C2CD59B5F5E756BB3FC5272 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BCBAB6A6B4D8941A7D4823EB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				44A969CC47435B4613C87B7A /* BarlowCondensed-Bold.ttf in Resources */,
+				0CAACFA5366067D915B922C8 /* Shared.xcassets in Resources */,
+				DDB9DE5C9D64989B98E34B8D /* Widget.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF409994722B310FE45454D9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0CA3E22C60DE8C43557586FA /* BarlowCondensed-Bold.ttf in Resources */,
+				76925BC8E2028850FD5F9A42 /* Shared.xcassets in Resources */,
+				7157BB92B1FBBBFBAF1C5791 /* Watch.xcassets in Resources */,
+				E7A6384F6E4B11BE8F3D0E3C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0F46D6652133F2AF31C9CEC3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C4E1DB825957608C18A9D78B /* TodayWidget.swift in Sources */,
+				60C80E437C893C6984823B0E /* SharedStorage.swift in Sources */,
+				F03101423AD6B58FE7DCA126 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		715F2676C31E6F04853CE6E1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BBE5DAA4E253AA2D1897549C /* Components.swift in Sources */,
+				4483C3FE170362F068CC58BD /* PostcardRunsApp.swift in Sources */,
+				F2277B49D806D94F201D2742 /* DaySheets.swift in Sources */,
+				94553D2358A655B21CCFED3B /* LessonView.swift in Sources */,
+				F5D887FE3781F5DC19128230 /* OtherTabs.swift in Sources */,
+				2A3E4033A20A491C856F57A5 /* RootView.swift in Sources */,
+				A37C81698C4124C9886A9F84 /* SettingsView.swift in Sources */,
+				6D05EA139F6CF784AB78CD36 /* SetupViews.swift in Sources */,
+				0BCB47475EFCFD7610F790E3 /* TodayView.swift in Sources */,
+				E50A59BB3907A4EBE9CC0407 /* HealthKitReader.swift in Sources */,
+				29EA81F6631C808F358845F5 /* LogStore.swift in Sources */,
+				EE5A1B70549B79DA2CED58F0 /* ProfileStore.swift in Sources */,
+				E581CD4485D3402926EFB265 /* SavedModels.swift in Sources */,
+				46EBF64674A2BEA42F9C4D57 /* SnapshotPublisher.swift in Sources */,
+				A69F4AB220345BCA62898299 /* WatchPlanSender.swift in Sources */,
+				E1EC50001AAC2737CA1A567B /* SharedStorage.swift in Sources */,
+				2358640070FDBFB9A675ABB1 /* Theme.swift in Sources */,
+				0DF76D0B0830B09C9828A507 /* WorkoutPlanBuilder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		83D284274238BAC152953BC6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B8C16ADB09EFCF887FAF5BBF /* PostcardRunsWatchApp.swift in Sources */,
+				C6C1466A46E2533F8A237B19 /* WatchTodayView.swift in Sources */,
+				09183670EAD87461835653BB /* Theme.swift in Sources */,
+				0253552A4567AFD612001159 /* WorkoutPlanBuilder.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		07151FA8C16544039BDD0B86 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PostcardRunsWidget;
+			target = D4CDA37980B62FE62718B684 /* PostcardRunsWidget */;
+			targetProxy = 4D399AEF8C87389DF2D49215 /* PBXContainerItemProxy */;
+		};
+		DF53BD3D1E512D33E2990937 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PostcardRunsWatch;
+			target = E440C32CAEE622BB06479C76 /* PostcardRunsWatch */;
+			targetProxy = AEFE867CC59410B3B1EA49E0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		01EC570BC8D49D0E95B2CA3B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = "$(APP_ENTITLEMENTS)";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your workouts, sleep, heart data and fitness score are used to suggest each day's run, walk or rest. They stay on your iPhone.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1FFD55CC495EDF61B5A2DE27 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Watch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_ID)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		24D2AF9402D87A9F3473DA7F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BBFFBBD81C41FA3F618DAC05 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		32025A1D475E223AC3FD76E8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		45FDD982110D9B709111D58B /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BBFFBBD81C41FA3F618DAC05 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C8BD024E975D19A91C7980BB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		D22EF5758F98AADB296714D7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = "$(APP_ENTITLEMENTS)";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your workouts, sleep, heart data and fitness score are used to suggest each day's run, walk or rest. They stay on your iPhone.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F8F40BFC0592C8E5C7912EBD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Watch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(APP_ID)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).watchkitapp";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		174FB4F41BEE29D3A711FF9B /* Build configuration list for PBXNativeTarget "PostcardRunsWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F8F40BFC0592C8E5C7912EBD /* Release */,
+				1FFD55CC495EDF61B5A2DE27 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		49E850F3CEF7C482B5201F9B /* Build configuration list for PBXProject "PostcardRuns" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				24D2AF9402D87A9F3473DA7F /* Debug */,
+				45FDD982110D9B709111D58B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DAB8845BEBA9FE76C95A6992 /* Build configuration list for PBXNativeTarget "PostcardRunsWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C8BD024E975D19A91C7980BB /* Release */,
+				32025A1D475E223AC3FD76E8 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F3BC0962F14ECB350E9D95E9 /* Build configuration list for PBXNativeTarget "PostcardRuns" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				01EC570BC8D49D0E95B2CA3B /* Release */,
+				D22EF5758F98AADB296714D7 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		5D372C1CC23701933A945DD1 /* XCLocalSwiftPackageReference "RunnerKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = RunnerKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0BA010CAC643AF61924F1365 /* RunnerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5D372C1CC23701933A945DD1 /* XCLocalSwiftPackageReference "RunnerKit" */;
+			productName = RunnerKit;
+		};
+		B8341229631B81402C069EF0 /* RunnerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5D372C1CC23701933A945DD1 /* XCLocalSwiftPackageReference "RunnerKit" */;
+			productName = RunnerKit;
+		};
+		F2586E3F35D5D00C287201EA /* RunnerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5D372C1CC23701933A945DD1 /* XCLocalSwiftPackageReference "RunnerKit" */;
+			productName = RunnerKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 5A3D540C58A0C463D87C0328 /* Project object */;
+}

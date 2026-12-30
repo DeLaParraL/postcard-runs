@@ -1,0 +1,53 @@
+import RunnerKit
+import SwiftUI
+
+struct RootView: View {
+    @Bindable var app: AppModel
+
+    var body: some View {
+        ZStack {
+            if app.needsGoal {
+                GoalView(app: app)
+            } else if app.needsScreening {
+                ScreeningView(app: app)
+            } else {
+                MainTabs(app: app)
+            }
+            if let reward = app.rewards.first {
+                RewardView(app: app, reward: reward).id(app.rewards.count).transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: app.rewards.count)
+        .sheet(item: $app.sheet) { sheet in
+            Group {
+                switch sheet {
+                case .checkIn: CheckInView(app: app)
+                case .runFeedback: RunFeedbackView(app: app)
+                case .planSent(let run): PlanSentView(app: app, run: run)
+                case .lesson(let id): LessonView(id: id, app: app)
+                }
+            }
+            .presentationBackground { Theme.background }
+        }
+        .alert("Something to know", isPresented: Binding(get: { app.errorMessage != nil }, set: { if !$0 { app.errorMessage = nil } })) {
+            Button("OK") {}
+        } message: {
+            Text(app.errorMessage ?? "")
+        }
+    }
+}
+
+struct MainTabs: View {
+    let app: AppModel
+    /// The launch argument "-tab progress" opens a tab directly, for screenshots.
+    @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? "today"
+
+    var body: some View {
+        TabView(selection: $tab) {
+            Tab("Today", systemImage: "sun.max", value: "today") { TodayView(app: app) }
+            Tab("Progress", systemImage: "chart.line.uptrend.xyaxis", value: "progress") { ProgressScreen(app: app) }
+            Tab("Postcards", systemImage: "photo.on.rectangle", value: "postcards") { PostcardsView(app: app) }
+            Tab("Learn", systemImage: "book", value: "learn") { LearnView(app: app) }
+        }
+    }
+}

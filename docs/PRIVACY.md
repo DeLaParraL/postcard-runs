@@ -1,0 +1,11 @@
+# Privacy policy (draft)
+
+Review this before you publish it, and add a contact address.
+
+- **Health data.** With your permission, the app reads workouts, sleep, resting heart rate, heart rate variability, exercise minutes, walking and running distance, and VO2 max from Apple Health. It uses them on your iPhone to suggest each day's plan. It doesn't save them, sync them or send them to anyone.
+- **Your answers.** How you feel, your answers to the health questions and your run results are saved on your iPhone only and left out of backups.
+- **Goals, plan position, stamps, postcards and lessons read.** These are saved on your iPhone. If iCloud sync is on, they are also saved in your own private iCloud, which the developer can't see.
+- **Your Watch.** The app sends today's plan to your own Apple Watch.
+- **No ads, tracking, analytics or accounts.**
+
+Deleting the app deletes what it saved on the iPhone. You can delete its iCloud data in Settings, under your name, iCloud, Storage.

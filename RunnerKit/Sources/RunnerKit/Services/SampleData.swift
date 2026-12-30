@@ -1,0 +1,87 @@
+import Foundation
+
+/// Made-up runners for previews and the iPhone Simulator, which has no Watch data.
+/// The app only uses these in debug builds, never in one from the App Store.
+public enum SampleData: String, CaseIterable, Identifiable, Sendable {
+    case firstDay, freshMorning, tiredMorning, weekNine
+
+    public var id: String { rawValue }
+    public var name: String {
+        switch self {
+        case .firstDay: "First day"
+        case .freshMorning: "Rested, week 3"
+        case .tiredMorning: "Tired, day after a run"
+        case .weekNine: "30 minutes nonstop"
+        }
+    }
+
+    public func state(today: Day) -> RunnerState {
+        var state = RunnerState()
+        if self == .firstDay { return state }
+        state.profile.goal = .firstFiveK
+        state.log.finishedScreening = true
+
+        let sessions = self == .weekNine ? 27 : 8
+        // Runs every two or three days, ending yesterday for the tired runner and three days ago for the others.
+        let lastRun = self == .tiredMorning ? 1 : 3
+        for index in 0..<sessions {
+            let fromEnd = sessions - 1 - index
+            let day = today.adding(-(lastRun + fromEnd * 7 / 3))
+            let run = RunPlanner.runWalkPlan[index]
+            state.log.entries[day] = DayEntry(suggested: .run, run: run, movesPlanForward: true)
+            state.history.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(run.totalMinutes), kilometers: Double(run.totalMinutes) / 8.5))
+            _ = state.finishRun(finishedEveryPart: true, feeling: .good, today: day)
+        }
+        state.profile.lessonsRead = ["walk-breaks", "easy-pace"]
+        for ago in 0..<60 {
+            let day = today.adding(-ago), wobble = Double((ago * 7) % 5) - 2
+            state.history.restingHeartRate[day] = 64 + wobble / 2
+            state.history.heartRateVariability[day] = 48 + wobble * 2
+            state.history.sleepHours[day] = 7.4 + wobble / 6
+            state.history.activeMinutes[day] = 18 + wobble * 3
+        }
+        if self == .weekNine { state.history.vo2Max = (1...8).map { Reading(day: today.adding(-$0 * 7), value: 32.5 - Double($0) * 0.2) } }
+        if self == .tiredMorning {
+            state.history.sleepHours[today] = 5.2
+            state.history.restingHeartRate[today.adding(-1)] = 71
+        }
+        return state
+    }
+}
+
+/// Stands in for Health, the Watch and saved files, all in memory.
+@MainActor
+public final class SampleServices: HealthReading, PlanSending, ProfileStoring, LogStoring, SnapshotPublishing {
+    public var profile: RunnerProfile
+    public var log: TrainingLog
+    public var health: HealthHistory
+    public var sent: [PlannedRun] = []
+    public var snapshot: TodaySnapshot?
+    public var sendError: PlanSendingError?
+
+    public init(_ sample: SampleData, today: Day = Day(Date())) {
+        let state = sample.state(today: today)
+        (profile, log, health) = (state.profile, state.log, state.history)
+    }
+
+    public func requestAccess() async throws {}
+    public func history(through date: Date) async throws -> HealthHistory { health }
+    public func send(_ run: PlannedRun) async throws {
+        if let sendError { throw sendError }
+        sent.append(run)
+    }
+    public func load() -> RunnerProfile { profile }
+    public func save(_ profile: RunnerProfile) { self.profile = profile }
+    public func load() -> TrainingLog { log }
+    public func save(_ log: TrainingLog) { self.log = log }
+    public func publish(_ snapshot: TodaySnapshot) { self.snapshot = snapshot }
+
+    /// Pretends the Watch recorded a run just now.
+    public func recordRun(minutes: Int, day: Day = Day(Date())) {
+        health.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(minutes), kilometers: Double(minutes) / 8.5))
+    }
+
+    public func makeApp() -> AppModel {
+        AppModel(health: self, planSender: self, profileStore: self, logStore: self, publisher: self)
+    }
+}

@@ -1,0 +1,235 @@
+import Charts
+import RunnerKit
+import SwiftUI
+
+struct TodayView: View {
+    let app: AppModel
+    @State private var model: TodayViewModel
+    @State private var showsWhy = false
+    @State private var showsSettings = false
+
+    init(app: AppModel) {
+        self.app = app
+        _model = State(initialValue: TodayViewModel(app: app))
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Color.clear.containerRelativeFrame(.vertical) { height, _ in height * 0.34 }
+                if model.isLoading {
+                    ProgressView("Getting today ready").frame(maxWidth: .infinity)
+                } else {
+                    guidance
+                    questions
+                    if model.showsNumbers { numbers }
+                    stamps
+                    goal
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .background { SceneBackground(name: model.scene.rawValue) }
+        .overlay(alignment: .topTrailing) {
+            Button("Settings", systemImage: "gearshape.fill") { showsSettings = true }
+                .labelStyle(.iconOnly).font(.title3).foregroundStyle(.white)
+                .frame(width: 44, height: 44).background(.ultraThinMaterial, in: .circle)
+                .padding(.trailing, 16)
+        }
+        .refreshable { await app.refresh() }
+        .sheet(isPresented: $showsWhy) { WhyView(model: model).presentationBackground { Theme.background } }
+        .sheet(isPresented: $showsSettings) { SettingsView(app: app).presentationBackground { Theme.background } }
+    }
+
+    @ViewBuilder private var guidance: some View {
+        Text(model.kicker)
+            .font(.headline(21, relativeTo: .title3)).foregroundStyle(Theme.gold)
+            .padding(.horizontal, 13).padding(.vertical, 4)
+            .background(Theme.night.opacity(0.78), in: .capsule)
+        Headline(model.title, size: 60)
+        Button { showsWhy = true } label: {
+            (Text(model.reason).foregroundStyle(Theme.textSoft) + Text(" ") + Text("See why").foregroundStyle(Theme.teal).bold())
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        if let note = model.doctorNote { Panel { Text(note) } }
+        if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
+        if model.isDone {
+            Panel {
+                Label("Done for today", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Theme.teal)
+                Text(model.doneText).foregroundStyle(Theme.textSoft)
+            }
+        }
+        switch model.mainAction {
+        case .sendToWatch:
+            Button { Task { await app.sendToWatch() } } label: { Label("Send to Watch", systemImage: "applewatch") }.buttonStyle(.main)
+        case .startLesson:
+            Button("Start today's lesson") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.main)
+        case .confirmDoctor:
+            Button("A doctor says I can exercise") { app.confirmDoctorCleared() }.buttonStyle(.main)
+        case .none:
+            EmptyView()
+        }
+        if let hint = model.stampHint { Text(hint).font(.subheadline).foregroundStyle(Theme.textSoft) }
+        if model.canRunAnyway {
+            Button("Run anyway") { Task { await app.runAnyway() } }.frame(minHeight: 44)
+        }
+    }
+
+    @ViewBuilder private var questions: some View {
+        if model.asksHowYouFeel {
+            Panel(spacing: 12) {
+                Text("How do you feel today?").font(.headline)
+                HStack(spacing: 8) {
+                    ForEach([CheckIn.great, .okay], id: \.self) { answer in small(answer.name) { await app.answer(answer) } }
+                    small("Not great") { app.sheet = .checkIn }
+                }
+            }
+        }
+        if model.asksAboutSleep {
+            Panel(spacing: 12) {
+                Text("Did you sleep more than 6 hours?").font(.headline)
+                HStack(spacing: 8) {
+                    small("Yes") { app.answerSleptEnough(true) }
+                    small("No") { app.answerSleptEnough(false) }
+                }
+            }
+        }
+    }
+
+    private func small(_ title: String, action: @escaping @MainActor () async -> Void) -> some View {
+        Button { Task { await action() } } label: { Text(title).font(.subheadline.bold()).frame(maxWidth: .infinity, minHeight: 32) }
+            .buttonStyle(.bordered)
+    }
+
+    private var numbers: some View {
+        VStack(spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 8) { tiles }
+                VStack(spacing: 8) { tiles }
+            }
+            if model.showsNumbersNote {
+                Panel {
+                    Text("New here: your numbers").font(.headline)
+                    Text("You can now run 30 minutes, so today shows what is behind the plan.").foregroundStyle(Theme.textSoft)
+                    HStack(spacing: 20) {
+                        Button("Got it") { app.dismissNumbersNote() }
+                        Button("Keep it simple instead") { app.setDetail(.simple) }
+                    }
+                    .frame(minHeight: 44)
+                }
+            }
+        }
+    }
+
+    private var tiles: some View {
+        ForEach(model.numbers) { number in
+            VStack(alignment: .leading, spacing: 4) {
+                Text(number.name).font(.caption).foregroundStyle(Theme.textSoft)
+                Text(number.value).font(.headline(27, relativeTo: .title2)).fixedSize()
+                Chart(Array(number.trend.enumerated()), id: \.offset) { item in
+                    LineMark(x: .value("Day", item.offset), y: .value(number.name, item.element)).interpolationMethod(.catmullRom)
+                }
+                .chartXAxis(.hidden).chartYAxis(.hidden)
+                .chartYScale(domain: .automatic(includesZero: false))
+                .frame(height: 28)
+                .accessibilityHidden(true)
+                Text(number.note).font(.caption).foregroundStyle(Theme.textSoft)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(red: 0.227, green: 0.11, blue: 0.384).opacity(0.78), in: .rect(cornerRadius: 18))
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private var stamps: some View {
+        Panel(spacing: 14) {
+            ViewThatFits {
+                HStack { Text(model.postcardName).font(.headline); Spacer(); Text(model.stampLabel).font(.subheadline).foregroundStyle(Theme.textSoft) }
+                VStack(alignment: .leading) { Text(model.postcardName).font(.headline); Text(model.stampLabel).font(.subheadline) }
+            }
+            StampRow(filled: model.stampsFilled)
+        }
+    }
+
+    private var goal: some View {
+        Panel {
+            HStack {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(model.goalName).font(.headline)
+                    Text(model.goalProgress).font(.subheadline).foregroundStyle(Theme.textSoft)
+                }
+                Spacer()
+                Button("Change") { showsSettings = true }.frame(minHeight: 44)
+            }
+        }
+    }
+}
+
+/// The run drawn to scale: pink for running, teal for walking.
+struct PlanStrip: View {
+    let segments: [Segment]
+    let steps: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { space in
+                let gap: CGFloat = segments.count > 8 ? 2 : 5
+                let total = segments.reduce(0) { $0 + $1.minutes }
+                let width = max(0, space.size.width - gap * CGFloat(segments.count - 1))
+                HStack(spacing: gap) {
+                    ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                        Capsule().fill(color(segment.kind)).frame(width: width * segment.minutes / total)
+                    }
+                }
+            }
+            .frame(height: 8)
+            ForEach(steps, id: \.self) { Text($0).font(.subheadline.weight(.semibold)) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func color(_ kind: Segment.Kind) -> Color {
+        switch kind { case .run: Theme.softPink; case .quick: Theme.orange; case .walk: Theme.teal }
+    }
+}
+
+struct WhyView: View {
+    let model: TodayViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Headline(model.whyTitle, size: 46)
+                    Panel(spacing: 16) {
+                        ForEach(model.factors) { factor in
+                            VStack(alignment: .leading, spacing: 4) {
+                                ViewThatFits {
+                                    HStack(alignment: .firstTextBaseline) { name(factor); Spacer(minLength: 12); value(factor) }
+                                    VStack(alignment: .leading) { name(factor); value(factor) }
+                                }
+                                Text(factor.explanation).font(.subheadline).foregroundStyle(Theme.textSoft)
+                            }
+                            .accessibilityElement(children: .combine)
+                            if factor.id != model.factors.last?.id { Divider() }
+                        }
+                    }
+                    Text("This is wellness guidance, not medical advice. If something hurts or feels wrong, stop and talk to a doctor.")
+                        .font(.footnote).foregroundStyle(Theme.textSoft)
+                }
+                .padding(20)
+            }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+
+    private func name(_ factor: TodayViewModel.Factor) -> some View { Text(factor.name).font(.headline) }
+    private func value(_ factor: TodayViewModel.Factor) -> some View {
+        Text(factor.value).font(.headline(25, relativeTo: .title3)).foregroundStyle(factor.isWarning ? Theme.orange : Theme.teal)
+    }
+}

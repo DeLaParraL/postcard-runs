@@ -1,0 +1,84 @@
+import Foundation
+
+public struct Segment: Codable, Hashable, Sendable {
+    public enum Kind: String, Codable, Sendable { case run, quick, walk }
+    public var kind: Kind
+    public var minutes: Double
+
+    public init(_ kind: Kind, _ minutes: Double) {
+        self.kind = kind
+        self.minutes = minutes
+    }
+
+    public var label: String {
+        let verb = switch kind { case .run: "Run"; case .quick: "Faster"; case .walk: "Walk" }
+        return "\(verb) \(Self.time(minutes))"
+    }
+
+    static func time(_ minutes: Double) -> String {
+        if minutes < 2, minutes != 1 { return "\(Int((minutes * 60).rounded())) sec" }
+        let whole = minutes == minutes.rounded()
+        return whole ? "\(Int(minutes)) min" : String(format: "%.1f min", minutes)
+    }
+}
+
+public struct Block: Codable, Hashable, Sendable {
+    public var segments: [Segment]
+    public var times: Int
+    public init(_ segments: [Segment], times: Int = 1) {
+        self.segments = segments
+        self.times = times
+    }
+}
+
+/// One run the app can suggest. It knows nothing about WorkoutKit; the app translates it.
+public struct PlannedRun: Codable, Hashable, Sendable {
+    public enum Style: String, Codable, Sendable {
+        case easy, faster, longer
+        /// The day after one of these is never a run day.
+        public var isHard: Bool { self != .easy }
+    }
+
+    public var name: String
+    public var style: Style
+    public var warmup: Double
+    public var blocks: [Block]
+    public var cooldown: Double
+
+    public init(name: String, style: Style = .easy, warmup: Double = 5, blocks: [Block], cooldown: Double = 5) {
+        self.name = name
+        self.style = style
+        self.warmup = warmup
+        self.blocks = blocks
+        self.cooldown = cooldown
+    }
+
+    /// The main part, with repeats written out.
+    public var segments: [Segment] {
+        blocks.flatMap { block in (0..<block.times).flatMap { _ in block.segments } }
+    }
+
+    public var totalMinutes: Int {
+        Int((warmup + cooldown + segments.reduce(0) { $0 + $1.minutes }).rounded())
+    }
+
+    public var hasWalkBreaks: Bool { segments.contains { $0.kind == .walk } }
+
+    /// The longest stretch with no walking in it.
+    public var longestNonstop: Double {
+        var best = 0.0, current = 0.0
+        for segment in segments {
+            current = segment.kind == .walk ? 0 : current + segment.minutes
+            best = max(best, current)
+        }
+        return best
+    }
+
+    /// A short description, such as "8 times: run 1 min, walk 90 sec".
+    public var steps: [String] {
+        blocks.map { block in
+            let parts = block.segments.map { $0.label.lowercased() }.joined(separator: ", ")
+            return block.times == 1 ? parts.prefix(1).uppercased() + parts.dropFirst() : "\(block.times) times: \(parts)"
+        }
+    }
+}

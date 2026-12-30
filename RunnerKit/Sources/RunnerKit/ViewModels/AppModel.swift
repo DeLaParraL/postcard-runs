@@ -1,0 +1,196 @@
+import Foundation
+import Observation
+
+/// Owns the runner's state and connects it to the outside world.
+/// Screens read from their own view models, which all share this one source of truth.
+@MainActor @Observable
+public final class AppModel {
+    public enum Sheet: Identifiable, Equatable, Sendable {
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String)
+        public var id: String {
+            switch self {
+            case .checkIn: "checkIn"
+            case .runFeedback: "runFeedback"
+            case .planSent: "planSent"
+            case .lesson(let id): "lesson-\(id)"
+            }
+        }
+    }
+
+    public private(set) var state: RunnerState
+    public private(set) var guidance: Guidance?
+    public private(set) var today: Day
+    /// Rewards wait here until the runner has seen each one.
+    public private(set) var rewards: [Reward] = []
+    public var sheet: Sheet?
+    public var errorMessage: String?
+    private var sendAfterCheckIn = false
+
+    @ObservationIgnored private let health: any HealthReading
+    @ObservationIgnored private let planSender: any PlanSending
+    @ObservationIgnored private let profileStore: any ProfileStoring
+    @ObservationIgnored private let logStore: any LogStoring
+    @ObservationIgnored private let publisher: any SnapshotPublishing
+    @ObservationIgnored private let now: () -> Date
+
+    public init(health: any HealthReading, planSender: any PlanSending, profileStore: any ProfileStoring,
+                logStore: any LogStoring, publisher: any SnapshotPublishing, now: @escaping () -> Date = Date.init) {
+        self.health = health
+        self.planSender = planSender
+        self.profileStore = profileStore
+        self.logStore = logStore
+        self.publisher = publisher
+        self.now = now
+        today = Day(now())
+        state = RunnerState(profile: profileStore.load(), log: logStore.load())
+    }
+
+    public var needsGoal: Bool { state.profile.goal == nil }
+    public var needsScreening: Bool { !state.log.finishedScreening }
+
+    // MARK: Refreshing
+
+    /// Call when the app opens or returns to the front, and when Health has news.
+    public func refresh() async {
+        guard !needsGoal, !needsScreening else { return }
+        do {
+            state.history = try await health.history(through: now())
+        } catch {
+            // The plan and the check-in are enough to give guidance without Health.
+            errorMessage = "Apple Health couldn't be read, so today's plan uses your check-in and your last runs."
+        }
+        recalculate()
+        if state.runWaitingForFeedback(today: today) != nil, sheet == nil { sheet = .runFeedback }
+    }
+
+    /// Picks up stamps and postcards that arrived from another device.
+    public func reloadProfile() {
+        state.profile = profileStore.load()
+        if !needsGoal, !needsScreening { recalculate() }
+    }
+
+    private func recalculate() {
+        today = Day(now())
+        let answer = state.refresh(today: today)
+        guidance = answer.guidance
+        rewards += answer.rewards
+        save()
+    }
+
+    private func save() {
+        profileStore.save(state.profile)
+        logStore.save(state.log)
+        if let guidance { publisher.publish(Wording.snapshot(guidance, state: state, today: today)) }
+    }
+
+    // MARK: Setting up
+
+    public func choose(_ goal: Goal) {
+        state.profile.goal = goal
+        if needsScreening { save() } else { recalculate() }
+    }
+
+    public func finishScreening(needsDoctor: Bool, alreadyRunsThirtyMinutes: Bool) async {
+        state.log.finishedScreening = true
+        state.log.needsDoctor = needsDoctor
+        if alreadyRunsThirtyMinutes, state.profile.stage == .runWalk {
+            state.profile.stage = .steady
+            state.profile.stageStarted = today
+        }
+        save()
+        // If the runner declines, the app carries on with less data.
+        try? await health.requestAccess()
+        await refresh()
+    }
+
+    // MARK: Today
+
+    public func answer(_ checkIn: CheckIn) async {
+        state.answer(checkIn, today: today)
+        sheet = nil
+        recalculate()
+        let wantsToSend = sendAfterCheckIn
+        sendAfterCheckIn = false
+        if wantsToSend, case .run = guidance?.activity { await sendToWatch() }
+    }
+
+    public func answerSleptEnough(_ slept: Bool) {
+        state.log.sleptEnough[today] = slept
+        recalculate()
+    }
+
+    /// Asks how the runner feels first, because chest pain or illness must come before any run.
+    public func sendToWatch() async {
+        guard state.log.checkIns[today] != nil else {
+            sendAfterCheckIn = true
+            sheet = .checkIn
+            return
+        }
+        guard case .run(let run) = guidance?.activity else { return }
+        await send(run)
+    }
+
+    public func runAnyway() async {
+        guard let run = state.chooseRun(today: today) else { return }
+        save()
+        await send(run)
+    }
+
+    private func send(_ run: PlannedRun) async {
+        do {
+            try await planSender.send(run)
+            sheet = .planSent(run)
+        } catch PlanSendingError.notAllowed {
+            errorMessage = "Allow workouts for this app in Settings, then try again."
+        } catch PlanSendingError.notSupported {
+            errorMessage = "This iPhone can't send workouts to a Watch. Check that your Apple Watch is paired."
+        } catch {
+            errorMessage = "The run couldn't be sent to your Watch. Try again in a moment."
+        }
+    }
+
+    public func finishRun(finishedEveryPart: Bool, feeling: RunFeeling) {
+        sheet = nil
+        rewards += state.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling, today: today)
+        recalculate()
+    }
+
+    public func finishLesson(_ id: String) {
+        sheet = nil
+        rewards += state.finishLesson(id, today: today)
+        recalculate()
+    }
+
+    public func confirmDoctorCleared() {
+        state.log.needsDoctor = false
+        if state.log.checkIns[today] == .emergency { state.log.checkIns[today] = nil }
+        recalculate()
+    }
+
+    public func setDetail(_ detail: RunnerProfile.Detail) {
+        state.profile.detail = detail
+        state.profile.hasSeenNumbersNote = true
+        save()
+    }
+
+    public func dismissNumbersNote() {
+        state.profile.hasSeenNumbersNote = true
+        save()
+    }
+
+    public func dismissReward() {
+        if !rewards.isEmpty { rewards.removeFirst() }
+    }
+
+    // MARK: Lessons
+
+    public var todaysLesson: Lesson {
+        let moment: Lesson.Moment = switch guidance?.activity {
+        case .rest, .getHelp, .seeDoctor: .rest
+        case .strength: .strength
+        case .walk: .walk
+        case .run, .done, nil: guidance?.rule == .repeatRun ? .welcomeBack : .afterRun
+        }
+        return LessonLibrary.pick(for: moment, read: state.profile.lessonsRead)
+    }
+}

@@ -1,0 +1,149 @@
+import RunnerKit
+import SwiftUI
+
+struct CheckInView: View {
+    let app: AppModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Headline("How do you feel?", size: 46).padding(.top, 12)
+                ForEach(CheckIn.everyday, id: \.self, content: button)
+                Text("Something isn't right").font(.headline).padding(.top, 12)
+                ForEach(CheckIn.problems, id: \.self, content: button)
+            }
+            .padding(20)
+        }
+    }
+
+    private func button(_ answer: CheckIn) -> some View {
+        ChoiceButton(title: answer.name) { Task { await app.answer(answer) } }
+    }
+}
+
+struct PlanSentView: View {
+    let app: AppModel
+    let run: PlannedRun
+    @Environment(AppSetup.self) private var setup
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Headline("It's on your Watch", size: 46).padding(.top, 12)
+                Text("Open the Workout app on your Watch and tap this plan. \(run.hasWalkBreaks ? "It buzzes when it's time to run or walk." : "It keeps time for you.")")
+                Panel(spacing: 10) {
+                    Text(run.name).font(.headline(30, relativeTo: .title2))
+                    PlanStrip(segments: run.segments, steps: ["Warm up with a \(Int(run.warmup)) minute walk"] + run.steps + ["Cool down with a \(Int(run.cooldown)) minute walk"])
+                }
+                Text("Go slowly enough to talk. If you feel chest pain, dizziness or unusual breathlessness, stop and call emergency services.")
+                    .font(.subheadline).foregroundStyle(Theme.textSoft)
+                Button("Got it") { app.sheet = nil }.buttonStyle(.main)
+                #if DEBUG
+                if let sample = setup.sample {
+                    Button("Debug: pretend I finished this run") {
+                        sample.recordRun(minutes: run.totalMinutes)
+                        app.sheet = nil
+                        Task {
+                            // Let this sheet close before the next one opens.
+                            try? await Task.sleep(for: .milliseconds(600))
+                            await app.refresh()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                #endif
+            }
+            .padding(20)
+        }
+    }
+}
+
+struct RunFeedbackView: View {
+    let app: AppModel
+    @State private var finishedEveryPart = true
+    @State private var feeling = RunFeeling.good
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Headline("You ran today", size: 46).padding(.top, 12)
+                Panel(spacing: 14) {
+                    Text("How did it feel?").font(.headline)
+                    Picker("How did it feel?", selection: $feeling) {
+                        ForEach(RunFeeling.allCases, id: \.self) { Text($0.name).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    Toggle("I finished every part of the plan", isOn: $finishedEveryPart)
+                }
+                Text("Stopping early is fine. You'll get another go at the same run.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                Button("Save my run") { app.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling) }.buttonStyle(.main)
+            }
+            .padding(20)
+        }
+        .interactiveDismissDisabled()
+    }
+}
+
+struct RewardView: View {
+    let app: AppModel
+    let reward: Reward
+    @State private var hasLanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 22) {
+                Spacer(minLength: 60)
+                picture
+                    .scaleEffect(hasLanded || reduceMotion ? 1 : 1.4)
+                    .opacity(hasLanded || reduceMotion ? 1 : 0)
+                Headline(title, size: 58)
+                Text(message).foregroundStyle(Theme.textSoft)
+                if case .stamp(let filled, _) = reward { Panel { StampRow(filled: filled) } }
+                Button("Continue") { app.dismissReward() }.buttonStyle(.main).padding(.top, 12)
+            }
+            .multilineTextAlignment(.center)
+            .padding(24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background { SceneBackground(name: "scene-run").overlay(Theme.night.opacity(0.55).ignoresSafeArea()) }
+        .onAppear { withAnimation(.spring(duration: 0.55, bounce: 0.4)) { hasLanded = true } }
+        .sensoryFeedback(.success, trigger: hasLanded)
+        .accessibilityAddTraits(.isModal)
+    }
+
+    @ViewBuilder private var picture: some View {
+        switch reward {
+        case .stamp(let filled, _):
+            Image("stamp-\(filled)").resizable().scaledToFit().frame(width: 176).rotationEffect(.degrees(-6)).shadow(radius: 18, y: 14).accessibilityHidden(true)
+        case .postcard(let card):
+            VStack(alignment: .leading, spacing: 12) {
+                PostcardImage(art: card.art, description: card.artDescription, height: 200)
+                Text(card.name).font(.headline(32, relativeTo: .title)).foregroundStyle(Theme.plum)
+            }
+            .padding(12).background(Color(red: 1, green: 0.97, blue: 0.925), in: .rect(cornerRadius: 12))
+            .rotationEffect(.degrees(-4)).shadow(radius: 24, y: 18).padding(.horizontal, 12)
+        case .newStage:
+            Image(systemName: "figure.run").font(.system(size: 96)).foregroundStyle(Theme.action).accessibilityHidden(true)
+        }
+    }
+
+    private var title: String {
+        switch reward {
+        case .stamp: "Stamp earned"
+        case .postcard: "New postcard"
+        case .newStage(let stage): "You've reached \(stage.name)"
+        }
+    }
+
+    private var message: String {
+        switch reward {
+        case .stamp(_, .run): "You did the run your body was ready for."
+        case .stamp(_, .lesson): "You learned something and gave your body time to recover."
+        case .stamp(_, .walk): "An easy walk keeps the habit going."
+        case .stamp(_, .strength): "Stronger legs support your running."
+        case .postcard(let card): card.how == "Earn five stamps" ? "Five days on plan. Every run, walk and rest day counted." : "You did it: \(card.how.prefix(1).lowercased())\(card.how.dropFirst())."
+        case .newStage(let stage): stage.summary
+        }
+    }
+}

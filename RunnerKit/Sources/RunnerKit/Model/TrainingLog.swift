@@ -1,0 +1,56 @@
+import Foundation
+
+public struct RunResult: Codable, Hashable, Sendable {
+    public var day: Day
+    public var run: PlannedRun
+    public var finishedEveryPart: Bool
+    public var feeling: RunFeeling
+    public var kilometers: Double?
+
+    public init(day: Day, run: PlannedRun, finishedEveryPart: Bool, feeling: RunFeeling, kilometers: Double? = nil) {
+        self.day = day
+        self.run = run
+        self.finishedEveryPart = finishedEveryPart
+        self.feeling = feeling
+        self.kilometers = kilometers
+    }
+
+    /// Minutes run without stopping. Only a finished run counts, because
+    /// the app can't know which part was cut short.
+    public var nonstopMinutes: Double { finishedEveryPart ? run.longestNonstop : 0 }
+}
+
+/// What the app suggested on a day, kept so a later refresh can't change what earns the stamp.
+public struct DayEntry: Codable, Equatable, Sendable {
+    public var suggested: Activity.Kind
+    public var run: PlannedRun?
+    public var movesPlanForward = false
+    public var heldBackBySigns = false
+
+    public init(suggested: Activity.Kind, run: PlannedRun? = nil, movesPlanForward: Bool = false, heldBackBySigns: Bool = false) {
+        self.suggested = suggested
+        self.run = run
+        self.movesPlanForward = movesPlanForward
+        self.heldBackBySigns = heldBackBySigns
+    }
+}
+
+/// Personal answers and run results. This stays on the iPhone and is never synced.
+public struct TrainingLog: Codable, Equatable, Sendable {
+    public var checkIns: [Day: CheckIn] = [:]
+    /// The answer to "Did you sleep more than 6 hours?" when Health has no sleep data.
+    public var sleptEnough: [Day: Bool] = [:]
+    public var entries: [Day: DayEntry] = [:]
+    public var results: [RunResult] = []
+    /// True from an answer that needs a doctor until the runner confirms they are cleared.
+    public var needsDoctor = false
+    public var finishedScreening = false
+
+    public init() {}
+
+    public func longestNonstop(from first: Day, through last: Day) -> Double {
+        results.filter { $0.day >= first && $0.day <= last }.map(\.nonstopMinutes).max() ?? 0
+    }
+
+    public var longestNonstop: Double { results.map(\.nonstopMinutes).max() ?? 0 }
+}

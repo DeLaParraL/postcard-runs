@@ -1,0 +1,42 @@
+# How the code works, and how to talk about it
+
+## The one-minute version
+
+"The app turns health data into one suggestion a day for new runners. All the decisions live in a Swift package that doesn't import HealthKit or SwiftUI, so I can test every rule in seconds. The screens use MVVM: a view model turns state into words and numbers, and the SwiftUI view only draws them. HealthKit, WorkoutKit and saving sit behind protocols, so tests use fakes."
+
+## Follow one morning through the code
+
+1. The app opens and `PostcardRunsApp` calls `refresh()` on `AppModel`.
+2. `HealthKitReader` runs six Health queries at the same time with `async let` and returns plain daily values.
+3. `RunnerState.refresh` asks `GuidanceEngine` for today's guidance and writes down what it suggested.
+4. `TodayViewModel` turns that into a title, a reason and one main action. `TodayView` draws it.
+5. `SnapshotPublisher` gives a small summary to the widget and the Watch.
+6. The runner taps Send to Watch. `AppModel` first asks how they feel, then `WatchPlanSender` hands the run to Apple's Workout app.
+7. After the run, Health has a new workout. The app asks how it went, and `RunnerState.finishRun` adds the stamp.
+
+Read the files in that order. Then read `GuidanceTests.swift`, which has the twelve example days from the rules document.
+
+## Questions you may be asked
+
+**Why MVVM?** View models are plain classes, so a test can check "a tired runner sees Rest today" without opening a screen. The cost is an extra file for most screens.
+
+**Why is the engine a struct with one function?** The same input always gives the same answer, with no hidden state or clock. That makes it possible to test 41,472 combinations of runner, recovery and check-in and check that none suggests an unsafe run.
+
+**What is the hardest bug you designed around?** Health data changes during the day. If the app only looked at the latest guidance, a run could change the advice and cost the runner their stamp. So it saves the morning's suggestion and judges the stamp against that.
+
+**How do you handle missing data?** Every reading is a dictionary keyed by day, so a missing day is simply absent. It never counts as good or bad. Apple also doesn't tell apps when Health access is refused, so the app says "No data" instead of claiming that permission was denied.
+
+**Why your own `Day` type?** The rules are about calendar days. Subtracting raw dates breaks around midnight and when the clocks change, and there is a test for that.
+
+**How does iCloud sync work?** SwiftData can mirror its records to the runner's private CloudKit database. CloudKit can't enforce unique records, so two devices may each save a stamp for the same day. `ProfileStore` removes duplicates when it loads. App Store guideline 5.1.3 bars personal health information from iCloud, so check-ins and run results are saved in a separate local file.
+
+**How does the widget update?** A widget isn't a running app. It gives iOS a timeline of entries. Ours has one for now and one for midnight, so yesterday's plan never shows as today's.
+
+**What would you do next?** Support runners without a Watch, record the run in our own Watch app for mid-run coaching, and check the guessed limits against real runners' data.
+
+## Things to be honest about
+
+- The limits marked "guess" in `GuidanceSettings.swift` have no direct study behind them.
+- "Longest run without stopping" trusts the runner's answer that they finished the plan.
+- Lessons and rules need a professional review before release.
+- Say that you designed the app and made the product decisions, and that you used an AI assistant to write code. Be ready to explain any file you show.

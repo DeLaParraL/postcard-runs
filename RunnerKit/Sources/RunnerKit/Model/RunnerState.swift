@@ -1,0 +1,126 @@
+import Foundation
+
+/// The runner's whole day as plain values. Every change goes through here,
+/// so the game rules can be tested without a screen, a Watch or a clock.
+public struct RunnerState: Sendable {
+    public var profile: RunnerProfile
+    public var log: TrainingLog
+    public var history: HealthHistory
+    public var engine: GuidanceEngine
+
+    public init(profile: RunnerProfile = .init(), log: TrainingLog = .init(), history: HealthHistory = .init(), engine: GuidanceEngine = .init()) {
+        self.profile = profile
+        self.log = log
+        self.history = history
+        self.engine = engine
+    }
+
+    /// Works out today's guidance and notes what it was, so the stamp can be judged against it later.
+    public mutating func refresh(today: Day) -> (guidance: Guidance, rewards: [Reward]) {
+        var rewards = moveToBuildIfReady(today: today)
+        let guidance = engine.guidance(for: DayContext(today: today, profile: profile, log: log, history: history))
+
+        if guidance.rule != .alreadyDone, !profile.hasStamp(on: today) {
+            var entry = DayEntry(suggested: guidance.activity.kind)
+            if case .run(let run) = guidance.activity { entry.run = run }
+            entry.movesPlanForward = guidance.rule == .nextRun
+            entry.heldBackBySigns = [.manySigns, .someSigns].contains(guidance.rule) && guidance.signs.count >= engine.settings.signsForWalk
+            // Keep a run the runner chose over the advice.
+            if entry.run == nil, guidance.canChooseRun { entry.run = log.entries[today]?.run }
+            log.entries[today] = entry
+        }
+
+        // A walk or strength day can be earned by doing it, straight from Health.
+        if case .walk(let minutes) = guidance.activity, didWorkout(.walk, atLeast: minutes.lowerBound, on: today) {
+            rewards += profile.addStamp(.walk, on: today)
+        } else if case .strength(let minutes) = guidance.activity, didWorkout(.strength, atLeast: minutes.lowerBound, on: today) {
+            rewards += profile.addStamp(.strength, on: today)
+        }
+        return (guidance, rewards)
+    }
+
+    /// Today's run from Health, if the runner hasn't said how it went yet.
+    public func runWaitingForFeedback(today: Day) -> WorkoutRecord? {
+        guard !log.results.contains(where: { $0.day == today }) else { return nil }
+        return history.workouts(.run, from: today, through: today).filter { $0.minutes >= 5 }.max { $0.minutes < $1.minutes }
+    }
+
+    public mutating func finishRun(finishedEveryPart: Bool, feeling: RunFeeling, today: Day) -> [Reward] {
+        guard !log.results.contains(where: { $0.day == today }) else { return [] }
+        let entry = log.entries[today]
+        let workout = history.workouts(.run, from: today, through: today).max { $0.minutes < $1.minutes }
+        // A run the app didn't plan has unknown walking breaks, so it earns no nonstop minutes.
+        let unplanned = PlannedRun(name: "Your own run", warmup: 0, blocks: [Block([Segment(.walk, workout?.minutes ?? 0)])], cooldown: 0)
+        let result = RunResult(day: today, run: entry?.run ?? unplanned, finishedEveryPart: finishedEveryPart && entry?.run != nil,
+                               feeling: feeling, kilometers: workout?.kilometers)
+        log.results.append(result)
+
+        // Only a day that suggested a run gives a stamp for running, so the game never argues with the advice.
+        var rewards = entry?.suggested == .run ? profile.addStamp(.run, on: today) : []
+        for card in PostcardCatalog.earnedMilestones(by: result) { rewards += profile.addPostcard(card, on: today) }
+
+        if entry?.movesPlanForward == true, result.finishedEveryPart, profile.stage == .runWalk {
+            profile.planPosition += 1
+            if profile.planPosition >= RunPlanner.runWalkPlan.count {
+                profile.stage = .steady
+                profile.stageStarted = today
+                rewards.append(.newStage(.steady))
+            }
+        }
+        return rewards
+    }
+
+    /// True when finishing a lesson today would add a stamp.
+    public func lessonEarnsStamp(today: Day) -> Bool {
+        guard !profile.hasStamp(on: today), let suggested = log.entries[today]?.suggested else { return false }
+        return [.rest, .walk, .strength, .seeDoctor].contains(suggested)
+    }
+
+    public mutating func finishLesson(_ id: String, today: Day) -> [Reward] {
+        let rewards = lessonEarnsStamp(today: today) ? profile.addStamp(.lesson, on: today) : []
+        // Move it to the end, so the lesson read longest ago comes first when all are read.
+        profile.lessonsRead.removeAll { $0 == id }
+        profile.lessonsRead.append(id)
+        return rewards
+    }
+
+    /// Runs anyway on a walk, strength or rest day. It repeats a known run and never moves the plan on.
+    public mutating func chooseRun(today: Day) -> PlannedRun? {
+        let day = DayContext(today: today, profile: profile, log: log, history: history)
+        guard engine.guidance(for: day).canChooseRun, var entry = log.entries[today] else { return nil }
+        let run = engine.planner.repeating(profile, log: log, history: history, daysSinceRun: day.daysSinceRun, today: today)
+        entry.run = run
+        entry.movesPlanForward = false
+        log.entries[today] = entry
+        return run
+    }
+
+    public mutating func answer(_ checkIn: CheckIn, today: Day) {
+        log.checkIns[today] = checkIn
+        if checkIn == .emergency { log.needsDoctor = true }
+    }
+
+    public var showsNumbers: Bool {
+        switch profile.detail {
+        case .simple: false
+        case .full: true
+        case .automatic: profile.stage > .runWalk || log.longestNonstop >= engine.settings.numbersAppearAtMinutes
+        }
+    }
+
+    private func didWorkout(_ kind: WorkoutRecord.Kind, atLeast minutes: Int, on day: Day) -> Bool {
+        history.workouts(kind, from: day, through: day).reduce(0) { $0 + $1.minutes } >= Double(minutes)
+    }
+
+    private mutating func moveToBuildIfReady(today: Day) -> [Reward] {
+        let settings = engine.settings
+        guard profile.stage == .steady, let started = profile.stageStarted, today - started >= settings.steadyDays else { return [] }
+        let windowStart = today.adding(-settings.steadyDays)
+        let runs = log.results.filter { $0.day >= windowStart }.count
+        let hadPain = log.checkIns.contains { $0.key >= windowStart && $0.value == .pain }
+        guard runs >= settings.steadyRunsNeeded, !hadPain else { return [] }
+        profile.stage = .build
+        profile.stageStarted = today
+        return [.newStage(.build)]
+    }
+}
