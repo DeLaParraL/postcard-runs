@@ -131,7 +131,9 @@ struct HowItWorksView: View {
                 TextSection(title: "Heart rate zones", text: "Your highest heart rate is estimated as 208 minus 0.7 times your age. The five zones split the beats between your usual resting heart rate and that number, at 60, 70, 80 and 90 percent. Those edges are our best guess, so your Watch may differ. Zones never change your plan, and nobody is told to speed up to reach one.")
                 TextSection(title: "Shoe distance", text: "Every run since the day you started in a pair adds its distance. If a run has none, as on some treadmills, the app uses its time at 8 minutes a kilometer and says \"about\". It suggests a look at 500 km, then every 100 km after you say they're fine. The usual range of 500 to 800 km is a rule of thumb from shops and clinics, not a research finding. Shoes never change your plan.")
                 TextSection(title: "VO2 max", text: "This is Apple's estimate of VO2 max from your Watch. It is an estimate, not a lab test. The app compares your last 28 days with your first 28 and says it is improving only when the change is bigger than your normal wobble.")
+                TextSection(title: "Stamps", text: "Every day of the year has its own picture, and the small badge shows how you earned it. Holidays that follow the moon can fall a day apart in different places. Missing a day never takes a stamp or postcard away.")
                 TextSection(title: "Your data", text: "Health readings are read when you open the app, and heart rate during a run is read when you open its recap. The only things it keeps from them are the longest stretch in each past run and the distance of runs in your shoes, on this iPhone. Your answers and run results stay on this iPhone. Goals, stamps, postcards and lessons can sync through your own iCloud.")
+                TextSection(title: "Picture credits", text: PictureCredits.text)
                 TextSection(title: "Not medical advice", text: "This app doesn't diagnose or treat anything, and it can't tell whether exercise is safe for you. Check with a doctor before making health decisions, and stop if something hurts or feels wrong.")
             }
             .padding(20)
@@ -140,4 +142,19 @@ struct HowItWorksView: View {
         .navigationTitle("How this works")
         .navigationBarTitleDisplayMode(.inline)
     }
+}
+
+/// The license of the pictures on the stamps, which has to come with the app.
+enum PictureCredits {
+    static let text = """
+        The pictures on the stamps, and some objects on the postcards, are from Fluent Emoji by Microsoft, used under the MIT License. Microsoft has no part in this app.
+
+        Copyright (c) Microsoft Corporation.
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+        """
 }

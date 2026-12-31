@@ -3,8 +3,6 @@ import Foundation
 public struct Stamp: Codable, Hashable, Sendable {
     public enum Source: String, Codable, CaseIterable, Sendable {
         case run, walk, strength, lesson, rest
-        /// How many pictures this kind of stamp has.
-        public var pictures: Int { self == .run ? 3 : 2 }
         public var name: String {
             switch self {
             case .run: "Run"
@@ -42,6 +40,8 @@ public struct RunnerProfile: Codable, Equatable, Sendable {
     public enum Detail: String, Codable, CaseIterable, Sendable { case automatic, simple, full }
 
     public var goal: Goal?
+    /// The day the runner chose this goal.
+    public var goalSince: Day?
     public var stage: Stage = .runWalk
     /// The next session in the run and walk plan.
     public var planPosition = 0

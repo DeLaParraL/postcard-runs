@@ -10,6 +10,7 @@ import SwiftData
 
 @Model final class SavedSettings {
     var goal: String = ""
+    var goalSince: Int?
     var stage: Int = 0
     var planPosition: Int = 0
     var stageStarted: Int?
