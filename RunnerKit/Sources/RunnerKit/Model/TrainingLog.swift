@@ -64,6 +64,11 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     public var goesByFeel: Bool?
     /// True once the runner lets the app get the forecast for where they are.
     public var usesWeather: Bool?
+    /// The last choice between a treadmill and outdoors. Nil means outdoors.
+    public var usesTreadmill: Bool?
 
     public init() {}
+
+    /// Races are always outdoors, whatever the last choice was.
+    public func onTreadmill(_ run: PlannedRun) -> Bool { usesTreadmill == true && run.race?.isRace != true }
 }

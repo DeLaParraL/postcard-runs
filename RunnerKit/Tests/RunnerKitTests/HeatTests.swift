@@ -151,8 +151,6 @@ private func forecast(stormy: Set<Int> = [], _ fahrenheit: (Int) -> Double) -> D
         var detail = RunDetail()
         detail.conditions = Conditions(celsius: 32, humidity: 0.5)
         #expect(hard.rows(detail).count == 1 && hard.missing(detail) == nil && hard.credit(detail) == nil)
-        detail.isIndoor = true
-        #expect(hard.rows(detail).isEmpty && hard.missing(detail) == nil, "outdoor weather says nothing about a treadmill")
         await app.answer(.emergency)
         #expect(hard.rows(detail).isEmpty && hard.summary(detail) == nil, "a health warning is never explained away")
     }
@@ -165,6 +163,20 @@ private func forecast(stormy: Set<Int> = [], _ fahrenheit: (Int) -> Double) -> D
         detail.middle = afternoon
         let hard = HardRunViewModel(day: app.today, app: app)
         #expect(hard.rows(detail).first?.symbol == "sun.max.fill" && hard.credit(detail) != nil)
+    }
+    @Test func aTreadmillRunHasNoWeather() async {
+        let (app, services) = await open(high: 104)
+        let heat = HeatViewModel(app: app, now: { afternoon })
+        #expect(heat.line != nil)
+        app.setUsesTreadmill(true)
+        #expect(heat.line == nil)
+        services.recordRun(minutes: 30)
+        await app.refresh()
+        app.finishRun(finishedEveryPart: true, feeling: .veryHard)
+        var detail = RunDetail()
+        detail.conditions = Conditions(celsius: 32, humidity: 0.5)
+        let hard = HardRunViewModel(day: app.today, app: app)
+        #expect(hard.rows(detail).isEmpty && hard.missing(detail) == nil)
     }
     @Test func anEasyRunIsLeftAlone() async {
         let (app, services) = await open(high: 72)

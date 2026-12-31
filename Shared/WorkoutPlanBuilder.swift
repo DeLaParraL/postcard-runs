@@ -4,13 +4,13 @@ import WorkoutKit
 
 /// Translates our plain run into the plan Apple's Workout app understands.
 enum WorkoutPlanBuilder {
-    static func plan(for run: PlannedRun) -> WorkoutPlan {
+    static func plan(for run: PlannedRun, onTreadmill: Bool = false) -> WorkoutPlan {
         let blocks = run.blocks.map { block in
             IntervalBlock(steps: block.segments.map(step), iterations: block.times)
         }
         let workout = CustomWorkout(
             activity: .running,
-            location: .outdoor,
+            location: onTreadmill ? .indoor : .outdoor,
             displayName: run.name,
             warmup: WorkoutStep(goal: .time(run.warmup, .minutes)),
             blocks: blocks,

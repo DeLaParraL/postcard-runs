@@ -6,7 +6,7 @@ struct RouteScene: View {
     let art: RouteArt
     let day: Day
 
-    private static let skies: [[Color]] = [
+    static let skies: [[Color]] = [
         [Color(red: 0.16, green: 0.05, blue: 0.36), Color(red: 0.78, green: 0.18, blue: 0.55), Color(red: 1, green: 0.56, blue: 0.36)],
         [Color(red: 0.05, green: 0.09, blue: 0.30), Color(red: 0.29, green: 0.20, blue: 0.62), Color(red: 0.95, green: 0.42, blue: 0.62)],
         [Color(red: 0.03, green: 0.16, blue: 0.30), Color(red: 0.05, green: 0.42, blue: 0.52), Color(red: 0.98, green: 0.72, blue: 0.48)],

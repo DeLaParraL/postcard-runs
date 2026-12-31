@@ -10,9 +10,11 @@ public struct WorkoutRecord: Hashable, Sendable, Identifiable {
     /// The longest stretch of running without a walk, when the Watch recorded steps or distance.
     public var stretch: RunStretch?
     public var averageHeartRate: Double?
+    /// On a treadmill or another indoor run. There is no route, and the distance is an estimate.
+    public var isIndoor: Bool
 
     public init(id: UUID = UUID(), day: Day, kind: Kind, minutes: Double, kilometers: Double? = nil, stretch: RunStretch? = nil,
-                averageHeartRate: Double? = nil) {
+                averageHeartRate: Double? = nil, isIndoor: Bool = false) {
         self.id = id
         self.day = day
         self.kind = kind
@@ -20,6 +22,7 @@ public struct WorkoutRecord: Hashable, Sendable, Identifiable {
         self.kilometers = kilometers
         self.stretch = stretch
         self.averageHeartRate = averageHeartRate
+        self.isIndoor = isIndoor
     }
 }
 

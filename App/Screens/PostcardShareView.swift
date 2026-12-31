@@ -140,7 +140,7 @@ struct PostcardPrint: View {
     @ViewBuilder private var picture: some View {
         switch model.picture {
         case .art(let name, _): Image(name).resizable().scaledToFill()
-        case .route(let art, let day): RouteScene(art: art, day: day)
+        case .run(let art, let day): RunPicture(art: art, day: day)
         }
     }
 
@@ -163,6 +163,9 @@ struct RoutePostcards: View {
                 Text("From your own runs").font(.headline(30, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
                 if !model.isOn {
                     RouteOffer(model: model)
+                }
+                if !model.isOn && model.runs.isEmpty {
+                    EmptyView()
                 } else if model.isLoading && model.runs.isEmpty {
                     ProgressView("Drawing your routes").frame(maxWidth: .infinity)
                 } else if model.runs.isEmpty {
@@ -173,7 +176,7 @@ struct RoutePostcards: View {
                             ForEach(model.runs) { run in
                                 Button { sending = run } label: {
                                     VStack(alignment: .leading, spacing: 5) {
-                                        RouteScene(art: run.art, day: run.day).frame(width: 164, height: 164).clipShape(.rect(cornerRadius: 16))
+                                        RunPicture(art: run.art, day: run.day).frame(width: 164, height: 164).clipShape(.rect(cornerRadius: 16))
                                         Text(run.title).font(.headline(22, relativeTo: .headline)).foregroundStyle(.white)
                                     }
                                 }

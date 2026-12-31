@@ -26,9 +26,12 @@ public final class HardRunViewModel {
     /// While a health warning is showing, the app doesn't explain a run away.
     private var isPaused: Bool { [.getHelp, .seeDoctor].contains(app.guidance?.activity.kind) }
 
+    /// The same run the recap shows. Outdoor weather says nothing about a treadmill.
+    private var isIndoor: Bool { app.state.history.workouts(.run, from: day, through: day).max { $0.minutes < $1.minutes }?.isIndoor == true }
+
     /// The Watch's own record comes first. Today's forecast fills in when it has none.
     private func conditions(_ detail: RunDetail?) -> Conditions? {
-        guard let detail, !detail.isIndoor else { return nil }
+        guard let detail, !isIndoor else { return nil }
         if let recorded = detail.conditions { return recorded }
         return detail.middle.flatMap { app.forecast?.hour(at: $0)?.conditions }
     }
@@ -58,7 +61,7 @@ public final class HardRunViewModel {
         if isPaused { return nil }
         var parts: [String] = []
         if app.state.history.sleepHours[day] == nil, app.state.log.sleptEnough[day] == nil { parts.append("sleep") }
-        if detail?.isIndoor != true, conditions(detail) == nil { parts.append("weather") }
+        if !isIndoor, conditions(detail) == nil { parts.append("weather") }
         return parts.isEmpty ? nil : "There's no \(parts.joined(separator: " or ")) information for this run."
     }
 

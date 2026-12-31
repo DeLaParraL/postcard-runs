@@ -4,7 +4,7 @@ import Observation
 /// A postcard on its way to a friend. Nothing about the runner's health is on it unless they add it.
 @MainActor @Observable
 public final class PostcardShareModel {
-    public enum Picture: Equatable, Sendable { case art(name: String, description: String), route(RouteArt, day: Day) }
+    public enum Picture: Equatable, Sendable { case art(name: String, description: String), run(RouteArt?, day: Day) }
     public static let longestMessage = 80
 
     public let title: String
@@ -22,7 +22,7 @@ public final class PostcardShareModel {
 
     public init(run: RouteRun) {
         title = run.title
-        picture = .route(run.art, day: run.day)
+        picture = .run(run.art, day: run.day)
         numbers = [run.record.kilometers.map { GoalProgress.kilometers($0) }, Wording.minutes(run.record.minutes.rounded())].compactMap { $0 }
     }
 
@@ -42,10 +42,11 @@ public final class PostcardShareModel {
 
 public struct RouteRun: Identifiable, Equatable, Sendable {
     public var record: WorkoutRecord
-    public var art: RouteArt
+    /// Nil for a treadmill run, which gets its own picture.
+    public var art: RouteArt?
     public var id: UUID { record.id }
     public var day: Day { record.day }
-    public var title: String { "My run, \(day.shortText)" }
+    public var title: String { "My \(record.isIndoor ? "treadmill run" : "run"), \(day.shortText)" }
 }
 
 /// Postcards drawn from the runner's own routes. They are drawn again each time, so no route is ever saved.
@@ -67,9 +68,9 @@ public final class RoutePostcardsViewModel {
         await load()
     }
 
-    /// Every recent run, or only the ones from one day.
+    /// Every recent run, or only the ones from one day. Treadmill runs need no route, so they need no extra yes.
     public func load(only day: Day? = nil) async {
-        guard isOn else {
+        guard app.usesHealth else {
             runs = []
             return
         }
@@ -78,14 +79,14 @@ public final class RoutePostcardsViewModel {
         defer { (isLoading, hasLoaded) = (false, true) }
         var found: [RouteRun] = []
         for record in app.state.history.workouts.filter({ $0.kind == .run && $0.day <= app.today && (day == nil || $0.day == day) }).sorted(by: { $0.day > $1.day }).prefix(Self.shown) {
-            guard let art = await app.routeArt(of: record) else { continue }
-            found.append(RouteRun(record: record, art: art))
+            let art = record.isIndoor ? nil : await app.routeArt(of: record)
+            if record.isIndoor || art != nil { found.append(RouteRun(record: record, art: art)) }
         }
-        runs = isOn ? found : []
+        runs = found.filter { isOn || $0.record.isIndoor }
     }
 
     public func run(on day: Day) -> RouteRun? { runs.first { $0.day == day } }
 
     public static let promise = "Your route is only used to draw the picture. The app cuts off the start and end, shows no map or street names, and doesn't save where you ran."
-    public static let empty = "No routes yet. An outdoor run with your Watch gets a postcard once its route arrives, which can take a few minutes."
+    public static let empty = "No routes yet. An outdoor run with your Watch gets a postcard once its route arrives, which can take a few minutes. A treadmill run gets a picture of its own."
 }

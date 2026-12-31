@@ -86,6 +86,7 @@ final class AppSetup {
         guard let name else { return }
         Task {
             await app.refresh()
+            if UserDefaults.standard.bool(forKey: "treadmill") { app.setUsesTreadmill(true) }
             switch name {
             case "about": app.choose(.tenK)
             case "screening", "health":

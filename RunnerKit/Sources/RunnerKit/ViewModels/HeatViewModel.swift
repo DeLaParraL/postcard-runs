@@ -27,13 +27,14 @@ public final class HeatViewModel {
     }
     private var advisor: HeatAdvisor { HeatAdvisor(settings: app.state.engine.settings) }
     public var advice: HeatAdvice? {
-        guard let run, let forecast = app.forecast else { return nil }
+        // Indoors, the weather outside doesn't matter.
+        guard let run, !app.state.log.onTreadmill(run), let forecast = app.forecast else { return nil }
         return advisor.advice(forecast, minutes: run.totalMinutes, now: now())
     }
     public var credit: WeatherCredit? { app.forecast?.credit }
 
     /// Asked once, after the first run, so a new runner isn't met with one more question.
-    public var canOffer: Bool { run != nil && app.state.log.usesWeather == nil && !app.state.log.results.isEmpty }
+    public var canOffer: Bool { run != nil && !app.usesTreadmill && app.state.log.usesWeather == nil && !app.state.log.results.isEmpty }
 
     /// The line on Today.
     public var line: String? {

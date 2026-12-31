@@ -125,7 +125,8 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
             let meters = workout.statistics(for: distance)?.sumQuantity()?.doubleValue(for: .meter())
             return WorkoutRecord(id: workout.uuid, day: Day(workout.startDate), kind: kind, minutes: workout.duration / 60,
                                  kilometers: meters.map { $0 / 1000 }, stretch: stretch[workout.uuid],
-                                 averageHeartRate: workout.statistics(for: heartRate)?.averageQuantity()?.doubleValue(for: bpm))
+                                 averageHeartRate: workout.statistics(for: heartRate)?.averageQuantity()?.doubleValue(for: bpm),
+                                 isIndoor: workout.metadata?[HKMetadataKeyIndoorWorkout] as? Bool ?? false)
         }
     }
 
@@ -183,7 +184,6 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
         var detail = RunDetail(heartRate: beats, averageHeartRate: whole?.averageQuantity()?.doubleValue(for: bpm),
                          highestHeartRate: whole?.maximumQuantity()?.doubleValue(for: bpm))
         let saved = workout.metadata ?? [:]
-        detail.isIndoor = saved[HKMetadataKeyIndoorWorkout] as? Bool ?? false
         detail.middle = start.addingTimeInterval(end.timeIntervalSince(start) / 2)
         if let warmth = saved[HKMetadataKeyWeatherTemperature] as? HKQuantity, let humidity = saved[HKMetadataKeyWeatherHumidity] as? HKQuantity {
             detail.conditions = Conditions(celsius: warmth.doubleValue(for: .degreeCelsius()), savedHumidity: humidity.doubleValue(for: .percent()))

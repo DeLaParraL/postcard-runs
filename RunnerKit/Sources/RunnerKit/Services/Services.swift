@@ -22,7 +22,7 @@ public protocol WeatherReading: Sendable {
 public enum WeatherProblem: Error, Equatable { case notAllowed, unavailable }
 
 public protocol PlanSending: Sendable {
-    func send(_ run: PlannedRun) async throws
+    func send(_ run: PlannedRun, onTreadmill: Bool) async throws
 }
 
 /// Saved data that syncs through iCloud.
