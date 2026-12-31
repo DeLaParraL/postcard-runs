@@ -119,7 +119,40 @@ public struct RunnerState: Sendable {
         if profile.lessonsRead.count >= 5 { ids.append("care-lessons") }
         if Set(["refuel", "eating-enough"]).isSubset(of: profile.lessonsRead) { ids.append("care-food") }
         if Set(profile.stamps.map(\.source)).count == Stamp.Source.allCases.count { ids.append("care-every-kind") }
-        return ids.compactMap(PostcardCatalog.postcard(id:)).flatMap { profile.addPostcard($0, on: today) }
+        ids += steadyPostcards(today: today)
+        var rewards = ids.compactMap(PostcardCatalog.postcard(id:)).flatMap { profile.addPostcard($0, on: today) }
+        if profile.postcards.count >= 25, let card = PostcardCatalog.postcard(id: "cards-25") { rewards += profile.addPostcard(card, on: today) }
+        return rewards
+    }
+
+    /// Everything earned by keeping at it, and the secrets. A missed day never takes one away.
+    private func steadyPostcards(today: Day) -> [String] {
+        let stamps = profile.stamps
+        guard let first = stamps.first?.day else { return [] }
+        let runs = stamps.filter { $0.source == .run }.count, dates = stamps.map { DayPictures.monthDay($0.day) }
+        let months = Set(dates.map { $0 / 100 })
+        let sets = stride(from: 0, to: stamps.count / RunnerProfile.stampsPerPostcard * RunnerProfile.stampsPerPostcard, by: RunnerProfile.stampsPerPostcard)
+            .map { Set(stamps[$0..<($0 + RunnerProfile.stampsPerPostcard)].map(\.source)) }
+        let keptGoal = profile.goalSince.map { since in today - since >= 56 && stamps.filter { $0.day >= since }.count >= 16 } ?? false
+        let checks: [(String, Bool)] = [
+            ("hard-1", log.results.contains { $0.finishedEveryPart && $0.run.style == .faster }),
+            ("runs-10", runs >= 10), ("runs-25", runs >= 25), ("runs-50", runs >= 50), ("runs-100", runs >= 100),
+            ("stamps-50", stamps.count >= 50), ("stamps-100", stamps.count >= 100),
+            ("month-in", today - first >= 30 && stamps.count >= 12),
+            ("goal-kept", keptGoal),
+            ("one-year", today - first >= 365 && months.count == 12),
+            ("new-year", dates.contains(101)), ("halloween", dates.contains(1031)), ("leap-day", dates.contains(229)),
+            ("midsummer", dates.contains { (620...622).contains($0) }),
+            ("four-seasons", Set(months.map { $0 % 12 / 3 }).count == 4),
+            ("every-weekday", Set(stamps.map { $0.day.number.quotientAndRemainder(dividingBy: 7).remainder }).count == 7),
+            ("five-holidays", stamps.filter { $0.picture.isHoliday }.count >= 5),
+            ("ten-gold", stamps.filter(\.isGold).count >= 10),
+            ("all-lessons", Set(LessonLibrary.all.map(\.id)).isSubset(of: profile.lessonsRead)),
+            ("full-house", sets.contains { $0.count == RunnerProfile.stampsPerPostcard }),
+            ("full-moon", stamps.contains { $0.day.hasFullMoon }),
+            ("new-goal", profile.goalSince.map { $0 > first } ?? false),
+        ]
+        return checks.filter(\.1).map(\.0)
     }
 
     /// Rest days in a row up to today.

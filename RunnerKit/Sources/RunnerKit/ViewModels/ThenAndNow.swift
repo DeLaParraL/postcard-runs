@@ -67,7 +67,7 @@ public struct ThenAndNow: Equatable, Sendable {
             explanation = "You can now run about \(Wording.minutes((recent - early).rounded())) longer without walking than when you started."
             (thenLabel, nowLabel) = ("Your first two weeks", "The past four weeks")
             rows = [Row(name: "Longest without walking", then: Wording.minutes(early), now: Wording.minutes(recent), symbol: "figure.run")]
-            func farthest(_ from: Day, _ through: Day) -> Double? { history.workouts(.run, from: from, through: through).compactMap(\.kilometers).max() }
+            func farthest(_ from: Day, _ through: Day) -> Double? { history.workouts(.run, from: from, through: through).filter { !$0.isIndoor }.compactMap(\.kilometers).max() }
             if let before = farthest(first, first.adding(13)), let after = farthest(recentStart, today), before >= 0.1, after >= before {
                 rows.append(Row(name: "Farthest run", then: GoalProgress.kilometers(before), now: GoalProgress.kilometers(after), symbol: "map"))
             }
@@ -94,7 +94,8 @@ public struct ThenAndNow: Equatable, Sendable {
         let early = runs.filter { $0.day < earlyEnd }, recent = runs.filter { $0.day >= recentStart }
         let pairs = early.flatMap { then in
             recent.filter { now in
-                abs(now.pace! - then.pace!) <= then.pace! * samePace && alikeMinutes.contains(now.minutes / then.minutes)
+                // A treadmill's pace is an estimate, and there are no hills or wind, so the two don't mix.
+                now.isIndoor == then.isIndoor && abs(now.pace! - then.pace!) <= then.pace! * samePace && alikeMinutes.contains(now.minutes / then.minutes)
             }.map { Pair(then: then, now: $0) }
         }
         // One hot day or one loose Watch strap shouldn't decide anything.

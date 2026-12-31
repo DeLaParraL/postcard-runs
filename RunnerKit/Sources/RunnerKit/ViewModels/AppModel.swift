@@ -120,6 +120,7 @@ public final class AppModel {
     // MARK: Setting up
 
     public func choose(_ goal: Goal) {
+        if goal != state.profile.goal { state.profile.goalSince = today }
         state.profile.goal = goal
         if setupStep == .done { recalculate() } else { save() }
     }
@@ -218,7 +219,7 @@ public final class AppModel {
 
     private func send(_ run: PlannedRun) async {
         do {
-            try await planSender.send(run)
+            try await planSender.send(run, onTreadmill: state.log.onTreadmill(run))
             sheet = .planSent(run)
         } catch PlanSendingError.notAllowed {
             errorMessage = "Allow workouts for this app in Settings, then try again."
@@ -245,6 +246,12 @@ public final class AppModel {
 
     /// Nil when Health can't be read. The recap then shows what it has.
     func detail(of run: WorkoutRecord) async -> RunDetail? { try? await health.detail(of: run) }
+
+    public var usesTreadmill: Bool { state.log.usesTreadmill == true }
+    public func setUsesTreadmill(_ uses: Bool) {
+        state.log.usesTreadmill = uses
+        save()
+    }
 
     public func setUsesRoutes(_ uses: Bool) async {
         state.log.usesRoutes = uses

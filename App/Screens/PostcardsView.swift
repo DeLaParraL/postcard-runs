@@ -9,6 +9,7 @@ struct PostcardsView: View {
     /// The launch argument "-collection stamps" opens the calendar, for screenshots.
     @State private var page = Page(rawValue: UserDefaults.standard.string(forKey: "collection") ?? "") ?? .postcards
     @State private var opened: Keepsake?
+    @State private var showsYear = UserDefaults.standard.bool(forKey: "year")
     @State private var routes: RoutePostcardsViewModel
     @State private var sent: PostcardShareModel?
     init(app: AppModel) {
@@ -33,10 +34,11 @@ struct PostcardsView: View {
             .padding(20)
         }
         #if DEBUG
-        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
+        .defaultScrollAnchor(["middle": .center, "bottom": .bottom][UserDefaults.standard.string(forKey: "scroll") ?? ""] ?? .top)
         #endif
         .pageBackground()
         .sheet(item: $opened) { KeepsakeView(keepsake: $0) }
+        .sheet(isPresented: $showsYear) { if let year = model.year { YearView(year: year) } }
         .onAppear {
             // The launch argument "-card front" or "-card back" opens a postcard, for screenshots.
             if UserDefaults.standard.string(forKey: "card") != nil { opened = model.earned.first { !$0.stamps.isEmpty } }
@@ -60,6 +62,10 @@ struct PostcardsView: View {
 
     @ViewBuilder private var collection: some View {
         let earned = model.earned
+        if let year = model.year {
+            TapRow(symbol: "sparkles", tint: Theme.gold, text: "Your \(String(year.year)) in postcards is here", link: "Look back at your year") { showsYear = true }
+        }
+        Text(model.progressLine).font(.subheadline.bold()).foregroundStyle(Theme.gold)
         if let newest = earned.first {
             Button { opened = newest } label: {
                 VStack(alignment: .leading, spacing: 6) {
@@ -85,10 +91,24 @@ struct PostcardsView: View {
         RoutePostcards(model: routes)
         Text("Still to earn").font(.headline(30, relativeTo: .title2)).padding(.top, 8).accessibilityAddTraits(.isHeader)
         grid { ForEach(model.upcoming) { cell($0, note: $0.how, isEarned: false) } }
+        if model.secretsLeft > 0 {
+            Text("Secret postcards").font(.headline(30, relativeTo: .title2)).padding(.top, 8).accessibilityAddTraits(.isHeader)
+            Text("You'll find out how to earn one when it happens.").font(.subheadline).foregroundStyle(Theme.textSoft)
+            grid { ForEach(0..<model.secretsLeft, id: \.self) { mystery(number: $0) } }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(model.secretsLeft) secret \(model.secretsLeft == 1 ? "postcard" : "postcards") left to find")
+        }
     }
 
     private func grid(@ViewBuilder _ content: () -> some View) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], alignment: .leading, spacing: 18, content: content)
+    }
+
+    private func mystery(number: Int) -> some View {
+        Text("???").font(.headline(46, relativeTo: .largeTitle)).foregroundStyle(.white.opacity(0.85))
+            .frame(maxWidth: .infinity).frame(height: 112)
+            .background(LinearGradient(colors: [[Theme.plum, Theme.glow], [Theme.night, Theme.plum], [Theme.glow, Theme.plum]][number % 3], startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 16))
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.dash, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
     }
 
     private func cell(_ card: Postcard, note: String, isEarned: Bool) -> some View {
@@ -159,12 +179,12 @@ struct KeepsakeView: View {
                 postmark
             }
             if keepsake.stamps.isEmpty {
-                Text("Your first time. It only happens once.").font(.headline(24, relativeTo: .title3)).padding(.top, 6)
+                Text(keepsake.card.isSecret ? "You found a secret postcard." : "Your first time. It only happens once.").font(.headline(24, relativeTo: .title3)).padding(.top, 6)
             } else {
                 HStack(alignment: .top, spacing: 6) {
                     ForEach(keepsake.stamps) { stamp in
                         VStack(spacing: 2) {
-                            Image(stamp.art).resizable().scaledToFit().shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                            StampFace(stamp: stamp.stamp).shadow(color: .black.opacity(0.25), radius: 2, y: 1)
                             Text(stamp.source.name).font(.caption.bold())
                             Text(stamp.day.shortText).font(.caption2)
                         }
@@ -243,22 +263,23 @@ struct StampCalendarView: View {
     private func stampButton(_ stamp: DatedStamp, number: Int) -> some View {
         Button { picked = stamp } label: {
             VStack(spacing: 2) {
-                Image(stamp.art).resizable().scaledToFit()
+                StampFace(stamp: stamp.stamp)
                     .scaleEffect(picked == stamp ? 1.12 : 1)
                     .shadow(color: picked == stamp ? Theme.gold.opacity(0.9) : .clear, radius: 6)
                 Text("\(number)").font(.caption2).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(stamp.day.longText), \(stamp.source.name) stamp\(stamp.isGold ? ", gold edge" : "")")
+        .accessibilityLabel("\(stamp.day.longText), \(stamp.picture.name), \(stamp.source.name) stamp\(stamp.isGold ? ", gold edge" : "")")
     }
 
     private func story(_ stamp: DatedStamp) -> some View {
         Panel {
             HStack(spacing: 14) {
-                Image(stamp.art).resizable().scaledToFit().frame(width: 60).rotationEffect(.degrees(-4)).accessibilityHidden(true)
+                StampFace(stamp: stamp.stamp).frame(width: 74).rotationEffect(.degrees(-4)).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(stamp.day.longText).font(.headline(22, relativeTo: .headline)).foregroundStyle(.white)
+                    Text(stamp.picture.name).font(.headline(24, relativeTo: .headline)).foregroundStyle(Theme.gold)
+                    Text(stamp.day.longText).font(.subheadline.bold()).foregroundStyle(.white)
                     Text(model.story(of: stamp)).font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
             }

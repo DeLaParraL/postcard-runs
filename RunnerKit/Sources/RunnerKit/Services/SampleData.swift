@@ -125,6 +125,7 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
     public var log: TrainingLog
     public var health: HealthHistory
     public var sent: [PlannedRun] = []
+    public var sentToTreadmill = false
     public var snapshot: TodaySnapshot?
     public var sendError: PlanSendingError?
     /// Set to give every minute of a run the same heart rate.
@@ -151,7 +152,7 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
     /// A made-up loop in the middle of the ocean, a little different for each day.
     public var hasRoutes = true
     public func route(of run: WorkoutRecord) async throws -> [RoutePoint] {
-        guard hasRoutes else { return [] }
+        guard hasRoutes, !run.isIndoor else { return [] }
         let kind = Double(run.day.number % 5), meters = (run.kilometers ?? 3) * 1000
         return (0...300).map { step in
             let turn = Double(step) / 300 * 2 * .pi
@@ -159,9 +160,10 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
             return RoutePoint(latitude: 20 + reach * sin(turn) * (0.7 + kind * 0.06) / 111_320, longitude: -140 + reach * cos(turn) / 104_600)
         }
     }
-    public func send(_ run: PlannedRun) async throws {
+    public func send(_ run: PlannedRun, onTreadmill: Bool) async throws {
         if let sendError { throw sendError }
         sent.append(run)
+        sentToTreadmill = onTreadmill
     }
     public func load() -> RunnerProfile { profile }
     public func save(_ profile: RunnerProfile) { self.profile = profile }
@@ -171,7 +173,7 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
 
     /// Pretends the Watch recorded a run just now.
     public func recordRun(minutes: Int, day: Day = Day(Date())) {
-        health.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(minutes), kilometers: Double(minutes) / 8.5))
+        health.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(minutes), kilometers: Double(minutes) / 8.5, isIndoor: log.usesTreadmill == true))
     }
 
     public func makeApp() -> AppModel {

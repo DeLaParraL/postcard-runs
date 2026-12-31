@@ -30,14 +30,14 @@ const write = (cat, name, png, extra) => {
     'card-pier-dawn': ['c-pier', 'hue-rotate(35deg) brightness(1.12) saturate(.8)'], 'card-morning-violet': ['c-morning', 'hue-rotate(60deg)'],
     'card-beach-night': ['c-beach', 'hue-rotate(62deg) brightness(.62)'], 'card-beach-gold': ['c-beach', 'hue-rotate(28deg) saturate(1.1)'] };
   for (const n of ['lighthouse', 'funfair', 'flamingos', 'canyon', 'balloons', 'diner', 'bridge', 'aurora', 'hammock', 'finish',
-    'boulevard', 'marina', 'wave', 'waterfall', 'observatory', 'reef', 'windmills']) cards['card-' + n] = ['c-' + n];
+    'boulevard', 'marina', 'wave', 'waterfall', 'observatory', 'reef', 'windmills',
+    'arcade', 'blossom', 'campfire', 'coaster', 'drivein', 'dunes', 'fifty', 'fourtrees', 'frogpond', 'hundred', 'iceberg', 'koi', 'lanterns', 'lavender', 'library', 'mailplane', 'maple', 'midnight', 'midsun', 'pumpkins', 'race-5k', 'race-10k', 'race-half', 'race-marathon', 'rooftop', 'rowhouses', 'signpost', 'snowvillage', 'space', 'stadium', 'storm', 'sunflowers', 'track', 'train', 'treasure', 'truenorth', 'volcano', 'whalemoon', 'year']) cards['card-' + n] = ['c-' + n];
   for (const [name, [src, f]] of Object.entries(cards)) write('App.xcassets', `${name}.imageset`, await shot(src, 390, 260, 3, f ? `filter:${f}` : ''), x3);
-  // Each way of earning a stamp has its own pictures. The counts match Stamp.Source.pictures.
-  const stamps = ['run-1', 'run-2', 'run-3', 'walk-1', 'walk-2', 'strength-1', 'strength-2', 'lesson-1', 'lesson-2', 'rest-1', 'rest-2'];
-  for (const n of stamps) write('Shared.xcassets', `stamp-${n}.imageset`, await shot('stamp-' + n, 176, 211, 3, '', true), x3);
-  // The rest stamps with gold paper, for a rest day with a lesson.
-  const gold = s => s.replace('#fff7ec', 'url(#gold)').replace('<defs>', '<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".45" stop-color="#f2b632"/><stop offset=".6" stop-color="#ffe08a"/><stop offset="1" stop-color="#d9921a"/></linearGradient>');
-  for (const n of ['rest-1', 'rest-2']) write('Shared.xcassets', `stamp-gold-${n}.imageset`, await shot('stamp-' + n, 176, 211, 3, '', true, gold), x3);
+  // Each day's stamp picture. The app draws the paper, colors and date around it.
+  for (const file of fs.readdirSync(path.join(__dirname, 'art/days')).filter(f => f.endsWith('.svg'))) {
+    const n = file.replace('.svg', '');
+    write('Shared.xcassets', `day-${n}.imageset`, await shot('days/' + n, 100, 100, 2, '', true), x3);
+  }
   for (const s of ['run', 'rest']) write('Widget.xcassets', `scene-${s}-small.imageset`, await shot(s, 170, 170, 3, 'margin-top:-58px'), x3);
   const icon = await shot('run', 512, 512, 2, 'width:760px;max-width:none;margin:-300px 0 0 -124px');
   write('App.xcassets', 'AppIcon.appiconset', icon, { idiom: 'universal', platform: 'ios', size: '1024x1024' });

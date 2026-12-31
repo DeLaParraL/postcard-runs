@@ -35,6 +35,12 @@ struct PlanSentView: View {
                     Text(run.name).font(.headline(30, relativeTo: .title2))
                     PlanStrip(segments: run.segments, steps: ["Warm up with a \(Int(run.warmup)) minute walk"] + run.steps + ["Cool down with a \(Int(run.cooldown)) minute walk"])
                 }
+                if app.state.log.onTreadmill(run) {
+                    Panel(spacing: 6) {
+                        Label("On the treadmill", systemImage: "figure.run.treadmill").font(.subheadline.bold()).foregroundStyle(Theme.teal)
+                        Text("Your Watch can't change the treadmill's speed, so change it yourself at each buzz. Clip on the safety key, and wait for the belt to stop before you step off.").foregroundStyle(Theme.textSoft)
+                    }
+                }
                 if run.totalMinutes > 60 {
                     Label("Bring a drink and some carbs, and start on them early.", systemImage: "fork.knife").font(.subheadline.weight(.semibold))
                 }
@@ -111,7 +117,7 @@ struct RewardView: View {
                     .opacity(hasLanded || reduceMotion ? 1 : 0)
                 Headline(title, size: isRest ? 48 : 58)
                 Text(message).foregroundStyle(Theme.textSoft)
-                if let filled { Panel { StampRow(art: app.state.profile.stampArt(filled: filled)) } }
+                if let filled { Panel { StampRow(stamps: app.state.profile.newestStamps(filled)) } }
                 Button("Continue") { app.dismissReward() }.buttonStyle(.main).padding(.top, 12)
             }
             .multilineTextAlignment(.center)
@@ -127,7 +133,11 @@ struct RewardView: View {
     @ViewBuilder private var picture: some View {
         switch reward {
         case .stamp, .goldEdge:
-            Image(app.state.profile.stampArt.last ?? "stamp-run-1").resizable().scaledToFit().frame(width: 176).rotationEffect(.degrees(-6)).shadow(radius: 18, y: 14).accessibilityHidden(true)
+            let stamp = app.state.profile.stamps.last ?? Stamp(day: app.today, source: .run)
+            VStack(spacing: 14) {
+                StampFace(stamp: stamp).frame(width: 176).rotationEffect(.degrees(-6)).shadow(radius: 18, y: 14)
+                Text(stamp.picture.name).font(.headline).foregroundStyle(Theme.gold)
+            }
         case .postcard(let card):
             VStack(alignment: .leading, spacing: 12) {
                 PostcardImage(art: card.art, description: card.artDescription, height: 200)

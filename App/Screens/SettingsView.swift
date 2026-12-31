@@ -27,6 +27,11 @@ struct SettingsView: View {
                         Text("Automatic adds them once you can run 30 minutes.").font(.subheadline).foregroundStyle(Theme.textSoft)
                     }
                     Panel(spacing: 10) {
+                        Text("Where you run").font(.headline)
+                        RunPlacePicker(app: app)
+                        Text("You can also change this on Today before each run.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                    }
+                    Panel(spacing: 10) {
                         Text("Apple Health").font(.headline)
                         if app.usesHealth {
                             Text("To change what this app can read, open the Health app, tap your picture, then Apps.").font(.subheadline).foregroundStyle(Theme.textSoft)
@@ -130,7 +135,9 @@ struct HowItWorksView: View {
                 TextSection(title: "Then and now", text: "The app compares runs from your first four weeks with runs from the past four weeks, once those are far enough apart. It only pairs runs at about the same pace and length, leaves out hard sessions and races, and looks at what is typical across them. Weather and hills can still make a difference.")
                 TextSection(title: "Heart rate zones", text: "Your highest heart rate is estimated as 208 minus 0.7 times your age. The five zones split the beats between your usual resting heart rate and that number, at 60, 70, 80 and 90 percent. Those edges are our best guess, so your Watch may differ. Zones never change your plan, and nobody is told to speed up to reach one.")
                 TextSection(title: "VO2 max", text: "This is Apple's estimate of VO2 max from your Watch. It is an estimate, not a lab test. The app compares your last 28 days with your first 28 and says it is improving only when the change is bigger than your normal wobble.")
+                TextSection(title: "Stamps", text: "Every day of the year has its own picture, and the small badge shows how you earned it. Holidays that follow the moon can fall a day apart in different places. Missing a day never takes a stamp or postcard away.")
                 TextSection(title: "Your data", text: "Health readings are read when you open the app, and heart rate during a run is read when you open its recap. The only thing it keeps from them is the longest stretch in each past run, on this iPhone. Your answers and run results stay on this iPhone. Goals, stamps, postcards and lessons can sync through your own iCloud.")
+                TextSection(title: "Picture credits", text: PictureCredits.text)
                 TextSection(title: "Not medical advice", text: "This app doesn't diagnose or treat anything, and it can't tell whether exercise is safe for you. Check with a doctor before making health decisions, and stop if something hurts or feels wrong.")
             }
             .padding(20)
@@ -139,4 +146,19 @@ struct HowItWorksView: View {
         .navigationTitle("How this works")
         .navigationBarTitleDisplayMode(.inline)
     }
+}
+
+/// The license of the pictures on the stamps, which has to come with the app.
+enum PictureCredits {
+    static let text = """
+        The pictures on the stamps, and some objects on the postcards, are from Fluent Emoji by Microsoft, used under the MIT License. Microsoft has no part in this app.
+
+        Copyright (c) Microsoft Corporation.
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+        """
 }

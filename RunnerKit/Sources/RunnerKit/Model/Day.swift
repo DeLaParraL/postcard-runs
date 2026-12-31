@@ -31,8 +31,18 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
     public var shortText: String { date.formatted(Self.style.month(.abbreviated).day()) }
     /// "Tuesday, January 12"
     public var longText: String { date.formatted(Self.style.weekday(.wide).month(.wide).day()) }
+    /// "January"
+    public var monthName: String { date.formatted(Self.style.month(.wide)) }
     /// "January 2027"
     public var monthText: String { date.formatted(Self.style.month(.wide).year()) }
+
+    /// Whether the moon is full on this day, counted in average months from a known new moon. It can be a day off.
+    public var hasFullMoon: Bool {
+        // The new moon of January 6, 2000, in days before 2001 began.
+        let month = 29.530588, newMoon = -360.24
+        let age = (Double(number) + 0.5 - newMoon).truncatingRemainder(dividingBy: month)
+        return abs((age < 0 ? age + month : age) - month / 2) <= 0.5
+    }
 
     public static func < (a: Day, b: Day) -> Bool { a.number < b.number }
     public static func - (a: Day, b: Day) -> Int { a.number - b.number }
