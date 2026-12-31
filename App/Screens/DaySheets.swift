@@ -30,10 +30,10 @@ struct PlanSentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Headline("It's on your Watch", size: 46).padding(.top, 12)
-                Text("Open the Workout app on your Watch and tap this plan. \(run.hasWalkBreaks ? "It buzzes when it's time to run or walk." : "It keeps time for you.")")
+                Text("Open the Workout app on your Watch and tap this plan\(run.isRealRace ? " as you cross the start line" : ""). \(run.isRealRace && !run.hasWalkBreaks ? "It tells you when each part of your pacing plan begins." : run.hasWalkBreaks ? "It buzzes when it's time to run or walk." : "It keeps time for you.")")
                 Panel(spacing: 10) {
                     Text(run.name).font(.headline(30, relativeTo: .title2))
-                    PlanStrip(segments: run.segments, steps: ["Warm up with a \(Int(run.warmup)) minute walk"] + run.steps + ["Cool down with a \(Int(run.cooldown)) minute walk"])
+                    PlanStrip(segments: run.segments, steps: run.stepsWithWalks())
                 }
                 if run.totalMinutes > 60 {
                     Label("Bring a drink and some carbs, and start on them early.", systemImage: "fork.knife").font(.subheadline.weight(.semibold))
@@ -74,21 +74,22 @@ struct RunFeedbackView: View {
     let app: AppModel
     @State private var finishedEveryPart = true
     @State private var feeling = RunFeeling.good
+    private var isRace: Bool { app.state.isRaceDay(app.today) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Headline("You ran today", size: 46).padding(.top, 12)
+                Headline(isRace ? "How was the race?" : "You ran today", size: 46).padding(.top, 12)
                 Panel(spacing: 14) {
                     Text("How did it feel?").font(.headline)
                     Picker("How did it feel?", selection: $feeling) {
                         ForEach(RunFeeling.allCases, id: \.self) { Text($0.name).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Toggle("I finished every part of the plan", isOn: $finishedEveryPart)
+                    Toggle(isRace ? "I crossed the finish line" : "I finished every part of the plan", isOn: $finishedEveryPart)
                 }
-                Text("Stopping early is fine. You'll get another go at the same run.").font(.subheadline).foregroundStyle(Theme.textSoft)
-                Button("Save my run") { app.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling) }.buttonStyle(.main)
+                Text(isRace ? "Walking counts. Stopping early can be the right call too, and today still earns a stamp if a run was planned." : "Stopping early is fine. You'll get another go at the same run.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                Button(isRace ? "Save my race" : "Save my run") { app.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling) }.buttonStyle(.main)
             }
             .padding(20)
         }
@@ -134,7 +135,7 @@ struct RewardView: View {
             }
         case .postcard(let card):
             VStack(alignment: .leading, spacing: 12) {
-                PostcardImage(art: card.art, description: card.artDescription, height: 200)
+                PostcardImage(card: card, height: 200)
                 Text(card.name).font(.headline(32, relativeTo: .title)).foregroundStyle(Theme.plum)
             }
             .padding(12).background(Color(red: 1, green: 0.97, blue: 0.925), in: .rect(cornerRadius: 12))
@@ -157,7 +158,7 @@ struct RewardView: View {
         case .stamp(_, .rest): "Thank you for listening to your body"
         case .goldEdge: "Your stamp turned gold"
         case .stamp: "Stamp earned"
-        case .postcard: "New postcard"
+        case .postcard(let card): card.isRace ? "You finished!" : "New postcard"
         case .newStage(let stage): "You've reached \(stage.name)"
         }
     }
@@ -170,6 +171,7 @@ struct RewardView: View {
         case .stamp(_, .lesson): "You learned something and gave your body time to recover."
         case .stamp(_, .walk): "An easy walk keeps the habit going."
         case .stamp(_, .strength): "Stronger legs support your running."
+        case .postcard(let card) where card.isRace: "\(card.name) is yours to keep, and it's now on a postcard."
         case .postcard(let card): card.how == "Earn five stamps" ? "Five days on plan. Every run, walk and rest day counted." : "You did it: \(card.how.prefix(1).lowercased())\(card.how.dropFirst())."
         case .newStage(let stage): stage.summary
         }

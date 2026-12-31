@@ -6,7 +6,7 @@ import Observation
 @MainActor @Observable
 public final class AppModel {
     public enum Sheet: Identifiable, Equatable, Sendable {
-        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, recap(Day)
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, race, recap(Day)
         public var id: String {
             switch self {
             case .checkIn: "checkIn"
@@ -14,13 +14,14 @@ public final class AppModel {
             case .planSent: "planSent"
             case .support: "support"
             case .racePath: "racePath"
+            case .race: "race"
             case .recap(let day): "recap-\(day.number)"
             case .lesson(let id): "lesson-\(id)"
             }
         }
     }
 
-    public private(set) var state: RunnerState
+    public internal(set) var state: RunnerState
     public private(set) var guidance: Guidance?
     /// Set on the first open, after Health has been read and before the plan begins.
     public private(set) var startingPoint: StartingPoint?
@@ -28,7 +29,7 @@ public final class AppModel {
     public private(set) var couldNotReadHealth = false
     public private(set) var today: Day
     /// Rewards wait here until the runner has seen each one.
-    public private(set) var rewards: [Reward] = []
+    public internal(set) var rewards: [Reward] = []
     public var sheet: Sheet?
     public var errorMessage: String?
     private var sendAfterCheckIn = false
@@ -103,7 +104,7 @@ public final class AppModel {
         }
     }
 
-    private func recalculate() {
+    func recalculate() {
         today = Day(now())
         let answer = state.refresh(today: today)
         guidance = answer.guidance
@@ -111,7 +112,7 @@ public final class AppModel {
         save()
     }
 
-    private func save() {
+    func save() {
         profileStore.save(state.profile)
         logStore.save(state.log)
         if let guidance { publisher.publish(Wording.snapshot(guidance, state: state, today: today)) }

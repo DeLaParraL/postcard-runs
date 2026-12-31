@@ -6,6 +6,7 @@ struct TodayView: View {
     let app: AppModel
     @State private var model: TodayViewModel
     @State private var vo2Max: VO2MaxViewModel
+    @State private var race: RaceViewModel
     @State private var showsWhy = false
     @State private var showsSettings = false
     @State private var dimming = 0.0
@@ -24,6 +25,7 @@ struct TodayView: View {
         self.app = app
         _model = State(initialValue: TodayViewModel(app: app))
         _vo2Max = State(initialValue: VO2MaxViewModel(app: app))
+        _race = State(initialValue: RaceViewModel(app: app))
     }
 
     var body: some View {
@@ -38,6 +40,7 @@ struct TodayView: View {
                     TapRow(symbol: "lungs.fill", tint: Theme.teal, text: vo2Max.todayLine, link: "See how to build it") { showsVO2Max = true }
                     if model.showsNumbers { numbers }
                     stamps
+                    if !race.isClose { raceRow }
                     goal
                 }
             }
@@ -81,6 +84,7 @@ struct TodayView: View {
             .background(Theme.night.opacity(0.78), in: .capsule)
         Headline(model.title, size: 60)
         TapRow(text: model.reason, link: "See why") { showsWhy = true }
+        if race.isClose { raceRow }
         if let note = model.doctorNote { Panel { Text(note) } }
         if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
         if let run = model.run, let line = HeartZonesViewModel(app: app, run: run).todayLine {
@@ -223,6 +227,15 @@ struct TodayView: View {
 
     private func color(_ number: TodayViewModel.Number) -> Color {
         switch number.name { case "Sleep": Theme.lilac; case "Resting heart": Theme.softPink; default: Theme.teal }
+    }
+
+    /// Near the top in the last two weeks, and further down before that.
+    @ViewBuilder private var raceRow: some View {
+        if let line = race.todayLine {
+            TapRow(symbol: "flag.checkered", text: line, link: race.todayLink) { app.sheet = .race }
+        } else {
+            TapRow(symbol: "flag.checkered", text: "Running a race?", link: "Add it for a countdown and a plan") { app.sheet = .race }
+        }
     }
 
     private var stamps: some View {

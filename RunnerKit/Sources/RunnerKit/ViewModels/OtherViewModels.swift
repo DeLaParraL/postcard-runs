@@ -57,7 +57,7 @@ public final class PostcardsViewModel {
     public var earned: [Keepsake] {
         let stamps = datedStamps
         return profile.postcards.reversed().compactMap { earned in
-            guard let card = PostcardCatalog.postcard(id: earned.id) else { return nil }
+            guard let card = PostcardCatalog.postcard(id: earned.id)?.earned(on: earned.day, title: earned.title) else { return nil }
             var five: [DatedStamp] = []
             let isStampCard = !PostcardCatalog.milestones.contains { $0.id == card.id }
             // A stamp card is earned on the day its fifth stamp lands.
@@ -77,7 +77,12 @@ public final class PostcardsViewModel {
         let steady = PostcardCatalog.steadyFirsts.filter { !have.contains($0.id) }
         let next = ["runs-", "stamps-"].compactMap { kind in steady.first { $0.id.hasPrefix(kind) } }
         let rest = steady.filter { !$0.id.hasPrefix("runs-") && !$0.id.hasPrefix("stamps-") }
-        return [stampCard] + running + rest + next + PostcardCatalog.careFirsts.filter { !have.contains($0.id) }
+        // The next race, or the one on the calendar.
+        let planned = profile.race.flatMap { PostcardCatalog.raceFinish($0.distance) }
+        let races = PostcardCatalog.raceFinishes.filter { !have.contains($0.id) }
+        let race = races.first { $0.id == planned?.id } ?? races.first
+        let first = [stampCard] + [race].compactMap { $0 } + running
+        return first + rest + next + PostcardCatalog.careFirsts.filter { !have.contains($0.id) }
     }
 
     /// Secret postcards not found yet. Only how many, so no screen can give one away.

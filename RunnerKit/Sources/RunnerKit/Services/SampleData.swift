@@ -3,7 +3,7 @@ import Foundation
 /// Made-up runners for previews and the iPhone Simulator, which has no Watch data.
 /// The app only uses these in debug builds, never in one from the App Store.
 public enum SampleData: String, CaseIterable, Identifiable, Sendable {
-    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector, vo2Plan
+    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector, vo2Plan, raceWeek, raceDay
 
     public var id: String { rawValue }
     public var name: String {
@@ -18,6 +18,8 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         case .longRunDay: "Half marathon long run"
         case .collector: "Lots of stamps and postcards"
         case .vo2Plan: "VO2 max plan, week 6"
+        case .raceWeek: "Race in 5 days"
+        case .raceDay: "Race day"
         }
     }
 
@@ -45,6 +47,13 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             state.profile.stage = .build
             state.profile.goal = .getFitter
             (state.profile.fitnessWeek, state.profile.lastHardRun) = (5, today.adding(-8))
+            return state
+        }
+        if self == .raceWeek || self == .raceDay {
+            state.history = Self.pastRuns([2, 5, 7, 9, 12, 14, 16, 19, 21, 23, 26, 28], today: today) { $0 % 3 == 1 ? 120 : 40 }
+            (state.profile.stage, state.profile.goal) = (.build, .halfMarathon)
+            (state.profile.racePlan, state.profile.raceWeek, state.profile.raceWeekStarted) = (.halfMarathon, 11, today.adding(-6))
+            state.profile.race = Race(name: "River City Half", distance: .halfMarathon, day: today.adding(self == .raceDay ? 0 : 5), packed: ["shoes", "clothes", "bib"])
             return state
         }
         if self == .longRunDay {

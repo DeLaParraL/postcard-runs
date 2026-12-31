@@ -33,6 +33,7 @@ extension Source {
         Source(claim: "Eating and drinking after a run", name: "Mayo Clinic", url: "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/exercise/art-20045506"),
         Source(claim: "Carbs before and during longer runs", name: "Utah State University Extension", url: "https://extension.usu.edu/nutrition/research/prioritizing-carbohydrates-a-guide-for-endurance-runners.php"),
         Source(claim: "Trying race food in training first", name: "University Hospitals, Cleveland", url: "https://www.uhhospitals.org/Healthy-at-UH/articles/2021/08/water-carbs-and-race-day-eating-what-endurance-athletes-should-know"),
+        Source(claim: "Starting a race slower and keeping an even pace", name: "Anglia Ruskin University", url: "https://www.anglia.ac.uk/news/how-to-run-your-next-marathon-like-a-pro"),
         Source(claim: "Water is enough for up to an hour", name: "Ohio State University Extension", url: "https://livesmartohio.osu.edu/?p=6604"),
         Source(claim: "Drinking too much on very long runs", name: "Harvard Gazette, on a McLean Hospital study", url: "https://news.harvard.edu/gazette/story/2007/05/too-much-water-can-be-life-threatening-for-marathoners/"),
         Source(claim: "Signs of eating too little", name: "University of Rochester Medical Center", url: "https://www.urmc.rochester.edu/news/publications/health-matters/reds-underfueling-athletes"),

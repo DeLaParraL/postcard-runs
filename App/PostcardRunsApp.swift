@@ -113,6 +113,14 @@ final class AppSetup {
                 app.finishRun(finishedEveryPart: true, feeling: .good)
                 while !app.rewards.isEmpty { app.dismissReward() }
             case "support": app.openSupport()
+            case "race": app.sheet = .race
+            case "raceFinish":
+                app.finishRun(finishedEveryPart: true, feeling: .good)
+                // Skip ahead to the race postcard.
+                while let reward = app.rewards.first {
+                    if case .postcard(let card) = reward, card.isRace { break }
+                    app.dismissReward()
+                }
             case "refuelLesson": app.sheet = .lesson(id: "refuel")
             case "vo2Lesson": app.sheet = .lesson(id: "vo2-max")
             case "zonesLesson": app.sheet = .lesson(id: "heart-zones")

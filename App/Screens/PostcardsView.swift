@@ -64,7 +64,7 @@ struct PostcardsView: View {
         if let newest = earned.first {
             Button { opened = newest } label: {
                 VStack(alignment: .leading, spacing: 6) {
-                    PostcardImage(art: newest.card.art, description: newest.card.artDescription, height: 230)
+                    PostcardImage(card: newest.card, height: 230)
                     Text(newest.card.name).font(.headline(32, relativeTo: .title)).foregroundStyle(.white)
                     Text("Earned \(newest.day.dateText)").font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
@@ -108,7 +108,7 @@ struct PostcardsView: View {
 
     private func cell(_ card: Postcard, note: String, isEarned: Bool) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            PostcardImage(art: card.art, description: isEarned ? card.artDescription : "Not earned yet", height: 112)
+            PostcardImage(art: card.art, description: isEarned ? card.artDescription : "Not earned yet", height: 112, banner: card.banner)
                 .saturation(isEarned ? 1 : 0.2).opacity(isEarned ? 1 : 0.3)
                 .overlay { if !isEarned { Image(systemName: "lock.fill").font(.title2).accessibilityHidden(true) } }
             Text(card.name).font(.headline(22, relativeTo: .headline)).foregroundStyle(isEarned ? .white : Theme.gold)
@@ -159,7 +159,7 @@ struct KeepsakeView: View {
     private func turn() { withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.7)) { isTurned.toggle() } }
 
     private var front: some View {
-        PostcardImage(art: keepsake.card.art, description: keepsake.card.artDescription, height: 238)
+        PostcardImage(card: keepsake.card, height: 238)
             .padding(10).background(Theme.paper, in: .rect(cornerRadius: 20))
     }
 
@@ -174,7 +174,7 @@ struct KeepsakeView: View {
                 postmark
             }
             if keepsake.stamps.isEmpty {
-                Text(keepsake.card.isSecret ? "You found a secret postcard." : "Your first time. It only happens once.").font(.headline(24, relativeTo: .title3)).padding(.top, 6)
+                Text(keepsake.card.isRace ? "You trained for it, and you crossed the line." : keepsake.card.isSecret ? "You found a secret postcard." : "Your first time. It only happens once.").font(.headline(24, relativeTo: .title3)).padding(.top, 6)
             } else {
                 HStack(alignment: .top, spacing: 6) {
                     ForEach(keepsake.stamps) { stamp in

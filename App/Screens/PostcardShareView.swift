@@ -139,7 +139,9 @@ struct PostcardPrint: View {
 
     @ViewBuilder private var picture: some View {
         switch model.picture {
-        case .art(let name, _): Image(name).resizable().scaledToFill()
+        case .art(let name, _):
+            Image(name).resizable().scaledToFill().frame(width: 328, height: 300)
+                .overlay(alignment: .bottomLeading) { if let banner = model.banner { PostcardBanner(text: banner).scaleEffect(1.2, anchor: .bottomLeading) } }
         case .route(let art, let day): RouteScene(art: art, day: day)
         }
     }

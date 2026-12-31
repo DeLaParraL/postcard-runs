@@ -26,6 +26,7 @@
 		4983AC5BFEBB0D2A5E3E4F8B /* Shared.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 33FB564B05C452982FA347C7 /* Shared.xcassets */; };
 		4A5CEBC51A34DC5892B0B969 /* Watch.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E777075F887B3C188B6AB7AE /* Watch.xcassets */; };
 		4BFF63FECB6726EE35B50161 /* SupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20011A12AF8A083241BDD62C /* SupportView.swift */; };
+		5B40E45D56D937A71ABF7242 /* RaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B809DF970BB821BABC5E6DD2 /* RaceView.swift */; };
 		5C13E4B6FE2AF2145D4F5F9D /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 102FA0B6A9C061ADFF995F4A /* BarlowCondensed-Bold.ttf */; };
 		5D9E93DD288362BE25C8ED3C /* PostcardRunsWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 54E453966544AD7C1723683D /* PostcardRunsWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		654D81095CBD8148A9D911B7 /* RunnerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 96E7BEF6F973478D31A3C852 /* RunnerKit */; };
@@ -102,11 +103,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		02C6605CDE16437F17461DCF /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		05D7253C95055A7916451A27 /* App-iCloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "App-iCloud.entitlements"; sourceTree = "<group>"; };
 		0D03F0B4428BC48468054BC8 /* PostcardRunsApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PostcardRunsApp.swift; sourceTree = "<group>"; };
 		102FA0B6A9C061ADFF995F4A /* BarlowCondensed-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "BarlowCondensed-Bold.ttf"; sourceTree = "<group>"; };
-		15752C5379F9169935884124 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		1C9529BD8F31ECC369F3E58C /* StartingPointView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StartingPointView.swift; sourceTree = "<group>"; };
 		20011A12AF8A083241BDD62C /* SupportView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SupportView.swift; sourceTree = "<group>"; };
 		27E1F3F54115996E7C4E21E5 /* TodayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
@@ -136,6 +135,7 @@
 		A852D8CDE4AFA4754F2EDF0A /* HeartZonesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeartZonesView.swift; sourceTree = "<group>"; };
 		AD1D2D1BFCD1A9FC5797F7C2 /* PostcardRuns.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PostcardRuns.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B3364E29252EF9A50AC4ACE8 /* SavedModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SavedModels.swift; sourceTree = "<group>"; };
+		B809DF970BB821BABC5E6DD2 /* RaceView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RaceView.swift; sourceTree = "<group>"; };
 		BFDE7198A3D426215832B685 /* RouteScene.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RouteScene.swift; sourceTree = "<group>"; };
 		CB2527E5B0933340003AE2A7 /* Watch-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Watch-Info.plist"; sourceTree = "<group>"; };
 		CE1906430A98199E8B110077 /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -199,6 +199,7 @@
 				20011A12AF8A083241BDD62C /* SupportView.swift */,
 				27E1F3F54115996E7C4E21E5 /* TodayView.swift */,
 				84BC5B0B418D78E1BCBEAE5E /* VO2MaxView.swift */,
+				B809DF970BB821BABC5E6DD2 /* RaceView.swift */,
 			);
 			name = Screens;
 			path = Screens;
@@ -500,6 +501,7 @@
 				397FA0C0F483770731FDF7DE /* SharedStorage.swift in Sources */,
 				DD26BB2FECDCA3678E051737 /* Theme.swift in Sources */,
 				9C459224E2D225CF18FFF1D9 /* WorkoutPlanBuilder.swift in Sources */,
+				5B40E45D56D937A71ABF7242 /* RaceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

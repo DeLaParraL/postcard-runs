@@ -17,6 +17,7 @@ public struct RunnerState: Sendable {
 
     /// Works out today's guidance and notes what it was, so the stamp can be judged against it later.
     public mutating func refresh(today: Day) -> (guidance: Guidance, rewards: [Reward]) {
+        dropOldRace(today: today)
         var rewards = moveToBuildIfReady(today: today)
         profile = engine.planner.coach(profile, log: log, history: history, today: today).updatedProfile()
         let guidance = engine.guidance(for: DayContext(today: today, profile: profile, log: log, history: history))
@@ -44,9 +45,13 @@ public struct RunnerState: Sendable {
     /// Today's run from Health, if the runner hasn't said how it went yet.
     public func runWaitingForFeedback(today: Day) -> WorkoutRecord? {
         guard !log.results.contains(where: { $0.day == today }) else { return nil }
-        return history.workouts(.run, from: today, through: today).filter { $0.minutes >= 5 }.max { $0.minutes < $1.minutes }
+        return history.workouts(.run, from: today, through: today).filter { run in
+            guard let race = profile.race, race.day == today else { return run.minutes >= 5 }
+            return couldBeRace(run, race)
+        }.max { $0.minutes < $1.minutes }
     }
 
+    /// On race day, `finishedEveryPart` means they finished the race.
     public mutating func finishRun(finishedEveryPart: Bool, feeling: RunFeeling, today: Day) -> [Reward] {
         guard !log.results.contains(where: { $0.day == today }) else { return [] }
         let entry = log.entries[today]
@@ -54,7 +59,10 @@ public struct RunnerState: Sendable {
         let workout = history.workouts(.run, from: today, through: today).max { $0.minutes < $1.minutes }
         // A run the app didn't plan counts only what the Watch measured, which is in the workout.
         let unplanned = PlannedRun(name: "Your own run", warmup: 0, blocks: [Block([Segment(.walk, workout?.minutes ?? 0)])], cooldown: 0)
-        let result = RunResult(day: today, run: entry?.run ?? unplanned, finishedEveryPart: finishedEveryPart && entry?.run != nil,
+        let race = profile.race.flatMap { $0.day == today ? $0 : nil }
+        // The race counts as the race even when the app suggested something gentler.
+        let raceRun = race.map { engine.planner.coach(profile, log: log, history: history, today: today).raceRun($0) }
+        let result = RunResult(day: today, run: raceRun ?? entry?.run ?? unplanned, finishedEveryPart: finishedEveryPart && (race != nil || entry?.run != nil),
                                feeling: feeling, kilometers: workout?.kilometers)
         log.results.append(result)
 
@@ -64,6 +72,10 @@ public struct RunnerState: Sendable {
         if isComeback, let card = PostcardCatalog.postcard(id: "care-comeback") { rewards += profile.addPostcard(card, on: today) }
         rewards += addCarePostcards(today: today)
 
+        if let race {
+            if result.finishedEveryPart { rewards += completeRace(race) } else { profile.race = nil }
+            return rewards
+        }
         if entry?.movesPlanForward == true, result.finishedEveryPart, let step = result.run.race,
            step.isLong, step.plan == profile.racePlan, step.week == profile.raceWeek {
             if step.isFull { profile.raceWeek += 1 }
