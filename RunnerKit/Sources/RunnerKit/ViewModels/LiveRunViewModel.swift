@@ -6,6 +6,9 @@ import Observation
 public final class LiveRunViewModel {
     public private(set) var coach: RunCoach
     public private(set) var heartRate: Int?
+    /// The guided move right now, near the end of the warm-up walk.
+    public private(set) var move: GuidedMove?
+    private var moveLeft = 0.0
     private let feel: RunFeel
 
     public init(run: PlannedRun, edges: [Int]?) {
@@ -16,7 +19,17 @@ public final class LiveRunViewModel {
     public func update(elapsed: Double, rate: Double?, age: Double = 0) -> RunCoach.Cue? {
         let cue = coach.update(elapsed: elapsed, rate: rate, age: age)
         heartRate = coach.zone == nil ? nil : rate.map { Int($0.rounded()) }
-        return cue
+        let next = guidedMove
+        let isNew = next != nil && next?.move != move
+        (move, moveLeft) = (next?.move, next?.left ?? 0)
+        return cue ?? (isNew ? .move : nil)
+    }
+
+    /// The moves take the last part of the walk, so the run isn't longer than planned and muscles are warm first.
+    private var guidedMove: (move: GuidedMove, left: Double)? {
+        let needed = Double(GuidedMove.warmUp.count) * GuidedMove.seconds
+        guard let step = coach.step, step.part == .warmup, step.end - step.start >= needed * 2 else { return nil }
+        return GuidedMove.at(coach.elapsed - (step.end - needed), in: GuidedMove.warmUp)
     }
 
     /// The color to fill the screen with, or nil for none.
@@ -36,18 +49,20 @@ public final class LiveRunViewModel {
     }
 
     /// Time left in this step, or the whole time once the plan is over.
-    public var clock: String { Self.clock(coach.step.map { $0.end - coach.elapsed } ?? coach.elapsed) }
+    public var clock: String { move != nil ? Self.clock(moveLeft) : Self.clock(coach.step.map { $0.end - coach.elapsed } ?? coach.elapsed) }
     public var totalTime: String { Self.clock(coach.elapsed) }
 
     /// The one thing to read. The color never stands alone, for runners who can't tell colors apart.
     public var headline: String {
         if shouldEaseOff { return "Ease off" }
+        if let move { return move.name }
         if let zone { return HeartZones.all[zone - 1].name }
         return coach.edges == nil ? feel.title : "Finding your heart rate"
     }
 
     public var hint: String? {
         if shouldEaseOff { return "Slow down until you can chat" }
+        if let move { return move.how }
         if coach.step == nil { return "Swipe right to finish" }
         if coach.edges == nil { return coach.step?.kind == .walk ? nil : "Effort \(feel.effort) out of 10" }
         return zone == nil ? "Keep your Watch snug" : nil
@@ -57,7 +72,7 @@ public final class LiveRunViewModel {
         [stepName, coach.step == nil ? nil : "\(clock) left", zone.map { "Zone \($0)" }, headline, heartRate.map { "\($0) beats per minute" }, hint].compactMap(\.self).joined(separator: ", ")
     }
 
-    static func clock(_ seconds: Double) -> String {
+    public static func clock(_ seconds: Double) -> String {
         let whole = max(0, Int(seconds.rounded(.up)))
         return whole >= 3600 ? String(format: "%d:%02d:%02d", whole / 3600, whole / 60 % 60, whole % 60) : String(format: "%d:%02d", whole / 60, whole % 60)
     }

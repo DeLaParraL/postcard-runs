@@ -7,12 +7,13 @@ import RunnerKit
 /// and asks the coach once a second what to show and when to tap.
 @MainActor @Observable
 final class RunRecorder: NSObject {
-    enum Phase: Equatable { case idle, starting, running, paused, saving, saved, failed(String) }
+    enum Phase: Equatable { case idle, starting, running, paused, stretching, saving, saved, failed(String) }
 
     private(set) var phase = Phase.idle
     private(set) var live: LiveRunViewModel?
     private(set) var kilometers: Double?
     private(set) var isPractice = false
+    private(set) var stretch: (move: GuidedMove, left: Double)?
     var isOnScreen: Bool { live != nil }
 
     @ObservationIgnored private let store = HKHealthStore()
@@ -101,10 +102,10 @@ final class RunRecorder: NSObject {
     // MARK: Practice
 
     /// Shows the colors and plays the alerts with made-up numbers. Nothing is recorded.
-    func practice(from start: Double = 0, edges: [Int]? = PracticeRun.edges, isFrozen: Bool = false) {
+    func practice(_ run: PlannedRun = PracticeRun.run, from start: Double = 0, edges: [Int]? = PracticeRun.edges, isFrozen: Bool = false) {
         guard phase == .idle else { return }
         isPractice = true
-        let live = LiveRunViewModel(run: PracticeRun.run, edges: edges)
+        let live = LiveRunViewModel(run: run, edges: edges)
         self.live = live
         phase = .running
         // Catch up quietly, so a picture can start in the middle.
@@ -129,9 +130,30 @@ final class RunRecorder: NSObject {
         if phase == .paused { session?.resume() } else { session?.pause() }
     }
 
+    /// Stretches before saving, while the session is paused. A session that is still open is what
+    /// lets the Watch tap with the wrist down, and a pause keeps the stretching out of the run's time.
+    func stretchThenSave() {
+        guard phase == .running || phase == .paused, !isPractice else { return }
+        if phase == .running { session?.pause() }
+        phase = .stretching
+        ticker?.cancel()
+        let start = Date()
+        stretch = GuidedMove.at(0, in: GuidedMove.stretches)
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else { return }
+                let next = GuidedMove.at(Date().timeIntervalSince(start), in: GuidedMove.stretches)
+                if next?.move != self.stretch?.move { WristAlert.change(next == nil ? nil : .run) }
+                self.stretch = next
+                if next == nil { return self.save() }
+            }
+        }
+    }
+
     func save() {
         if isPractice { return close() }
-        guard phase == .running || phase == .paused else { return }
+        guard [.running, .paused, .stretching].contains(phase) else { return }
         phase = .saving
         // The rest happens in `finish`, once the session says it has stopped.
         session?.stopActivity(with: Date())
@@ -149,6 +171,7 @@ final class RunRecorder: NSObject {
         ticker?.cancel()
         ticker = nil
         live = nil
+        stretch = nil
         phase = .idle
         isPractice = false
         forgetSession()
@@ -180,7 +203,7 @@ final class RunRecorder: NSObject {
         case .paused where phase == .running: phase = .paused
         case .stopped: Task { await finish(at: date) }
         // Another workout took over, so keep what this run recorded.
-        case .ended where phase == .running || phase == .paused: Task { await finish(at: date) }
+        case .ended where [.running, .paused, .stretching].contains(phase): Task { await finish(at: date) }
         default: break
         }
     }

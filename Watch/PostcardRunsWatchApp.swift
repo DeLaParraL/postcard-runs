@@ -43,6 +43,7 @@ final class WatchModel {
         case "easy": recorder.practice(from: 110, isFrozen: true)
         case "easeOff": recorder.practice(from: 185, isFrozen: true)
         case "walk": recorder.practice(from: 260, isFrozen: true)
+        case "moves": recorder.practice(RunPlanner.runWalkPlan[0], from: 215, isFrozen: true)
         case "feel": recorder.practice(from: 110, edges: nil, isFrozen: true)
         default: break
         }

@@ -105,6 +105,26 @@ import Testing
         #expect(zones == [1, 2, 3, 4, 5])
     }
 
+    @Test func theWarmUpMovesFitInsideTheWalk() {
+        let live = LiveRunViewModel(run: easy, edges: edges)
+        var cues: [(at: Int, cue: RunCoach.Cue)] = [], names: [Int: String] = [:]
+        for second in 0...320 {
+            if let cue = live.update(elapsed: Double(second), rate: 120) { cues.append((second, cue)) }
+            names[second] = live.move?.name
+        }
+        #expect(cues.map(\.at) == [180, 210, 240, 270, 300] && cues.last?.cue == .change(.run) && cues.dropLast().allSatisfy { $0.cue == .move })
+        #expect(names[179] == nil && names[180] == "March" && names[299] == "Gentle twists" && names[300] == nil)
+        var short = easy
+        short.warmup = 2
+        let quick = LiveRunViewModel(run: short, edges: edges)
+        for second in 0...120 { _ = quick.update(elapsed: Double(second), rate: 120); #expect(quick.move == nil) }
+    }
+
+    @Test func eachStretchGetsItsTime() {
+        #expect(GuidedMove.at(0, in: GuidedMove.stretches)?.left == 30 && GuidedMove.at(119, in: GuidedMove.stretches)?.left == 1)
+        #expect(GuidedMove.at(120, in: GuidedMove.stretches) == nil && GuidedMove.at(-1, in: GuidedMove.warmUp) == nil)
+    }
+
     // MARK: What the iPhone sends
 
     @Test func theWatchGetsRangesAndTheWidgetDoesNot() async throws {

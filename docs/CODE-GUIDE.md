@@ -52,6 +52,8 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How do you stop the alerts from being annoying or confusing?** There are only two, and they differ in rhythm: one tap pattern for "run or walk now", three in a row for "ease off". Rhythm works on silent, and a sound doesn't. "Ease off" waits for 15 seconds above the limit, comes at most every two minutes, and never plays during a walk or right after a change. Apple pauses heart rate readings while the Watch taps, which is another reason to keep taps rare. The color also needs heart rate to fall two beats below an edge before it changes back, so it doesn't flicker.
 
+**How do the guided warm-up and stretches fit in?** Four moves of 30 seconds take the last two minutes of the warm-up walk, so the run never gets longer and muscles are warm first. The stretches come after the runner taps Finish. The session is paused then, not ended, because a Watch app can only tap with the wrist down while a workout session is open, and a pause keeps the stretching out of the run's time.
+
 **What would you do next?** Support runners without a Watch, record routes in our own run screen, and check the guessed limits against real runners' data.
 
 ## Things to be honest about

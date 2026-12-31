@@ -10,6 +10,7 @@ struct LiveRunView: View {
 
     var body: some View {
         switch recorder.phase {
+        case .stretching: StretchView(recorder: recorder)
         case .saving: ProgressView("Saving your run")
         case .saved: message("Run saved", "Open the app on your iPhone to say how it felt and collect your stamp.")
         case .failed(let reason): message("Something went wrong", reason)
@@ -58,6 +59,7 @@ struct ZoneColorView: View {
             .font(.system(.body, weight: .bold))
             Spacer(minLength: 0)
             if live.shouldEaseOff { Image(systemName: "arrow.down").font(.system(size: 30, weight: .black)) }
+            else if let move = live.move { Image(systemName: move.symbol).font(.system(size: 34, weight: .bold)) }
             else if let zone = live.zone { Text("\(zone)").font(.custom("BarlowCondensed-Bold", fixedSize: 86)).padding(.vertical, -14) }
             Text(live.headline).font(.custom("BarlowCondensed-Bold", fixedSize: live.shouldEaseOff ? 54 : 36)).minimumScaleFactor(0.6)
             if let hint = live.hint { Text(hint).font(.footnote.weight(.semibold)) }
@@ -65,7 +67,7 @@ struct ZoneColorView: View {
             HStack {
                 if let rate = live.heartRate, let zone = live.zone {
                     Label("\(rate)", systemImage: "heart.fill")
-                    if live.shouldEaseOff { Text("Zone \(zone)") }
+                    if live.shouldEaseOff || live.move != nil { Text("Zone \(zone)") }
                 }
                 if isPractice { Text("Practice") }
             }
@@ -83,6 +85,28 @@ struct ZoneColorView: View {
         .ignoresSafeArea()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(live.accessibilityLabel)
+    }
+}
+
+/// Four short stretches after the run. Skipping them costs nothing.
+private struct StretchView: View {
+    let recorder: RunRecorder
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                if let stretch = recorder.stretch {
+                    Image(systemName: stretch.move.symbol).font(.system(size: 34, weight: .bold)).foregroundStyle(Theme.gold).accessibilityHidden(true)
+                    Text(stretch.move.name).font(.headline(30)).fixedSize(horizontal: false, vertical: true)
+                    Text(stretch.move.how).font(.footnote)
+                    Text(LiveRunViewModel.clock(stretch.left)).font(.title2.bold()).monospacedDigit()
+                }
+                Text("Stop at a mild pull. It should never hurt.").font(.footnote).foregroundStyle(Theme.textSoft)
+                Button("Save now") { recorder.save() }.buttonStyle(WatchSecondButton())
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+        }
     }
 }
 
@@ -114,6 +138,7 @@ private struct RunControlsView: View {
         }
         .confirmationDialog("Finish this run?", isPresented: $asksToFinish) {
             Button("Save run") { recorder.save() }
+            Button("Stretch, then save") { recorder.stretchThenSave() }
             Button("Delete run", role: .destructive) { recorder.discard() }
             Button("Not yet", role: .cancel) { backToRun() }
         }

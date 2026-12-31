@@ -104,7 +104,7 @@ if [ -n "$watch" ] && [ -n "$watchapp" ]; then
   }
   watchshot watch
   watchshot watch-again
-  for zone in easy easeOff walk feel; do watchshot "watch-$zone" -zone "$zone"; done
+  for zone in moves easy easeOff walk feel; do watchshot "watch-$zone" -zone "$zone"; done
   watchshot watch-alerts -alerts YES
 else
   echo "No Watch simulator here, so there is no Watch picture."

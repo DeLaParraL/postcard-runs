@@ -32,11 +32,13 @@ public struct RunTimeline: Equatable, Sendable {
 /// Decides, second by second, which zone to show and when to tap the runner's wrist.
 /// It has no clock and no sensors of its own, so tests can run a whole workout in an instant.
 public struct RunCoach: Equatable, Sendable {
-    /// Only two things ever tap the wrist, so a runner can tell them apart without looking.
+    /// Only the first two matter while running, so a runner can tell them apart without looking.
     public enum Cue: Equatable, Sendable {
         case easeOff
         /// Time to run or walk. Nil means that the plan is over.
         case change(Segment.Kind?)
+        /// The next guided move, before the running starts.
+        case move
     }
 
     // All guesses, to be tuned on real runs.
