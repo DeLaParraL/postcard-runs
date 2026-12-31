@@ -54,7 +54,7 @@ public final class VO2MaxViewModel {
         "Give it 8 to 12 weeks. Your Watch may take longer to show it.",
     ]
     public static let accuracy = "Your Watch's estimate is typically off by about 5 points either way. That's why this app only compares you with yourself."
-    public static let lessonIDs = ["vo2-max", "build-vo2-max", "fitness-score"]
+    public static let lessonIDs = ["vo2-max", "build-vo2-max", "fitness-score", "breath-work"]
 
     public var lessons: [Lesson] { Self.lessonIDs.compactMap { id in LessonLibrary.all.first { $0.id == id } } }
     public var isMyGoal: Bool { app.state.profile.goal == .getFitter }

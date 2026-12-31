@@ -2,7 +2,9 @@ import RunnerKit
 import SwiftUI
 
 struct RootView: View {
-    @Bindable var app: AppModel
+    let app: AppModel
+    /// Rewards, sheets and alerts wait for the opening picture, so none of them shows up on top of it or gets missed.
+    let isOpening: Bool
 
     var body: some View {
         ZStack {
@@ -14,17 +16,19 @@ struct RootView: View {
             case .start: StartingPointGate(app: app)
             case .done: MainTabs(app: app)
             }
-            if let reward = app.rewards.first {
+            if !isOpening, let reward = app.rewards.first {
                 RewardView(app: app, reward: reward).id(app.rewards.count).transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.25), value: app.rewards.count)
-        .sheet(item: $app.sheet) { sheet in
+        .sheet(item: Binding(get: { isOpening ? nil : app.sheet }, set: { app.sheet = $0 })) { sheet in
             Group {
                 switch sheet {
                 case .checkIn: CheckInView(app: app)
                 case .runFeedback: RunFeedbackView(app: app)
+                case .shoes: ShoesView(app: app)
                 case .racePath: RacePathView(app: app) { app.sheet = nil }
+                case .race: RaceView(app: app)
                 case .support: SupportView(app: app, topic: UserDefaults.standard.string(forKey: "topic").flatMap(SupportViewModel.Topic.init))
                 case .recap(let day): RecapView(day: day, app: app)
                 case .planSent(let run): PlanSentView(app: app, run: run)
@@ -33,7 +37,7 @@ struct RootView: View {
             }
             .presentationBackground { Theme.background }
         }
-        .alert("Something to know", isPresented: Binding(get: { app.errorMessage != nil }, set: { if !$0 { app.errorMessage = nil } })) {
+        .alert("Something to know", isPresented: Binding(get: { !isOpening && app.errorMessage != nil }, set: { if !$0 { app.errorMessage = nil } })) {
             Button("OK") {}
         } message: {
             Text(app.errorMessage ?? "")

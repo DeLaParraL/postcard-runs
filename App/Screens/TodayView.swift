@@ -6,6 +6,8 @@ struct TodayView: View {
     let app: AppModel
     @State private var model: TodayViewModel
     @State private var vo2Max: VO2MaxViewModel
+    @State private var shoes: ShoesViewModel
+    @State private var race: RaceViewModel
     @State private var showsWhy = false
     @State private var showsSettings = false
     @State private var dimming = 0.0
@@ -24,6 +26,8 @@ struct TodayView: View {
         self.app = app
         _model = State(initialValue: TodayViewModel(app: app))
         _vo2Max = State(initialValue: VO2MaxViewModel(app: app))
+        _shoes = State(initialValue: ShoesViewModel(app: app))
+        _race = State(initialValue: RaceViewModel(app: app))
     }
 
     var body: some View {
@@ -36,8 +40,12 @@ struct TodayView: View {
                     guidance
                     questions
                     TapRow(symbol: "lungs.fill", tint: Theme.teal, text: vo2Max.todayLine, link: "See how to build it") { showsVO2Max = true }
+                    if let reminder = shoes.reminder {
+                        TapRow(symbol: "shoe.2.fill", text: reminder.text, link: "Give them a quick look") { app.sheet = .shoes }
+                    }
                     if model.showsNumbers { numbers }
                     stamps
+                    if !race.isClose { raceRow }
                     goal
                 }
             }
@@ -46,7 +54,7 @@ struct TodayView: View {
         }
         #if DEBUG
         // The launch argument "-scroll bottom" shows the end of the page, for screenshots.
-        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
+        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
         #endif
         .background { SceneBackground(name: time.scene, dimming: dimming).animation(.easeInOut(duration: 1), value: time) }
         // Darkens the scene as text scrolls up over it.
@@ -75,13 +83,15 @@ struct TodayView: View {
                 .shadow(color: Theme.night.opacity(0.9), radius: 8, y: 1)
                 .accessibilityAddTraits(.isHeader)
         }
-        Text(model.kicker)
+        Text(HeatViewModel(app: app, now: HeatNote.now).kicker ?? model.kicker)
             .font(.headline(21, relativeTo: .title3)).foregroundStyle(Theme.gold)
             .padding(.horizontal, 13).padding(.vertical, 4)
             .background(Theme.night.opacity(0.78), in: .capsule)
         Headline(model.title, size: 60)
         TapRow(text: model.reason, link: "See why") { showsWhy = true }
+        if race.isClose { raceRow }
         if let note = model.doctorNote { Panel { Text(note) } }
+        HeatNote(app: app)
         if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
         if let run = model.run, let line = HeartZonesViewModel(app: app, run: run).todayLine {
             TapRow(symbol: "heart.fill", tint: Theme.pink, text: line, link: "How it should feel") { showsFeel = true }
@@ -230,6 +240,15 @@ struct TodayView: View {
 
     private func color(_ number: TodayViewModel.Number) -> Color {
         switch number.name { case "Sleep": Theme.lilac; case "Resting heart": Theme.softPink; default: Theme.teal }
+    }
+
+    /// Near the top in the last two weeks, and further down before that.
+    @ViewBuilder private var raceRow: some View {
+        if let line = race.todayLine {
+            TapRow(symbol: "flag.checkered", text: line, link: race.todayLink) { app.sheet = .race }
+        } else {
+            TapRow(symbol: "flag.checkered", text: "Running a race?", link: "Add it for a countdown and a plan") { app.sheet = .race }
+        }
     }
 
     private var stamps: some View {

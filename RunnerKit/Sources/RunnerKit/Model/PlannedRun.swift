@@ -40,6 +40,8 @@ public struct RaceStep: Codable, Hashable, Sendable {
     /// False when the 10 percent limit made the long run shorter than planned, so the week repeats.
     public var isFull: Bool
     public var isRace: Bool
+    /// A long run that keeps the base while the runner waits for their race date.
+    public var isHold: Bool?
 }
 
 /// One run the app can suggest. It knows nothing about WorkoutKit; the app translates it.
@@ -75,6 +77,12 @@ public struct PlannedRun: Codable, Hashable, Sendable {
         Int((warmup + cooldown + segments.reduce(0) { $0 + $1.minutes }).rounded())
     }
 
+    /// Runners are told to walk whenever they like in a real race, so finishing one doesn't prove a run without stops.
+    /// The Watch's own record still can.
+    public var mayIncludeWalks: Bool { isRealRace }
+    /// A race on the runner's calendar. The clock starts at the line, so it has no warm-up.
+    public var isRealRace: Bool { race?.isRace == true && warmup == 0 }
+
     public var hasWalkBreaks: Bool { segments.contains { $0.kind == .walk } }
 
     /// The longest stretch with no walking in it.
@@ -93,5 +101,11 @@ public struct PlannedRun: Codable, Hashable, Sendable {
             let parts = block.segments.map { $0.label.lowercased() }.joined(separator: ", ")
             return block.times == 1 ? parts.prefix(1).uppercased() + parts.dropFirst() : "\(block.times) times: \(parts)"
         }
+    }
+
+    /// Every step in words, with the walks at each end. A race has none of those.
+    public func stepsWithWalks(cooldown showsCooldown: Bool = true) -> [String] {
+        if isRealRace { return hasWalkBreaks ? steps : ["Start gently, settle in, and walk whenever you want"] }
+        return ["Warm up with a \(Int(warmup)) minute walk"] + steps + (showsCooldown ? ["Cool down with a \(Int(cooldown)) minute walk"] : [])
     }
 }

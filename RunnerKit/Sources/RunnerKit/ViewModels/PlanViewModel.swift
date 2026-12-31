@@ -22,7 +22,7 @@ public struct WarningTip: Identifiable, Equatable, Sendable {
     }
 }
 
-public struct Source: Identifiable, Equatable, Sendable {
+public struct Source: Identifiable, Hashable, Sendable {
     public var id: String { url }
     public var claim: String
     public var name: String

@@ -6,11 +6,13 @@ struct ProgressScreen: View {
     private let app: AppModel
     @State private var model: ProgressViewModel
     @State private var vo2Max: VO2MaxViewModel
+    @State private var shoes: ShoesViewModel
     @State private var showsVO2Max = false
     init(app: AppModel) {
         self.app = app
         _model = State(initialValue: ProgressViewModel(app: app))
         _vo2Max = State(initialValue: VO2MaxViewModel(app: app))
+        _shoes = State(initialValue: ShoesViewModel(app: app))
     }
 
     var body: some View {
@@ -39,6 +41,12 @@ struct ProgressScreen: View {
                     GoalBar(goal: model.goal)
                     Text("Runs finished: \(model.runsFinished)").foregroundStyle(Theme.textSoft)
                 }
+                if let pair = shoes.pairs.first {
+                    Text("Your shoes").font(.headline)
+                    Button { app.sheet = .shoes } label: { ShoeCard(pair: pair, checkAt: shoes.firstCheckFraction, opens: true) }.buttonStyle(.plain)
+                } else {
+                    TapRow(symbol: "shoe.2.fill", text: "Know when your shoes are worth a look", link: shoes.hasPairs ? "Add your next pair" : "Add your running shoes") { app.sheet = .shoes }
+                }
                 if !model.recentRuns.isEmpty {
                     Text("Your latest runs").font(.headline)
                     ForEach(model.recentRuns, id: \.self) { day in
@@ -50,7 +58,7 @@ struct ProgressScreen: View {
             .padding(20)
         }
         #if DEBUG
-        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
+        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
         #endif
         .pageBackground()
         .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }

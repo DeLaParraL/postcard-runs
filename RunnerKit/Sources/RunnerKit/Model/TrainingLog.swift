@@ -17,7 +17,7 @@ public struct RunResult: Codable, Hashable, Sendable {
 
     /// Minutes run without stopping. Only a finished run counts, because
     /// the app can't know which part was cut short.
-    public var nonstopMinutes: Double { finishedEveryPart ? run.longestNonstop : 0 }
+    public var nonstopMinutes: Double { finishedEveryPart && !run.mayIncludeWalks ? run.longestNonstop : 0 }
 }
 
 /// What the app suggested on a day, kept so a later refresh can't change what earns the stamp.
@@ -62,6 +62,10 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     public var usesRoutes: Bool?
     /// True hides heart rate zones, and nil means the runner hasn't been asked. It hints at health, so it stays here.
     public var goesByFeel: Bool?
+    /// Running shoes and the runs in them. The distances come from Health, so they stay here too.
+    public var shoes: ShoeRack?
+    /// True once the runner lets the app get the forecast for where they are.
+    public var usesWeather: Bool?
     /// The last choice between a treadmill and outdoors. Nil means outdoors.
     public var usesTreadmill: Bool?
 

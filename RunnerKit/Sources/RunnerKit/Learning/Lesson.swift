@@ -20,6 +20,8 @@ public struct Lesson: Identifiable, Hashable, Sendable {
     public var moments: Set<Moment>
     public var figure: Figure?
     public var art: String
+    /// Shown under the lesson as links, for topics where the runner may want to check the research.
+    public var sources: [Source] = []
 }
 
 /// Drafts written for a general audience. A running coach or sports clinician
@@ -151,6 +153,34 @@ public enum LessonLibrary {
                                ifWrong: "You're not failing. Plenty of everyday things can hide progress. Try the other one.",
                                ifRight: "That's it. A flat week isn't a lost week."),
                moments: [.afterRun, .rest, .numbers], art: "card-pier"),
+        Lesson(id: "shoes", title: "When are running shoes worn out?", summary: "What to look for, and why distance is a guess",
+               paragraphs: ["The foam in a running shoe gets squashed on every step. Over many runs it springs back less, and the rubber underneath wears smooth.",
+                            "Many shops and clinics say a pair lasts 500 to 800 km. That is a rule of thumb. Your weight, your stride and the ground all change it, and researchers haven't found a distance where shoes start to cause injuries.",
+                            "So look and feel. Check for smooth patches underneath, foam that feels hard when you press it, and shoes that feel flat even on a short run. New aches after your usual runs are worth noticing too.",
+                            "Some runners swap between two pairs. One study linked that with fewer injuries, but it can't prove the shoes were the reason. One pair that feels good is enough to start."],
+               question: .init(prompt: "Your shoes pass 500 km but look and feel fine. What do you do?", answers: ["Throw them away today", "Keep running and check again later"], correct: 1,
+                               ifWrong: "Distance alone can't tell you they're worn out. Try the other one.",
+                               ifRight: "That's it. The distance says when to look, and your eyes and feet decide."),
+               moments: [.afterRun, .strength], art: "card-boulevard"),
+        Lesson(id: "breath-work", title: "Does breath work help?", summary: "What the studies found about VO2 max",
+               paragraphs: ["Breathing drills are popular, and some people say they raise VO2 max. So far, studies don't clearly show that. In healthy people, the heart's pumping usually sets the limit, not the lungs.",
+                            "Some runners train with a small device that makes it harder to breathe in. When one review combined five studies, VO2 max didn't clearly rise. Other reviews did find better time trials, so it may help performance in another way.",
+                            "In one study, 16 runners followed the same running plan for four weeks, and half added breathing drills. VO2 max rose about 3 percent overall, with no clear difference between the groups. The study was small, so a small benefit is still possible.",
+                            "Comparison groups matter. In another study, VO2 max rose in 48 runners, but all of them did breathing training. Without a group that skipped it, nobody can say what caused the rise.",
+                            "Holding your breath as training didn't clearly raise VO2 max either. It can make you pass out, so never practice it in water. This app doesn't use it."],
+               question: .init(prompt: "What has the better evidence for raising VO2 max?", answers: ["Breathing drills", "Regular running"], correct: 1,
+                               ifWrong: "Studies haven't clearly shown that yet. Try the other one.",
+                               ifRight: "That's it. Breathing drills are optional, and running does the work."),
+               moments: [.numbers, .rest], art: "card-balloons", sources: Source.breathWork),
+        Lesson(id: "heat", title: "Why heat makes running hard", summary: "And why slowing down is the smart move",
+               paragraphs: ["When you run, your muscles make heat. Your body gets rid of it by sweating and by sending more blood to your skin.",
+                            "On a hot day your heart has two jobs: feeding your muscles and cooling you down. So it beats faster at the same pace. Humid air makes it harder still, because sweat can't dry.",
+                            "Your body gets better at this over one to two weeks of gentle runs in warm weather. Until then, slow down, walk often, or pick a cooler hour.",
+                            "Feeling dizzy, sick or crampy means stop and cool down. Confusion or fainting is an emergency."],
+               question: .init(prompt: "It's hot and your heart rate is higher than usual at your easy pace. What do you do?", answers: ["Slow down or walk", "Push through it"], correct: 0,
+                               ifWrong: "Your heart is already working to cool you. Pushing adds more heat. Try the other one.",
+                               ifRight: "That's it. The effort is what counts, and in the heat the same effort is a slower pace."),
+               moments: [.afterRun], art: "card-beach"),
         Lesson(id: "coming-back", title: "Coming back after a break", summary: "You keep more than you think",
                paragraphs: ["Everyone misses a week or two. Some fitness fades, but you don't go back to the beginning.",
                             "The first run back can feel harder than you expect. That passes.",

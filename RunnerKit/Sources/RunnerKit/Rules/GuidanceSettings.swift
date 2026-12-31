@@ -40,6 +40,19 @@ public struct GuidanceSettings: Sendable {
     public var daysAfterRace = 7                   // guess
     public var daysAfterMarathon = 10              // one to two weeks without running
 
+    // Race day. The last weeks before a race come from the race plans themselves.
+    public var readyForFiveK = 3.5                 // guess: km in one run, walking included
+    public var weeksToFirstFiveK = 3               // guess
+    public var weeksToBuildBase = 4                // guess
+    public var easyDaysBeforeFiveK = 4             // guess
+    public var easyRunBeforeFiveK = 3.0            // guess: km
+    public var noStrengthBeforeRace = 3            // guess: days
+    public var runsForPacePlan = 3                 // guess
+    public var raceStartSlower = 0.05              // guess
+    public var raceFinishFaster = 0.03             // guess
+    public var marathonSlowdown = 0.15             // guess
+    public var daysToReportRace = 7                // guess
+
     // The VO2 max plan. Its weeks are in VO2MaxPlan.swift.
     public var daysBetweenHardRuns = 7             // one a week, because newer runners are injured more often
     public var planEasyMinutes = 30.0
@@ -63,6 +76,24 @@ public struct GuidanceSettings: Sendable {
     public var plateauRuns = 6
     public var supportQuietDays = 21
     public var easierWeekMinutes = 25.0
+
+    // Running shoes. Shops and clinics say 300 to 500 miles, which is a rule of thumb and not a research finding.
+    public var shoeFirstCheck = 500.0              // km
+    public var shoeUsualEnd = 800.0                // km
+    public var shoeCheckEvery = 100.0              // guess
+
+    // Heat, as the heat index in Fahrenheit. The National Weather Service says fatigue is possible from 80 and
+    // heat stroke is possible from 90, both in the shade. Using them as limits for a runner in the sun is a guess.
+    public var warmFeelsLike = 75.0                // guess
+    public var hotFeelsLike = 80.0
+    public var tooHotFeelsLike = 90.0
+    public var runHours = 5...20                   // guess: hours of the day worth suggesting
+    public var forecastMinutes = 30.0              // how long a forecast is used before asking again
+
+    // Why a run felt hard. All guesses.
+    public var activeDayMinutes = 45.0
+    public var activeDayIncrease = 1.75
+    public var bigWeekIncrease = 1.3
 
     // Fitness score
     public var trendWindowDays = 28

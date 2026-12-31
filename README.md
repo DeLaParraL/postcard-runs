@@ -17,6 +17,10 @@ The Simulator has no Watch data, so it uses made-up runners. To switch runner, c
 2. In Xcode, select each of the three targets, open **Signing & Capabilities** and choose your team.
 3. Choose your iPhone and press Run. The Watch app installs with it.
 
+## Turn on the weather
+
+Hot day tips use Apple's WeatherKit, which is included in the paid Apple Developer Program for up to 500,000 requests a month. On [Apple's identifiers page](https://developer.apple.com/account/resources/identifiers/list), open your app's ID and turn on **WeatherKit** under both **Capabilities** and **App Services**. It can take a while to start working. Without a paid membership, delete `com.apple.developer.weatherkit` from `Config/App.entitlements`, and the rest of the app still works.
+
 ## Turn on iCloud sync
 
 This needs a paid Apple Developer membership. In `Config/Base.xcconfig`, set `ICLOUD_SYNC = YES` and switch `APP_ENTITLEMENTS` to the second file. In Xcode, check that the iCloud container exists under **Signing & Capabilities**. Before releasing, deploy the database schema to production in Apple's CloudKit Console.

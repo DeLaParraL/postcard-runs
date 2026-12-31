@@ -6,7 +6,7 @@ import Observation
 @MainActor @Observable
 public final class AppModel {
     public enum Sheet: Identifiable, Equatable, Sendable {
-        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, recap(Day)
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, race, recap(Day), shoes
         public var id: String {
             switch self {
             case .checkIn: "checkIn"
@@ -14,21 +14,26 @@ public final class AppModel {
             case .planSent: "planSent"
             case .support: "support"
             case .racePath: "racePath"
+            case .shoes: "shoes"
+            case .race: "race"
             case .recap(let day): "recap-\(day.number)"
             case .lesson(let id): "lesson-\(id)"
             }
         }
     }
 
-    public private(set) var state: RunnerState
+    public internal(set) var state: RunnerState
     public private(set) var guidance: Guidance?
+    /// Today's weather, in memory only. Nil when it is off or couldn't be loaded.
+    public private(set) var forecast: DayForecast?
+    public private(set) var weatherProblem: WeatherProblem?
     /// Set on the first open, after Health has been read and before the plan begins.
     public private(set) var startingPoint: StartingPoint?
     /// Kept apart from "no runs found", so a failed read never calls an experienced runner new.
     public private(set) var couldNotReadHealth = false
     public private(set) var today: Day
     /// Rewards wait here until the runner has seen each one.
-    public private(set) var rewards: [Reward] = []
+    public internal(set) var rewards: [Reward] = []
     public var sheet: Sheet?
     public var errorMessage: String?
     private var sendAfterCheckIn = false
@@ -36,6 +41,7 @@ public final class AppModel {
     private var recapWaiting: Day?
 
     @ObservationIgnored private let health: any HealthReading
+    @ObservationIgnored private let weather: (any WeatherReading)?
     @ObservationIgnored private let planSender: any PlanSending
     @ObservationIgnored private let profileStore: any ProfileStoring
     @ObservationIgnored private let logStore: any LogStoring
@@ -43,8 +49,9 @@ public final class AppModel {
     @ObservationIgnored private let now: () -> Date
 
     public init(health: any HealthReading, planSender: any PlanSending, profileStore: any ProfileStoring,
-                logStore: any LogStoring, publisher: any SnapshotPublishing, now: @escaping () -> Date = Date.init) {
+                logStore: any LogStoring, publisher: any SnapshotPublishing, weather: (any WeatherReading)? = nil, now: @escaping () -> Date = Date.init) {
         self.health = health
+        self.weather = weather
         self.planSender = planSender
         self.profileStore = profileStore
         self.logStore = logStore
@@ -92,6 +99,30 @@ public final class AppModel {
         }
         recalculate()
         if state.runWaitingForFeedback(today: today) != nil, sheet == nil { sheet = .runFeedback }
+        await refreshWeather()
+    }
+
+    /// Comes last and on its own, because guidance never waits for the weather or depends on it.
+    private func refreshWeather() async {
+        guard state.log.usesWeather == true, let weather, [.run, .done].contains(guidance?.activity.kind) else { return }
+        let time = now()
+        if let forecast, Day(forecast.fetched) == Day(time), time.timeIntervalSince(forecast.fetched) < state.engine.settings.forecastMinutes * 60 { return }
+        do {
+            let fresh = try await weather.today(time)
+            // The runner may have turned it off while it loaded.
+            guard state.log.usesWeather == true else { return }
+            (forecast, weatherProblem) = (fresh, nil)
+        } catch {
+            // Old weather is worse than none.
+            (forecast, weatherProblem) = (nil, error as? WeatherProblem ?? .unavailable)
+        }
+    }
+
+    public func setUsesWeather(_ uses: Bool) async {
+        state.log.usesWeather = uses
+        (forecast, weatherProblem) = (nil, nil)
+        save()
+        await refreshWeather()
     }
 
     /// Picks up stamps and postcards that arrived from another device.
@@ -103,7 +134,7 @@ public final class AppModel {
         }
     }
 
-    private func recalculate() {
+    func recalculate() {
         today = Day(now())
         let answer = state.refresh(today: today)
         guidance = answer.guidance
@@ -111,7 +142,7 @@ public final class AppModel {
         save()
     }
 
-    private func save() {
+    func save() {
         profileStore.save(state.profile)
         logStore.save(state.log)
         if let guidance { publisher.publish(Wording.snapshot(guidance, state: state, today: today)) }
@@ -275,6 +306,14 @@ public final class AppModel {
         sheet = nil
         rewards += state.finishLesson(id, today: today)
         recalculate()
+    }
+
+    /// Every change to the shoes goes through here, so it is always saved.
+    func changeShoes(_ edit: (inout ShoeRack) -> Void) {
+        var rack = state.log.shoes ?? ShoeRack()
+        edit(&rack)
+        state.log.shoes = rack
+        save()
     }
 
     /// Opening the page or saying "not now" both keep the message away for a while.

@@ -9,6 +9,8 @@ public final class PostcardShareModel {
 
     public let title: String
     public let picture: Picture
+    /// A race's distance and date, printed on the picture.
+    public private(set) var banner: String?
     /// The runner's numbers for this run, each off until they turn it on.
     public let numbers: [String]
     public var addsNumbers = false
@@ -18,6 +20,7 @@ public final class PostcardShareModel {
 
     public init(card: Postcard) {
         (title, picture, numbers) = (card.name, .art(name: card.art, description: card.artDescription), [])
+        banner = card.banner
     }
 
     public init(run: RouteRun) {
@@ -29,7 +32,7 @@ public final class PostcardShareModel {
     public var trimmedMessage: String { message.trimmingCharacters(in: .whitespacesAndNewlines) }
     public var numbersLine: String? { addsNumbers && !numbers.isEmpty ? numbers.joined(separator: ", ") : nil }
     /// Read aloud, and used as the picture's description.
-    public var spoken: String { [title, trimmedMessage.isEmpty ? nil : trimmedMessage, numbersLine].compactMap { $0 }.joined(separator: ". ") }
+    public var spoken: String { [title, banner, trimmedMessage.isEmpty ? nil : trimmedMessage, numbersLine].compactMap { $0 }.joined(separator: ". ") }
 
     /// Strava has no way for another app to add a picture to a run, so the runner adds it in three steps.
     public static let stravaSteps = [

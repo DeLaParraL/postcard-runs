@@ -122,7 +122,7 @@ extension RunResult {
     /// True only for a run with no walking whose running part must have covered 5 km.
     /// The recorded distance includes the warm-up and cool-down walks, so allow for them.
     public var isNonstopFiveK: Bool {
-        guard finishedEveryPart, !run.hasWalkBreaks, let kilometers else { return false }
+        guard finishedEveryPart, !run.hasWalkBreaks, !run.mayIncludeWalks, let kilometers else { return false }
         let walked = (run.warmup + run.cooldown) * 0.1  // 6 km an hour, a brisk walk
         return kilometers - walked >= 5
     }

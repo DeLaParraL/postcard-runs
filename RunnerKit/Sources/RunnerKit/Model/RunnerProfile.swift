@@ -27,9 +27,12 @@ public struct Stamp: Codable, Hashable, Sendable {
 public struct EarnedPostcard: Codable, Hashable, Sendable, Identifiable {
     public var id: String
     public var day: Day
-    public init(id: String, day: Day) {
+    /// The race's name, on a postcard from a race.
+    public var title: String?
+    public init(id: String, day: Day, title: String? = nil) {
         self.id = id
         self.day = day
+        self.title = title
     }
 }
 
@@ -51,6 +54,8 @@ public struct RunnerProfile: Codable, Equatable, Sendable {
     /// Weeks of that plan finished.
     public var raceWeek = 0
     public var raceWeekStarted: Day?
+    /// The race on the calendar, if there is one.
+    public var race: Race?
     /// Weeks finished in the VO2 max plan, and the day of the last finished hard session.
     public var fitnessWeek = 0
     public var lastHardRun: Day?

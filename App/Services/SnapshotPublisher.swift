@@ -11,7 +11,7 @@ import WidgetKit
     func publish(_ snapshot: TodaySnapshot) {
         guard snapshot != last else { return }
         last = snapshot
-        SharedStorage.write(snapshot)
+        SharedStorage.write(snapshot.forWidget)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedStorage.widgetKind)
         link.send(snapshot)
     }

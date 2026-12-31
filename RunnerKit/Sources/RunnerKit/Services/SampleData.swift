@@ -3,7 +3,7 @@ import Foundation
 /// Made-up runners for previews and the iPhone Simulator, which has no Watch data.
 /// The app only uses these in debug builds, never in one from the App Store.
 public enum SampleData: String, CaseIterable, Identifiable, Sendable {
-    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector, vo2Plan
+    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector, vo2Plan, raceWeek, raceDay
 
     public var id: String { rawValue }
     public var name: String {
@@ -18,6 +18,8 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         case .longRunDay: "Half marathon long run"
         case .collector: "Lots of stamps and postcards"
         case .vo2Plan: "VO2 max plan, week 6"
+        case .raceWeek: "Race in 5 days"
+        case .raceDay: "Race day"
         }
     }
 
@@ -47,6 +49,13 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             (state.profile.fitnessWeek, state.profile.lastHardRun) = (5, today.adding(-8))
             return state
         }
+        if self == .raceWeek || self == .raceDay {
+            state.history = Self.pastRuns([2, 5, 7, 9, 12, 14, 16, 19, 21, 23, 26, 28], today: today) { $0 % 3 == 1 ? 120 : 40 }
+            (state.profile.stage, state.profile.goal) = (.build, .halfMarathon)
+            (state.profile.racePlan, state.profile.raceWeek, state.profile.raceWeekStarted) = (.halfMarathon, 11, today.adding(-6))
+            state.profile.race = Race(name: "River City Half", distance: .halfMarathon, day: today.adding(self == .raceDay ? 0 : 5), packed: ["shoes", "clothes", "bib"])
+            return state
+        }
         if self == .longRunDay {
             state.history = Self.pastRuns([2, 5, 7, 9, 12, 14, 16, 19, 21, 23, 26, 28], today: today) { $0 % 3 == 1 ? 90 : 40 }
             state.profile.stage = .build
@@ -67,6 +76,14 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
                                                         averageHeartRate: 142 + Double(fromEnd) * 0.6 + Double(index % 3)))
             _ = state.finishRun(finishedEveryPart: true, feeling: self == .toughWeek && fromEnd < 3 ? .veryHard : .good, today: day)
             if self == .collector { Self.fillGap(after: day, index: index, in: &state) }
+        }
+        if self == .weekNine {
+            // One pair that is due a look, and a newer one for the last few runs.
+            let old = Shoe(name: "Coral everyday pair", started: today.adding(-70), extraKilometers: 412)
+            var rack = ShoeRack()
+            rack.add(old, found: state.runsForShoes(), isMain: true)
+            rack.add(Shoe(name: "Teal pair", started: today.adding(-2)), found: [], isMain: false)
+            state.log.shoes = rack
         }
         if self != .collector { state.profile.lessonsRead = ["walk-breaks", "easy-pace"] }
         Self.addNormalDays(to: &state.history, today: today)
@@ -122,7 +139,7 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
 
 /// Stands in for Health, the Watch and saved files, all in memory.
 @MainActor
-public final class SampleServices: HealthReading, PlanSending, ProfileStoring, LogStoring, SnapshotPublishing {
+public final class SampleServices: HealthReading, WeatherReading, PlanSending, ProfileStoring, LogStoring, SnapshotPublishing {
     public var profile: RunnerProfile
     public var log: TrainingLog
     public var health: HealthHistory
@@ -138,6 +155,23 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
         (profile, log, health) = (state.profile, state.log, state.history)
     }
 
+    /// The Fahrenheit high of a made-up day, which peaks at 3 PM.
+    public var high = 72.0
+    public var weatherProblem: WeatherProblem?
+    public private(set) var weatherRequests = 0
+    public func today(_ now: Date) async throws -> DayForecast {
+        weatherRequests += 1
+        if let weatherProblem { throw weatherProblem }
+        let start = Calendar.current.startOfDay(for: now)
+        let hours = (0..<24).map { hour in
+            let fahrenheit = high - 22 * pow(sin(Double(hour - 15) / 24 * .pi), 2)
+            return DayForecast.Hour(start: start.addingTimeInterval(Double(hour) * 3600), conditions: Conditions(celsius: (fahrenheit - 32) * 5 / 9, humidity: 0.5))
+        }
+        return DayForecast(hours: hours, fetched: now, credit: WeatherCredit(name: "Apple Weather", mark: nil, legalPage: URL(string: "https://developer.apple.com/weatherkit/data-source-attribution/")!))
+    }
+
+    /// The weather saved with every made-up run.
+    public var runConditions: Conditions?
     public var accessRequests = 0
     public func requestAccess() async throws { accessRequests += 1 }
     public func history(through date: Date) async throws -> HealthHistory { health }
@@ -148,7 +182,9 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
             let start = min(Double(minute) / 7, 1), end = min(Double(count - minute) / 5, 1)
             return RunDetail.Beat(minute: minute, rate: heartRate ?? (104 + 40 * min(start, end) + 5 * sin(Double(minute) / 2.4)).rounded())
         }
-        return RunDetail(heartRate: beats, averageHeartRate: beats.map(\.rate).reduce(0, +) / Double(count), highestHeartRate: beats.map(\.rate).max().map { $0 + 3 })
+        var detail = RunDetail(heartRate: beats, averageHeartRate: beats.map(\.rate).reduce(0, +) / Double(count), highestHeartRate: beats.map(\.rate).max().map { $0 + 3 })
+        detail.conditions = runConditions
+        return detail
     }
     public func requestRouteAccess() async throws {}
     /// A made-up loop in the middle of the ocean, a little different for each day.
@@ -179,6 +215,6 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
     }
 
     public func makeApp() -> AppModel {
-        AppModel(health: self, planSender: self, profileStore: self, logStore: self, publisher: self)
+        AppModel(health: self, planSender: self, profileStore: self, logStore: self, publisher: self, weather: self)
     }
 }

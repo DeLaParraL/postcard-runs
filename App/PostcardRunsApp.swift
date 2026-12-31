@@ -6,15 +6,24 @@ import SwiftUI
 @main
 struct PostcardRunsApp: App {
     @State private var setup = AppSetup()
+    /// True until the opening picture has played. This only happens when the app starts fresh.
+    @State private var isOpening = true
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
-            RootView(app: setup.app)
-                .id(ObjectIdentifier(setup.app))
-                .environment(setup)
-                .preferredColorScheme(.dark)
-                .tint(Theme.teal)
+            ZStack {
+                RootView(app: setup.app, isOpening: isOpening)
+                    .id(ObjectIdentifier(setup.app))
+                    .environment(setup)
+                if isOpening {
+                    OpeningView { withAnimation(.easeOut(duration: OpeningTimeline.fadeOut)) { isOpening = false } }
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
+            }
+            .preferredColorScheme(.dark)
+            .tint(Theme.teal)
         }
         .onChange(of: phase, initial: true) { _, phase in
             // Every return to the app checks for a new day and new workouts.
@@ -39,6 +48,13 @@ final class AppSetup {
         let chosen = SampleData(rawValue: name) ?? .experiencedRunner
         let services = SampleServices(chosen)
         sampleData = chosen
+        // "-heat 96" turns weather on with that day's high, in Fahrenheit.
+        let high = UserDefaults.standard.double(forKey: "heat")
+        if high > 0 {
+            services.high = high
+            services.log.usesWeather = true
+            services.runConditions = Conditions(celsius: (high - 32) * 5 / 9, humidity: 0.5)
+        }
         sample = services
         app = services.makeApp()
         openForScreenshot(UserDefaults.standard.string(forKey: "open"))
@@ -48,7 +64,7 @@ final class AppSetup {
         let container: ModelContainer
         do { container = try ProfileStore.makeContainer() } catch { fatalError("Saved data couldn't be opened: \(error)") }
         let app = AppModel(health: health, planSender: WatchPlanSender(), profileStore: ProfileStore(container: container),
-                           logStore: LogStore(), publisher: SnapshotPublisher())
+                           logStore: LogStore(), publisher: SnapshotPublisher(), weather: WeatherReader())
         self.app = app
         health.watchForWorkouts { Task { @MainActor in await app.refresh() } }
         // Fires when iCloud brings in changes from another device.
@@ -113,10 +129,26 @@ final class AppSetup {
                 await app.refresh()
                 app.finishRun(finishedEveryPart: true, feeling: .good)
                 while !app.rewards.isEmpty { app.dismissReward() }
+            case "hardRun":
+                sample?.recordRun(minutes: 30)
+                sample?.health.sleepHours[app.today] = 5.4
+                await app.refresh()
+                app.finishRun(finishedEveryPart: true, feeling: .veryHard)
+                while !app.rewards.isEmpty { app.dismissReward() }
             case "support": app.openSupport()
+            case "shoes": app.sheet = .shoes
+            case "race": app.sheet = .race
+            case "raceFinish":
+                app.finishRun(finishedEveryPart: true, feeling: .good)
+                // Skip ahead to the race postcard.
+                while let reward = app.rewards.first {
+                    if case .postcard(let card) = reward, card.isRace { break }
+                    app.dismissReward()
+                }
             case "refuelLesson": app.sheet = .lesson(id: "refuel")
             case "vo2Lesson": app.sheet = .lesson(id: "vo2-max")
             case "zonesLesson": app.sheet = .lesson(id: "heart-zones")
+            case "breathLesson": app.sheet = .lesson(id: "breath-work")
             case "buildLesson": app.sheet = .lesson(id: "build-vo2-max")
             case "feedback", "stamp":
                 sample?.recordRun(minutes: 30)

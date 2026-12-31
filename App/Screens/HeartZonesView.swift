@@ -76,7 +76,7 @@ struct HeartZonesPage: View {
             Text(HeartZonesViewModel.caution)
             Button("None of these, show my ranges") { model.goByFeel(false) }.buttonStyle(.main)
             Button("I'd rather go by feel") { model.goByFeel(true) }.buttonStyle(.second)
-            Text("Your answer stays on this iPhone.").font(.subheadline).foregroundStyle(Theme.textSoft)
+            Text("Your answer stays on this iPhone. Only your ranges go to your own Watch.").font(.subheadline).foregroundStyle(Theme.textSoft)
         }
     }
 

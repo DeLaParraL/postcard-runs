@@ -72,7 +72,7 @@ public final class RecapViewModel {
         } else {
             lines.append("Your very first run. That's the hardest one to start.")
         }
-        if let result { lines.append(result.finishedEveryPart ? "You finished every part of the plan." : "You got out there. The same run will be waiting when you're ready.") }
+        if let result { lines.append(result.finishedEveryPart ? (result.run.isRealRace ? "You finished your race." : "You finished every part of the plan.") : result.run.isRealRace ? "You got to the start line, and that took weeks of training." : "You got out there. The same run will be waiting when you're ready.") }
         let days = Set(state.history.workouts(.run, from: day.adding(-6), through: day).map(\.day) + state.log.results.map(\.day).filter { $0 <= day && day - $0 < 7 })
         if days.count > 1 { lines.append("That's \(days.count) runs in 7 days.") }
         return lines
