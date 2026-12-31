@@ -190,7 +190,7 @@ struct RoutePostcards: View {
                     Text("Tap one to send it.").font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
             }
-            .task { await model.load() }
+            .task(id: model.runCount) { await model.load() }
             .sheet(item: $sending) { PostcardShareView(model: PostcardShareModel(run: $0)) }
         }
     }
