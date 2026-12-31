@@ -31,7 +31,7 @@ const write = (cat, name, png, extra) => {
     'card-beach-night': ['c-beach', 'hue-rotate(62deg) brightness(.62)'], 'card-beach-gold': ['c-beach', 'hue-rotate(28deg) saturate(1.1)'] };
   for (const n of ['lighthouse', 'funfair', 'flamingos', 'canyon', 'balloons', 'diner', 'bridge', 'aurora', 'hammock', 'finish',
     'boulevard', 'marina', 'wave', 'waterfall', 'observatory', 'reef', 'windmills',
-    'arcade', 'blossom', 'campfire', 'coaster', 'drivein', 'dunes', 'fifty', 'fourtrees', 'frogpond', 'hundred', 'iceberg', 'koi', 'lanterns', 'lavender', 'library', 'mailplane', 'maple', 'midnight', 'midsun', 'pumpkins', 'rooftop', 'rowhouses', 'signpost', 'snowvillage', 'space', 'stadium', 'storm', 'sunflowers', 'track', 'train', 'treasure', 'truenorth', 'volcano', 'whalemoon', 'year']) cards['card-' + n] = ['c-' + n];
+    'arcade', 'blossom', 'campfire', 'coaster', 'drivein', 'dunes', 'fifty', 'fourtrees', 'frogpond', 'hundred', 'iceberg', 'koi', 'lanterns', 'lavender', 'library', 'mailplane', 'maple', 'midnight', 'midsun', 'pumpkins', 'race-5k', 'race-10k', 'race-half', 'race-marathon', 'rooftop', 'rowhouses', 'signpost', 'snowvillage', 'space', 'stadium', 'storm', 'sunflowers', 'track', 'train', 'treasure', 'truenorth', 'volcano', 'whalemoon', 'year']) cards['card-' + n] = ['c-' + n];
   for (const [name, [src, f]] of Object.entries(cards)) write('App.xcassets', `${name}.imageset`, await shot(src, 390, 260, 3, f ? `filter:${f}` : ''), x3);
   // Each day's stamp picture. The app draws the paper, colors and date around it.
   for (const file of fs.readdirSync(path.join(__dirname, 'art/days')).filter(f => f.endsWith('.svg'))) {
