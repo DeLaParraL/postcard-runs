@@ -34,9 +34,13 @@ public final class RecapViewModel {
     }
 
     public var title: String { day == app.today ? "Today's run" : "Your run" }
-    public var subtitle: String { [day.longText, result?.run.name].compactMap { $0 }.joined(separator: ". ") }
+    public var subtitle: String { [day.longText, result?.run.name, isIndoor ? "On a treadmill" : nil].compactMap { $0 }.joined(separator: ". ") }
     /// Without the Watch's record there is only the plan to go by, so the recap says so.
-    public var note: String? { record == nil ? "Your Watch's record of this run isn't here, so this shows the plan you followed." : nil }
+    public var note: String? {
+        if record == nil { return "Your Watch's record of this run isn't here, so this shows the plan you followed." }
+        return isIndoor ? "Indoors, your Watch works out the distance from how you move, so the treadmill's own screen may say something different." : nil
+    }
+    private var isIndoor: Bool { record?.isIndoor == true }
 
     public var stats: [Stat] {
         guard let record else {
@@ -63,8 +67,8 @@ public final class RecapViewModel {
         let before = earlier.longestNonstop(through: day.adding(-1))
         if state.history.workouts.contains(where: { $0.kind == .run && $0.day < day }) || state.log.results.contains(where: { $0.day < day }) {
             if let nonstop, nonstop > before, before > 0 { lines.append("Your longest run without walking so far.") }
-            let farthest = state.history.workouts.filter { $0.kind == .run && $0.day < day }.compactMap(\.kilometers).max() ?? 0
-            if let kilometers = record?.kilometers, farthest > 0, kilometers >= farthest + 0.1 { lines.append("The farthest you've gone.") }
+            let farthest = state.history.workouts.filter { $0.kind == .run && $0.day < day && $0.isIndoor == isIndoor }.compactMap(\.kilometers).max() ?? 0
+            if let kilometers = record?.kilometers, farthest > 0, kilometers >= farthest + 0.1 { lines.append(isIndoor ? "The farthest you've gone on a treadmill." : "The farthest you've gone.") }
         } else {
             lines.append("Your very first run. That's the hardest one to start.")
         }

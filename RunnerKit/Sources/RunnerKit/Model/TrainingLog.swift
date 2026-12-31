@@ -62,6 +62,11 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     public var usesRoutes: Bool?
     /// True hides heart rate zones, and nil means the runner hasn't been asked. It hints at health, so it stays here.
     public var goesByFeel: Bool?
+    /// The last choice between a treadmill and outdoors. Nil means outdoors.
+    public var usesTreadmill: Bool?
 
     public init() {}
+
+    /// Races are always outdoors, whatever the last choice was.
+    public func onTreadmill(_ run: PlannedRun) -> Bool { usesTreadmill == true && run.race?.isRace != true }
 }
