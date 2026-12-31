@@ -19,6 +19,10 @@ public final class AppModel {
 
     public private(set) var state: RunnerState
     public private(set) var guidance: Guidance?
+    /// Set on the first open, after Health has been read and before the plan begins.
+    public private(set) var startingPoint: StartingPoint?
+    /// Kept apart from "no runs found", so a failed read never calls an experienced runner new.
+    public private(set) var couldNotReadHealth = false
     public private(set) var today: Day
     /// Rewards wait here until the runner has seen each one.
     public private(set) var rewards: [Reward] = []
@@ -53,11 +57,22 @@ public final class AppModel {
     /// Call when the app opens or returns to the front, and when Health has news.
     public func refresh() async {
         guard !needsGoal, !needsScreening else { return }
+        // Health only shows its own question when there is something new to ask.
+        // If the runner declines, the app carries on with less data.
+        try? await health.requestAccess()
         do {
             state.history = try await health.history(through: now())
+            couldNotReadHealth = false
         } catch {
+            couldNotReadHealth = true
+            if state.needsStartingPoint { return }
             // The plan and the check-in are enough to give guidance without Health.
             errorMessage = "Apple Health couldn't be read, so today's plan uses your check-in and your last runs."
+        }
+        if state.needsStartingPoint {
+            today = Day(now())
+            startingPoint = StartingPoint(history: state.history, today: today, settings: state.engine.settings)
+            return
         }
         recalculate()
         if state.runWaitingForFeedback(today: today) != nil, sheet == nil { sheet = .runFeedback }
@@ -66,7 +81,10 @@ public final class AppModel {
     /// Picks up stamps and postcards that arrived from another device.
     public func reloadProfile() {
         state.profile = profileStore.load()
-        if !needsGoal, !needsScreening { recalculate() }
+        if !needsGoal, !needsScreening, !state.needsStartingPoint {
+            startingPoint = nil
+            recalculate()
+        }
     }
 
     private func recalculate() {
@@ -87,20 +105,27 @@ public final class AppModel {
 
     public func choose(_ goal: Goal) {
         state.profile.goal = goal
-        if needsScreening { save() } else { recalculate() }
+        if needsScreening || state.needsStartingPoint { save() } else { recalculate() }
     }
 
-    public func finishScreening(needsDoctor: Bool, alreadyRunsThirtyMinutes: Bool) async {
+    public func finishScreening(needsDoctor: Bool) async {
         state.log.finishedScreening = true
         state.log.needsDoctor = needsDoctor
-        if alreadyRunsThirtyMinutes, state.profile.stage == .runWalk {
-            state.profile.stage = .steady
-            state.profile.stageStarted = today
-        }
         save()
-        // If the runner declines, the app carries on with less data.
-        try? await health.requestAccess()
         await refresh()
+    }
+
+    public var needsStartingPoint: Bool { state.needsStartingPoint }
+
+    /// For when Health can't be read at all.
+    public func beginWithoutHealth() {
+        begin(at: StartingPoint(history: HealthHistory(), today: today), choice: .suggested)
+    }
+
+    func begin(at start: StartingPoint, choice: StartingPoint.Choice) {
+        state.begin(at: start, choice: choice, today: today)
+        startingPoint = nil
+        recalculate()
     }
 
     // MARK: Today

@@ -170,13 +170,11 @@ struct TodayView: View {
     private var goal: some View {
         Panel {
             HStack {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(model.goalName).font(.headline)
-                    Text(model.goalProgress).font(.subheadline).foregroundStyle(Theme.textSoft)
-                }
+                Text(model.goalName).font(.headline)
                 Spacer()
                 Button("Change") { showsSettings = true }.frame(minHeight: 44)
             }
+            GoalBar(goal: model.goal)
         }
     }
 }

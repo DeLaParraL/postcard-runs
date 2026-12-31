@@ -13,15 +13,15 @@ public final class ProgressViewModel {
     private let app: AppModel
     public init(app: AppModel) { self.app = app }
 
-    public var longest: String { app.state.log.longestNonstop > 0 ? Wording.minutes(app.state.log.longestNonstop) : "Not yet" }
+    public var longest: String { app.state.record.longestNonstop() > 0 ? Wording.minutes(app.state.record.longestNonstop()) : "Not yet" }
 
     public var weeks: [Week] {
-        let results = app.state.log.results
-        guard let first = results.map(\.day).min() else { return [] }
+        let record = app.state.record
+        guard let first = record.firstRunDay else { return [] }
         var best = 0.0
         return (0...((app.today - first) / 7)).map { index in
             let start = first.adding(index * 7)
-            best = max(best, app.state.log.longestNonstop(from: start, through: start.adding(6)))
+            best = max(best, record.longestNonstop(from: start, through: start.adding(6)))
             return Week(number: index + 1, longestMinutes: best)
         }
     }
@@ -34,9 +34,9 @@ public final class ProgressViewModel {
     public var fitnessScore: String { trend.headline }
     public var fitnessExplanation: String { trend.explanation }
     public var stage: Stage { app.state.profile.stage }
-    public var runsFinished: Int { app.state.log.results.count }
+    public var runsFinished: Int { DayContext(today: app.today, profile: app.state.profile, log: app.state.log, history: app.state.history).runDays.count }
     public var goalName: String { app.state.profile.goal?.name ?? "" }
-    public var goalProgress: String { GoalProgress.line(app.state, today: app.today) }
+    public var goal: GoalProgress { GoalProgress(app.state, today: app.today) }
 }
 
 @MainActor @Observable

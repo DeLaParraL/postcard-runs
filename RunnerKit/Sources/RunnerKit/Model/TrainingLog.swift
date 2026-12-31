@@ -45,12 +45,8 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     /// True from an answer that needs a doctor until the runner confirms they are cleared.
     public var needsDoctor = false
     public var finishedScreening = false
+    /// Nil in files saved before this question existed, so those files still open.
+    public var choseStartingPoint: Bool?
 
     public init() {}
-
-    public func longestNonstop(from first: Day, through last: Day) -> Double {
-        results.filter { $0.day >= first && $0.day <= last }.map(\.nonstopMinutes).max() ?? 0
-    }
-
-    public var longestNonstop: Double { results.map(\.nonstopMinutes).max() ?? 0 }
 }

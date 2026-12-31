@@ -2,7 +2,8 @@ import Foundation
 import HealthKit
 import RunnerKit
 
-/// Reads Apple Health and reduces it to plain daily values. Nothing here is saved or sent anywhere.
+/// Reads Apple Health and reduces it to plain daily values. Nothing is sent anywhere.
+/// The one thing kept on this iPhone is the longest stretch in each past run, so it is worked out once.
 final class HealthKitReader: HealthReading, @unchecked Sendable {
     // HKHealthStore is safe to use from any thread, which is what makes "unchecked" true here.
     private let store = HKHealthStore()
@@ -12,10 +13,12 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
     private let vo2 = HKQuantityType(.vo2Max)
     private let exercise = HKQuantityType(.appleExerciseTime)
     private let distance = HKQuantityType(.distanceWalkingRunning)
+    private let steps = HKQuantityType(.stepCount)
+    private let stretches = StretchCache()
     private let sleep = HKCategoryType(.sleepAnalysis)
 
     private var readTypes: Set<HKObjectType> {
-        [resting, variability, vo2, exercise, distance, sleep, HKObjectType.workoutType()]
+        [resting, variability, vo2, exercise, distance, steps, sleep, HKObjectType.workoutType()]
     }
 
     /// Apple never tells an app whether reading was refused. Refused data just looks empty.
@@ -107,7 +110,9 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
             predicates: [.workout(HKQuery.predicateForSamples(withStart: start, end: end))],
             sortDescriptors: [SortDescriptor(\.startDate)]
         )
-        return try await query.result(for: store).map { workout in
+        let found = try await query.result(for: store)
+        let stretch = await longestStretches(in: found.filter { $0.workoutActivityType == .running })
+        return found.map { workout in
             let kind: WorkoutRecord.Kind = switch workout.workoutActivityType {
             case .running: .run
             case .walking, .hiking: .walk
@@ -115,8 +120,82 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
             default: .other
             }
             let meters = workout.statistics(for: distance)?.sumQuantity()?.doubleValue(for: .meter())
-            return WorkoutRecord(id: workout.uuid, day: Day(workout.startDate), kind: kind,
-                                 minutes: workout.duration / 60, kilometers: meters.map { $0 / 1000 })
+            return WorkoutRecord(id: workout.uuid, day: Day(workout.startDate), kind: kind, minutes: workout.duration / 60,
+                                 kilometers: meters.map { $0 / 1000 }, stretch: stretch[workout.uuid])
         }
+    }
+
+    /// Looks inside each run, a few at a time. A run that can't be read is left out, not guessed.
+    private func longestStretches(in runs: [HKWorkout]) async -> [UUID: RunStretch] {
+        var known = await stretches.load()
+        let missing = runs.filter { known[$0.uuid] == nil }
+        guard !missing.isEmpty else { return known }
+        var settled: [UUID: RunStretch] = [:]
+        // The Watch can take a while to send every reading, so only runs over a day old are kept.
+        let old = Set(missing.filter { $0.endDate < Date.now.addingTimeInterval(-86_400) }.map(\.uuid))
+        await withTaskGroup(of: (UUID, RunStretch?).self) { group in
+            var waiting = missing.makeIterator()
+            func addNext() {
+                guard let run = waiting.next() else { return }
+                let (id, start, end) = (run.uuid, run.startDate, run.endDate)
+                group.addTask {
+                    async let steps = self.perMinute(self.steps, unit: .count(), from: start, to: end)
+                    async let meters = self.perMinute(self.distance, unit: .meter(), from: start, to: end)
+                    guard let steps = try? await steps, let meters = try? await meters else { return (id, nil) }
+                    return (id, RunAnalyzer.longestStretch(steps: steps, meters: meters))
+                }
+            }
+            for _ in 0..<6 { addNext() }
+            for await (id, stretch) in group {
+                if let stretch {
+                    known[id] = stretch
+                    if old.contains(id) { settled[id] = stretch }
+                }
+                addNext()
+            }
+        }
+        await stretches.add(settled)
+        return known
+    }
+
+    /// One total for each minute since the run began. Health removes steps that both
+    /// the iPhone and the Watch counted, which adding up raw samples would not.
+    private func perMinute(_ type: HKQuantityType, unit: HKUnit, from start: Date, to end: Date) async throws -> [Double] {
+        let count = Int((end.timeIntervalSince(start) / 60).rounded(.up))
+        // Longer than six hours is a forgotten Stop button.
+        guard (1...360).contains(count) else { return [] }
+        let query = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: type, predicate: HKQuery.predicateForSamples(withStart: start, end: end)),
+            options: .cumulativeSum, anchorDate: start, intervalComponents: DateComponents(minute: 1)
+        )
+        let collection = try await query.result(for: store)
+        return (0..<count).map { minute in
+            collection.statistics(for: start.addingTimeInterval(Double(minute) * 60 + 1))?.sumQuantity()?.doubleValue(for: unit) ?? 0
+        }
+    }
+}
+
+/// Remembers the longest stretch in each past run, in a file on this iPhone only.
+private actor StretchCache {
+    private let url = URL.applicationSupportDirectory.appendingPathComponent("run-stretches.json")
+    private var values: [UUID: RunStretch]?
+
+    func load() -> [UUID: RunStretch] {
+        if let values { return values }
+        let saved = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([UUID: RunStretch].self, from: $0) } ?? [:]
+        values = saved
+        return saved
+    }
+
+    func add(_ new: [UUID: RunStretch]) {
+        guard !new.isEmpty else { return }
+        let all = load().merging(new) { $1 }
+        values = all
+        guard let data = try? JSONEncoder().encode(all) else { return }
+        try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        var resource = URLResourceValues(), file = url
+        resource.isExcludedFromBackup = true
+        try? file.setResourceValues(resource)
     }
 }

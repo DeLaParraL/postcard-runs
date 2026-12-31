@@ -11,6 +11,7 @@ struct PostcardRunsApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(app: setup.app)
+                .id(ObjectIdentifier(setup.app))
                 .environment(setup)
                 .preferredColorScheme(.dark)
                 .tint(Theme.teal)
@@ -26,15 +27,18 @@ struct PostcardRunsApp: App {
 /// the real services and the made-up ones.
 @MainActor @Observable
 final class AppSetup {
-    let app: AppModel
+    private(set) var app: AppModel
     /// Set when the app runs on sample data, so debug buttons can pretend to be a Watch.
-    let sample: SampleServices?
+    private(set) var sample: SampleServices?
+    private(set) var sampleData = SampleData.experiencedRunner
 
     init() {
         #if DEBUG && targetEnvironment(simulator)
         // The Simulator has no Watch data. Pick a runner with the launch argument "-sample weekNine".
         let name = UserDefaults.standard.string(forKey: "sample") ?? ""
-        let services = SampleServices(SampleData(rawValue: name) ?? .firstDay)
+        let chosen = SampleData(rawValue: name) ?? .experiencedRunner
+        let services = SampleServices(chosen)
+        sampleData = chosen
         sample = services
         app = services.makeApp()
         openForScreenshot(UserDefaults.standard.string(forKey: "open"))
@@ -57,12 +61,25 @@ final class AppSetup {
     }
 
     #if DEBUG && targetEnvironment(simulator)
+    /// Starts over as a different made-up runner.
+    func use(_ data: SampleData) {
+        let services = SampleServices(data)
+        (sampleData, sample, app) = (data, services, services.makeApp())
+    }
+
     /// The launch argument "-open lesson" goes straight to one screen, for screenshots.
     private func openForScreenshot(_ name: String?) {
         guard let name else { return }
         Task {
             await app.refresh()
             switch name {
+            case "start":
+                app.choose(sampleData == .experiencedRunner ? .runFarther : .firstFiveK)
+                await app.finishScreening(needsDoctor: false)
+            case "today":
+                app.choose(.runFarther)
+                await app.finishScreening(needsDoctor: false)
+                if let start = app.startingPoint { StartingPointViewModel(start: start, app: app).begin(.suggested) }
             case "checkIn": app.sheet = .checkIn
             case "lesson": app.sheet = .lesson(id: app.todaysLesson.id)
             case "planSent":

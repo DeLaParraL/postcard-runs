@@ -30,6 +30,7 @@ public struct GuidanceSettings: Sendable {
     public var stepBackSessions = 3
     public var longestRunIncrease = 1.10
     public var lowSpellDays = 5                    // guess
+    public var longestEasyRun = 60.0               // guess
 
     // Moving from steady to build
     public var steadyDays = 42                     // guess

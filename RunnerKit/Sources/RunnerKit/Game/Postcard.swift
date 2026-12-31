@@ -49,17 +49,22 @@ public enum PostcardCatalog {
         return nil
     }
 
-    static func earnedMilestones(by result: RunResult) -> [Postcard] {
+    static func isEarned(_ card: Postcard, minutes: Double, ranFiveK: Bool) -> Bool {
+        switch card.id {
+        case "first-run": true
+        case "nonstop-5": minutes >= 5
+        case "nonstop-10": minutes >= 10
+        case "nonstop-20": minutes >= 20
+        case "nonstop-30": minutes >= 30
+        case "first-5k": ranFiveK
+        default: false
+        }
+    }
+
+    static func earnedMilestones(by result: RunResult, stretch: RunStretch?) -> [Postcard] {
         milestones.filter { card in
-            switch card.id {
-            case "first-run": true
-            case "nonstop-5": result.nonstopMinutes >= 5
-            case "nonstop-10": result.nonstopMinutes >= 10
-            case "nonstop-20": result.nonstopMinutes >= 20
-            case "nonstop-30": result.nonstopMinutes >= 30
-            case "first-5k": result.isNonstopFiveK
-            default: false
-            }
+            isEarned(card, minutes: max(result.nonstopMinutes, stretch?.minutes ?? 0),
+                     ranFiveK: result.isNonstopFiveK || (stretch?.kilometers ?? 0) >= 5)
         }
     }
 }

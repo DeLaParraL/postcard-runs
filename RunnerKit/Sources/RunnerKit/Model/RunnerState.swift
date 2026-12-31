@@ -49,7 +49,7 @@ public struct RunnerState: Sendable {
         guard !log.results.contains(where: { $0.day == today }) else { return [] }
         let entry = log.entries[today]
         let workout = history.workouts(.run, from: today, through: today).max { $0.minutes < $1.minutes }
-        // A run the app didn't plan has unknown walking breaks, so it earns no nonstop minutes.
+        // A run the app didn't plan counts only what the Watch measured, which is in the workout.
         let unplanned = PlannedRun(name: "Your own run", warmup: 0, blocks: [Block([Segment(.walk, workout?.minutes ?? 0)])], cooldown: 0)
         let result = RunResult(day: today, run: entry?.run ?? unplanned, finishedEveryPart: finishedEveryPart && entry?.run != nil,
                                feeling: feeling, kilometers: workout?.kilometers)
@@ -57,7 +57,7 @@ public struct RunnerState: Sendable {
 
         // Only a day that suggested a run gives a stamp for running, so the game never argues with the advice.
         var rewards = entry?.suggested == .run ? profile.addStamp(.run, on: today) : []
-        for card in PostcardCatalog.earnedMilestones(by: result) { rewards += profile.addPostcard(card, on: today) }
+        for card in PostcardCatalog.earnedMilestones(by: result, stretch: workout?.stretch) { rewards += profile.addPostcard(card, on: today) }
 
         if entry?.movesPlanForward == true, result.finishedEveryPart, profile.stage == .runWalk {
             profile.planPosition += 1
@@ -104,7 +104,7 @@ public struct RunnerState: Sendable {
         switch profile.detail {
         case .simple: false
         case .full: true
-        case .automatic: profile.stage > .runWalk || log.longestNonstop >= engine.settings.numbersAppearAtMinutes
+        case .automatic: profile.stage > .runWalk || record.longestNonstop() >= engine.settings.numbersAppearAtMinutes
         }
     }
 

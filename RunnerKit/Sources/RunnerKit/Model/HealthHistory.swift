@@ -7,13 +7,16 @@ public struct WorkoutRecord: Hashable, Sendable, Identifiable {
     public var kind: Kind
     public var minutes: Double
     public var kilometers: Double?
+    /// The longest stretch of running without a walk, when the Watch recorded steps or distance.
+    public var stretch: RunStretch?
 
-    public init(id: UUID = UUID(), day: Day, kind: Kind, minutes: Double, kilometers: Double? = nil) {
+    public init(id: UUID = UUID(), day: Day, kind: Kind, minutes: Double, kilometers: Double? = nil, stretch: RunStretch? = nil) {
         self.id = id
         self.day = day
         self.kind = kind
         self.minutes = minutes
         self.kilometers = kilometers
+        self.stretch = stretch
     }
 }
 

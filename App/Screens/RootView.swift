@@ -10,6 +10,8 @@ struct RootView: View {
                 GoalView(app: app)
             } else if app.needsScreening {
                 ScreeningView(app: app)
+            } else if app.needsStartingPoint {
+                StartingPointGate(app: app)
             } else {
                 MainTabs(app: app)
             }

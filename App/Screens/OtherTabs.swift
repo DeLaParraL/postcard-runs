@@ -31,7 +31,7 @@ struct ProgressScreen: View {
                 }
                 Panel {
                     Text(model.goalName).font(.headline)
-                    Text(model.goalProgress).foregroundStyle(Theme.textSoft)
+                    GoalBar(goal: model.goal)
                     Text("Runs finished: \(model.runsFinished)").foregroundStyle(Theme.textSoft)
                 }
             }
@@ -56,7 +56,7 @@ struct ProgressScreen: View {
             }
         }
         .chartXScale(domain: 1...max(9, model.weeks.count))
-        .chartYScale(domain: 0...max(36, (model.weeks.last?.longestMinutes ?? 0) * 1.2))
+        .chartYScale(domain: 0...max(36, (model.weeks.map(\.longestMinutes).max() ?? 0) * 1.2))
         .chartXAxisLabel("Week").chartYAxisLabel("Minutes")
         .frame(height: 210)
         .accessibilityElement(children: .ignore)

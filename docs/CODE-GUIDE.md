@@ -22,6 +22,10 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **Why is the engine a struct with one function?** The same input always gives the same answer, with no hidden state or clock. That makes it possible to test 27,648 combinations of runner, recovery and check-in and check that none suggests an unsafe run.
 
+**How does the app know where someone starts?** `StartingPoint` looks at Watch runs from the past year. A 40-minute workout doesn't prove 40 minutes of running, so `RunAnalyzer` checks steps minute by minute and finds the longest stretch without walking. The best stretch in the past six weeks picks the place in the plan. VO2 max is shown but doesn't decide anything, because it is an estimate, while a finished run is a fact. The runner sees the reasons and can start easier or skip ahead. Past firsts earn postcards, so an experienced runner doesn't open an empty app.
+
+**What if Health can't be read at that moment?** The app says so and offers to try again. Treating a failed read as "no runs" would tell an experienced runner they are new.
+
 **What is the hardest bug you designed around?** Health data changes during the day. If the app only looked at the latest guidance, a run could change the advice and cost the runner their stamp. So it saves the morning's suggestion and judges the stamp against that.
 
 **How do you handle missing data?** Every reading is a dictionary keyed by day, so a missing day is simply absent. It never counts as good or bad. Apple also doesn't tell apps when Health access is refused, so the app says "No data" instead of claiming that permission was denied.

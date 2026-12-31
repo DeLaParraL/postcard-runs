@@ -31,7 +31,7 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         _ = s.refresh(today: today)
         ranToday(&s.history, minutes: 12)
         #expect(!s.finishRun(finishedEveryPart: false, feeling: .veryHard, today: today).isEmpty)
-        #expect(s.profile.planPosition == 0 && s.log.longestNonstop == 0)
+        #expect(s.profile.planPosition == 0 && s.record.longestNonstop() == 0)
     }
     @Test func runningOnARestDayEarnsNoStampButTheLessonDoes() {
         var s = state(normalHistory(runsDaysAgo: [1]))

@@ -41,6 +41,7 @@ struct GoalView: View {
                 Headline("What are you\nrunning toward?")
                 Text("Pick one. You can change it any time.").foregroundStyle(Theme.textSoft)
                 GoalList { app.choose($0) }
+                SamplePicker()
             }
             .padding(20)
         }
@@ -53,7 +54,6 @@ struct GoalView: View {
 /// The questions that come before a first run.
 struct ScreeningView: View {
     let app: AppModel
-    @State private var canRunThirty = false
     @State private var isWorking = false
 
     var body: some View {
@@ -67,15 +67,7 @@ struct ScreeningView: View {
                     }
                     Text("Your answer stays on this iPhone.").font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
-                Panel {
-                    Toggle(isOn: $canRunThirty) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("I can already run 30 minutes").font(.headline)
-                            Text("Leave this off if you're new. You'll start with short runs and walks.").font(.subheadline).foregroundStyle(Theme.textSoft)
-                        }
-                    }
-                }
-                Text("Next, Apple Health will ask what this app can read. It uses your workouts, sleep and heart data to suggest each day's plan, and that data stays on your iPhone.")
+                Text("Next, Apple Health will ask what this app can read. If you already run with your Watch, your past runs set your starting point. Your sleep and heart data shape each day's plan. It all stays on your iPhone.")
                     .font(.subheadline).foregroundStyle(Theme.textSoft)
                 Button("None of these fit me") { finish(needsDoctor: false) }.buttonStyle(.main)
                 Button("One or more fit me") { finish(needsDoctor: true) }.frame(maxWidth: .infinity, minHeight: 48)
@@ -88,7 +80,7 @@ struct ScreeningView: View {
 
     private func finish(needsDoctor: Bool) {
         isWorking = true
-        Task { await app.finishScreening(needsDoctor: needsDoctor, alreadyRunsThirtyMinutes: canRunThirty) }
+        Task { await app.finishScreening(needsDoctor: needsDoctor) }
     }
 }
 

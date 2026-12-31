@@ -104,7 +104,7 @@ public final class TodayViewModel {
             : state.profile.cardInProgress.name
     }
     public var goalName: String { state.profile.goal?.name ?? "" }
-    public var goalProgress: String { GoalProgress.line(state, today: app.today) }
+    public var goal: GoalProgress { GoalProgress(state, today: app.today) }
 
     // MARK: Numbers that appear as the runner grows
 
@@ -123,9 +123,11 @@ public final class TodayViewModel {
             result.append(Number(name: "Resting heart", value: "\(Int(rate.rounded()))", note: usual.map { "Usual is \(Int($0.rounded()))" } ?? "Learning your usual",
                                  trend: week.compactMap { state.history.restingHeartRate[$0] }))
         }
-        if state.log.longestNonstop > 0 {
-            result.append(Number(name: "Longest run", value: "\(Int(state.log.longestNonstop)) min", note: "Without stopping",
-                                 trend: state.log.results.suffix(7).map(\.nonstopMinutes)))
+        let longest = state.record.longestNonstop()
+        if longest > 0 {
+            let days = DayContext(today: app.today, profile: state.profile, log: state.log, history: state.history).runDays.sorted().suffix(7)
+            result.append(Number(name: "Longest run", value: "\(Int(longest)) min", note: "Without stopping",
+                                 trend: days.map { state.record.longestNonstop(from: $0, through: $0) }))
         }
         return result
     }
@@ -186,26 +188,5 @@ public final class TodayViewModel {
             list.append(Factor(name: "Goal", value: goal.name, explanation: explanation))
         }
         return list
-    }
-}
-
-enum GoalProgress {
-    static func line(_ state: RunnerState, today: Day) -> String {
-        switch state.profile.goal {
-        case .firstFiveK:
-            let longest = state.log.longestNonstop
-            return longest > 0 ? "Longest run so far: \(Wording.minutes(longest))" : "Your first run sets the starting point"
-        case .getFitter:
-            let trend = FitnessTrend(readings: state.history.vo2Max, today: today, settings: state.engine.settings)
-            return trend == .noReadings ? "Fitness score: a few more outdoor runs needed" : "Fitness score: \(trend.headline)"
-        case .runFarther:
-            let farthest = state.history.workouts.filter { $0.kind == .run }.compactMap(\.kilometers).max()
-            return farthest.map { "Longest distance: \(String(format: "%.1f", $0)) km" } ?? "Your first outdoor run sets the starting point"
-        case .stayActive:
-            let minutes = (0..<7).compactMap { state.history.activeMinutes[today.adding(-$0)] }.reduce(0, +)
-            return "Active in the past 7 days: \(Int(minutes)) of 150 minutes"
-        case nil:
-            return ""
-        }
     }
 }

@@ -38,11 +38,11 @@ public struct RunPlanner: Sendable {
         case .runWalk:
             return Self.runWalkPlan[min(max(profile.planPosition, 0), Self.runWalkPlan.count - 1)]
         case .steady:
-            return Self.easy(capped(30, log: log, today: today))
+            return Self.easy(easyMinutes(log: log, history: history, today: today))
         case .build:
             let hadKeyRun = log.results.contains { $0.run.style.isHard && today - $0.day <= settings.weekLookbackDays }
             if !hadKeyRun, let key = keyRun(profile.goal, log: log, history: history, today: today) { return key }
-            return Self.easy(capped(30, log: log, today: today))
+            return Self.easy(easyMinutes(log: log, history: history, today: today))
         }
     }
 
@@ -56,16 +56,15 @@ public struct RunPlanner: Sendable {
         if let last = log.results.last?.run, !last.style.isHard { return last }
         return profile.stage == .runWalk
             ? Self.runWalkPlan[max(0, min(profile.planPosition, Self.runWalkPlan.count) - 1)]
-            : Self.easy(capped(30, log: log, today: today))
+            : Self.easy(easyMinutes(log: log, history: history, today: today))
     }
 
     private func keyRun(_ goal: Goal?, log: TrainingLog, history: HealthHistory, today: Day) -> PlannedRun? {
         switch goal {
         case .firstFiveK:
-            let done = log.results.contains { $0.isNonstopFiveK }
-            return done ? nil : longer(log: log, today: today)
+            return RunningRecord(log: log, history: history).hasRunFiveK ? nil : longer(log: log, history: history, today: today)
         case .runFarther:
-            return longer(log: log, today: today)
+            return longer(log: log, history: history, today: today)
         case .getFitter:
             return PlannedRun(name: "Faster run", style: .faster, blocks: [
                 Block([Segment(.run, 9)]),
@@ -77,19 +76,21 @@ public struct RunPlanner: Sendable {
         }
     }
 
-    private func longer(log: TrainingLog, today: Day) -> PlannedRun {
-        let minutes = limit(log: log, today: today)
+    private func longer(log: TrainingLog, history: HealthHistory, today: Day) -> PlannedRun {
+        let minutes = limit(log: log, history: history, today: today)
         return PlannedRun(name: "Longer run", style: .longer, blocks: [Block([Segment(.run, minutes)])])
     }
 
     /// No run may be more than 10% longer than the longest in the past 30 days.
-    private func limit(log: TrainingLog, today: Day) -> Double {
-        let longest = log.longestNonstop(from: today.adding(-30), through: today.adding(-1))
+    private func limit(log: TrainingLog, history: HealthHistory, today: Day) -> Double {
+        let longest = RunningRecord(log: log, history: history).longestNonstop(from: today.adding(-30), through: today.adding(-1))
         return ((longest > 0 ? longest : 25) * settings.longestRunIncrease + 0.0001).rounded(.down)
     }
 
-    private func capped(_ minutes: Double, log: TrainingLog, today: Day) -> Double {
-        min(minutes, limit(log: log, today: today))
+    /// Thirty minutes, or this runner's usual length if they already run longer.
+    private func easyMinutes(log: TrainingLog, history: HealthHistory, today: Day) -> Double {
+        let typical = RunningRecord(log: log, history: history).typicalMinutes(today: today, days: settings.steadyDays) ?? 30
+        return min(min(max(typical.rounded(.down), 30), settings.longestEasyRun), limit(log: log, history: history, today: today))
     }
 }
 

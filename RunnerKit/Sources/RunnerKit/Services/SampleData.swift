@@ -3,12 +3,14 @@ import Foundation
 /// Made-up runners for previews and the iPhone Simulator, which has no Watch data.
 /// The app only uses these in debug builds, never in one from the App Store.
 public enum SampleData: String, CaseIterable, Identifiable, Sendable {
-    case firstDay, freshMorning, tiredMorning, weekNine
+    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine
 
     public var id: String { rawValue }
     public var name: String {
         switch self {
         case .firstDay: "First day"
+        case .casualRunner: "First day, some past runs"
+        case .experiencedRunner: "First day, runs with a Watch"
         case .freshMorning: "Rested, week 3"
         case .tiredMorning: "Tired, day after a run"
         case .weekNine: "30 minutes nonstop"
@@ -17,7 +19,16 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
 
     public func state(today: Day) -> RunnerState {
         var state = RunnerState()
-        if self == .firstDay { return state }
+        switch self {
+        case .firstDay: return state
+        case .casualRunner:
+            state.history = Self.pastRuns([3, 6, 10, 15, 19, 26, 33], today: today) { index in 12 - Double(index) }
+            return state
+        case .experiencedRunner:
+            state.history = Self.pastRuns((0..<70).map { 2 + $0 * 5 / 2 }, today: today) { index in max(4, 38 - Double(index) * 0.5) }
+            return state
+        default: break
+        }
         state.profile.goal = .firstFiveK
         state.log.finishedScreening = true
 
@@ -33,19 +44,36 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             _ = state.finishRun(finishedEveryPart: true, feeling: .good, today: day)
         }
         state.profile.lessonsRead = ["walk-breaks", "easy-pace"]
-        for ago in 0..<60 {
-            let day = today.adding(-ago), wobble = Double((ago * 7) % 5) - 2
-            state.history.restingHeartRate[day] = 64 + wobble / 2
-            state.history.heartRateVariability[day] = 48 + wobble * 2
-            state.history.sleepHours[day] = 7.4 + wobble / 6
-            state.history.activeMinutes[day] = 18 + wobble * 3
-        }
+        Self.addNormalDays(to: &state.history, today: today)
         if self == .weekNine { state.history.vo2Max = (1...8).map { Reading(day: today.adding(-$0 * 7), value: 32.5 - Double($0) * 0.2) } }
         if self == .tiredMorning {
             state.history.sleepHours[today] = 5.2
             state.history.restingHeartRate[today.adding(-1)] = 71
         }
         return state
+    }
+
+    private static func addNormalDays(to history: inout HealthHistory, today: Day) {
+        for ago in 0..<60 {
+            let day = today.adding(-ago), wobble = Double((ago * 7) % 5) - 2
+            history.restingHeartRate[day] = 64 + wobble / 2
+            history.heartRateVariability[day] = 48 + wobble * 2
+            history.sleepHours[day] = 7.4 + wobble / 6
+            history.activeMinutes[day] = 18 + wobble * 3
+        }
+    }
+
+    /// Runs from before the app, newest first, each with a longest stretch without walking.
+    private static func pastRuns(_ daysAgo: [Int], today: Day, stretch: (Int) -> Double) -> HealthHistory {
+        var history = HealthHistory()
+        addNormalDays(to: &history, today: today)
+        for (index, ago) in daysAgo.enumerated() {
+            let minutes = stretch(index), total = max(20, minutes + 6)
+            history.workouts.append(WorkoutRecord(day: today.adding(-ago), kind: .run, minutes: total, kilometers: minutes / 7 + (total - minutes) / 11,
+                                                  stretch: RunStretch(minutes: minutes, kilometers: minutes / 7)))
+        }
+        history.vo2Max = daysAgo.prefix(12).enumerated().map { Reading(day: today.adding(-$1), value: 34 - Double($0) * 0.2) }
+        return history
     }
 }
 

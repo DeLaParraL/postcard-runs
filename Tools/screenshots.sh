@@ -16,6 +16,12 @@ shot() {
   xcrun simctl io "$phone" screenshot "screenshots/$name.png"
 }
 shot goal -sample firstDay
+for runner in firstDay casualRunner experiencedRunner; do
+  shot "start-$runner" -sample "$runner" -open start
+  shot "start-$runner-bottom" -sample "$runner" -open start -scroll bottom
+done
+shot today-experienced -sample experiencedRunner -open today
+shot progress-experienced -sample experiencedRunner -open today -tab progress
 shot today-run -sample freshMorning
 shot today-rest -sample tiredMorning
 shot today-numbers -sample weekNine
@@ -25,6 +31,7 @@ for screen in checkIn planSent feedback stamp; do shot "$screen" -sample freshMo
 shot lesson -sample tiredMorning -open lesson
 # The largest everyday text size, to check that nothing is cut off.
 xcrun simctl ui "$phone" content_size accessibility-large
+shot large-text-start -sample experiencedRunner -open start
 shot large-text-today -sample freshMorning
 shot large-text-numbers -sample weekNine
 xcrun simctl ui "$phone" content_size large
