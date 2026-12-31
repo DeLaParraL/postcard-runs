@@ -20,3 +20,25 @@ shot today-run -sample freshMorning
 shot today-rest -sample tiredMorning
 shot today-numbers -sample weekNine
 for tab in progress postcards learn; do shot "$tab" -sample weekNine -tab "$tab"; done
+# The largest everyday text size, to check that nothing is cut off.
+xcrun simctl ui "$phone" content_size accessibility-large
+shot large-text-today -sample freshMorning
+shot large-text-numbers -sample weekNine
+xcrun simctl ui "$phone" content_size large
+
+# The Watch app shows its sample plan in the simulator.
+watch=$(xcrun simctl list devices available | grep -E '^ +Apple Watch' | grep -oE '[0-9A-F-]{36}' | head -1 || true)
+watchapp=$(find build/Build/Products -maxdepth 2 -path '*watchsimulator/PostcardRunsWatch.app' | head -1)
+if [ -n "$watch" ] && [ -n "$watchapp" ]; then
+  xcrun simctl boot "$watch" || true
+  xcrun simctl bootstatus "$watch" -b > /dev/null
+  xcrun simctl install "$watch" "$watchapp"
+  xcrun simctl launch "$watch" "$(plutil -extract CFBundleIdentifier raw "$watchapp/Info.plist")" > /dev/null
+  sleep 10
+  xcrun simctl io "$watch" screenshot screenshots/watch.png
+else
+  echo "No Watch simulator here, so there is no Watch picture."
+fi
+
+# Smaller files are plenty for looking at.
+for picture in screenshots/*.png; do sips -Z 1300 "$picture" > /dev/null; done

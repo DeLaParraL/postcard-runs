@@ -40,7 +40,7 @@ make = lambda do |type, name, platform, version, sources, resources, settings|
     c.build_settings.merge!({
       'PRODUCT_NAME' => '$(TARGET_NAME)', 'SWIFT_VERSION' => '5.0', 'GENERATE_INFOPLIST_FILE' => 'YES', 'CODE_SIGN_STYLE' => 'Automatic',
       'INFOPLIST_KEY_CFBundleDisplayName' => '$(APP_DISPLAY_NAME)', 'ENABLE_USER_SCRIPT_SANDBOXING' => 'YES',
-      'SWIFT_EMIT_LOC_STRINGS' => 'YES', 'ENABLE_PREVIEWS' => 'YES'
+      'SWIFT_EMIT_LOC_STRINGS' => 'YES', 'ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME' => '', 'ENABLE_PREVIEWS' => 'YES'
     }.merge(settings))
     c.build_settings['SWIFT_ACTIVE_COMPILATION_CONDITIONS'] = 'DEBUG' if c.name == 'Debug'
     c.build_settings.delete('DEVELOPMENT_TEAM')
