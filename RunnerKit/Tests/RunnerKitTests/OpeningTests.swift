@@ -23,6 +23,13 @@ import Testing
         #expect(frames.last?.picture == 1)
     }
 
+    @Test func aStallDoesNotSkipAhead() {
+        var clock = OpeningClock()
+        let start = Date(timeIntervalSince1970: 0)
+        for second in [0, 0.02, 1.02, 1.04] { clock.tick(start.addingTimeInterval(second)) }
+        #expect(abs(clock.elapsed - 0.09) < 0.001)
+    }
+
     /// No jump between one stride and the next, or anywhere within it.
     @Test func theStrideIsSmooth() {
         let poses = (0...400).map { RunnerPose(stride: Double($0) / 200) }

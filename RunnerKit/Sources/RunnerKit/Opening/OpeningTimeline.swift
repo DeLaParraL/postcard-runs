@@ -35,3 +35,19 @@ public struct OpeningTimeline: Equatable, Sendable {
         return 1 - (1 - x) * (1 - x)
     }
 }
+
+/// Counts the seconds the runner could really see. While the app loads its first screen, frames can stall for a moment,
+/// and on an ordinary clock the animation would jump ahead and lose its start.
+public struct OpeningClock: Equatable, Sendable {
+    public private(set) var elapsed = 0.0
+    private var last: Date?
+    /// The most one frame can move the picture forward.
+    private static let longestStep = 0.05
+
+    public init() {}
+
+    public mutating func tick(_ now: Date) {
+        if let last { elapsed += min(max(now.timeIntervalSince(last), 0), Self.longestStep) }
+        last = now
+    }
+}
