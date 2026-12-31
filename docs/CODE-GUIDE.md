@@ -62,13 +62,15 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How do you stop the alerts from being annoying or confusing?** There are only two, and they differ in rhythm: one tap pattern for "run or walk now", three in a row for "ease off". Rhythm works on silent, and a sound doesn't. "Ease off" waits for 15 seconds above the limit, comes at most every two minutes, and never plays during a walk or right after a change. Apple pauses heart rate readings while the Watch taps, which is another reason to keep taps rare. The color also needs heart rate to fall two beats below an edge before it changes back, so it doesn't flicker.
 
+**What happens when the runner listens to music?** With Bluetooth headphones connected, watchOS plays only the sound of an alert, not the vibration, for a workout app that isn't in front. So `ChimePlayer` also plays our own chime in the headphones and turns the music down for a moment. It has the same rhythm as the taps: one for run or walk, three for "ease off". The runner keeps their own music app, and there is no voice. The sound is made with sine waves in `Chime`, so a test can check its length and its rhythm.
+
 **How do the guided warm-up and stretches fit in?** Four moves of 30 seconds take the last two minutes of the warm-up walk, so the run never gets longer and muscles are warm first. The stretches come after the runner taps Finish. The session is paused then, not ended, because a Watch app can only tap with the wrist down while a workout session is open, and a pause keeps the stretching out of the run's time.
 
 **Why is the opening animation not the launch screen?** Apple's launch screen is a still picture that iOS shows before any of our code runs, and Apple asks for it to be plain. Ours is one solid color. The runner is the first thing the app itself draws, and it starts from that same color, so there is no flash between them. It lasts 1.7 seconds, plays only when the app starts fresh, and a tap skips it. The app loads behind it and never waits for it, so the animation doesn't add to the loading. If loading makes a frame late, `OpeningClock` moves the picture on by a small step instead of skipping ahead, and three seconds is the most the opening can ever last. With Reduce Motion on, the picture stays still and is shorter. With VoiceOver on, it is skipped.
 
 **How is the runner drawn?** `RunnerPose` works like a puppet. It holds seven key poses of a stride, blends smoothly between them, and gives back the joints. `OpeningScene` draws rounded limbs between those joints in a SwiftUI `Canvas`. The math is in the shared core, so tests check that the stride has no jumps and that both feet leave the ground.
 
-**What would you do next?** Support runners without a Watch, record routes in our own run screen, and check the guessed limits against real runners' data.
+**What would you do next?** Support runners without a Watch, and check the guessed limits against real runners' data.
 
 ## Things to be honest about
 

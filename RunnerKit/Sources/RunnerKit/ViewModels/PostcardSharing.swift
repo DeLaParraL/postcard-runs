@@ -93,6 +93,6 @@ public final class RoutePostcardsViewModel {
 
     public func run(on day: Day) -> RouteRun? { runs.first { $0.day == day } }
 
-    public static let promise = "Your route is only used to draw the picture. The app cuts off the start and end, shows no map or street names, and doesn't save where you ran."
+    public static let promise = "Your route is only used to draw the picture. The app cuts off the start and end, shows no map or street names, and never saves the route itself. Runs you record with this app on your Watch keep their route in Apple Health, like runs in Apple's Workout app."
     public static let empty = "No routes yet. An outdoor run with your Watch gets a postcard once its route arrives, which can take a few minutes. A treadmill run gets a picture of its own."
 }

@@ -65,6 +65,7 @@ watch = make.(:application, 'PostcardRunsWatch', :watchos, '11.0', files['Watch'
               'PRODUCT_BUNDLE_IDENTIFIER' => '$(APP_ID).watchkitapp', 'INFOPLIST_FILE' => 'Config/Watch-Info.plist', 'CODE_SIGN_ENTITLEMENTS' => 'Config/Watch.entitlements', 'SDKROOT' => 'watchos', 'TARGETED_DEVICE_FAMILY' => '4',
               'ASSETCATALOG_COMPILER_APPICON_NAME' => 'AppIcon', 'SKIP_INSTALL' => 'YES', 'INFOPLIST_KEY_WKCompanionAppBundleIdentifier' => '$(APP_ID)',
               'INFOPLIST_KEY_NSHealthShareUsageDescription' => 'During a run you start here, your heart rate picks the color on the screen and tells you when to slow down, and your distance is shown. These readings stay on your Watch and iPhone and are never sold or used for ads.',
+              'INFOPLIST_KEY_NSLocationWhenInUseUsageDescription' => 'You turned on route postcards, so your Watch saves the route of outdoor runs to Apple Health while a run is on. Nobody else gets it.',
               'INFOPLIST_KEY_NSHealthUpdateUsageDescription' => 'Saves the runs you record here to Apple Health, so they count toward your plan, your rings and your progress.',
               'INFOPLIST_KEY_UISupportedInterfaceOrientations' => 'UIInterfaceOrientationPortrait', 'LD_RUNPATH_SEARCH_PATHS' => ['$(inherited)', '@executable_path/Frameworks'])
 widget = make.(:app_extension, 'PostcardRunsWidget', :ios, '18.0', files['Widget'] + shared.('SharedStorage.swift', 'Theme.swift'),

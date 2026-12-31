@@ -53,7 +53,7 @@ final class WatchModel {
 
     func startRun() async {
         guard let today = snapshot?.current(on: Day(Date())), let run = today.run else { return }
-        await recorder.start(run, edges: today.watch?.edges, onTreadmill: onTreadmill)
+        await recorder.start(run, edges: today.watch?.edges, onTreadmill: onTreadmill, recordsRoute: today.watch?.recordsRoute == true)
         if case .failed(let reason) = recorder.phase, !recorder.isOnScreen {
             errorMessage = reason
             recorder.close()

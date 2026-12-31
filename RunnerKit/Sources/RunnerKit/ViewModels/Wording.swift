@@ -50,6 +50,7 @@ enum Wording {
         var snapshot = TodaySnapshot(day: today, title: title, detail: detail, kind: isResting ? .rest : guidance.activity.kind, run: run, stamps: filled, isDone: stamped, earned: state.profile.newestStamps(filled),
                                      onTreadmill: run.map { state.log.onTreadmill($0) } == true ? true : nil)
         if run != nil { snapshot.watch = watchGuide(state.zoneStatus(today: today)) }
+        if state.log.usesRoutes == true { snapshot.watch?.recordsRoute = true }
         return snapshot
     }
 

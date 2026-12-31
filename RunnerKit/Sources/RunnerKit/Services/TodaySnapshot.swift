@@ -6,6 +6,8 @@ public struct WatchGuide: Codable, Equatable, Sendable {
     public var edges: [Int]?
     /// How to turn zone colors on, for a runner who could have them.
     public var hint: String?
+    /// True only for a runner who turned on route postcards. Nil in a guide from an earlier version.
+    public var recordsRoute: Bool?
 
     public init(edges: [Int]? = nil, hint: String? = nil) {
         self.edges = edges

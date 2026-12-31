@@ -160,7 +160,7 @@ struct AlertsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Know your taps").font(.headline(30)).fixedSize(horizontal: false, vertical: true)
-                Text("They work on silent too. Try each one.").font(.footnote).foregroundStyle(Theme.textSoft)
+                Text("They work on silent too. With headphones on, you also hear a chime over your music.").font(.footnote).foregroundStyle(Theme.textSoft)
                 Button("One: run or walk") { WristAlert.change(.run) }.buttonStyle(WatchSecondButton())
                 Button("Three: ease off") { WristAlert.easeOff() }.buttonStyle(WatchSecondButton())
                 Text("See it in a made-up run that takes about a minute.").font(.footnote).foregroundStyle(Theme.textSoft).padding(.top, 6)
