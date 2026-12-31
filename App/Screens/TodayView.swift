@@ -136,9 +136,12 @@ struct TodayView: View {
                 Text(number.value).font(.headline(27, relativeTo: .title2)).fixedSize()
                 Chart(Array(number.trend.enumerated()), id: \.offset) { item in
                     LineMark(x: .value("Day", item.offset), y: .value(number.name, item.element)).interpolationMethod(.catmullRom)
+                        .foregroundStyle(color(number)).lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
                 }
                 .chartXAxis(.hidden).chartYAxis(.hidden)
                 .chartYScale(domain: .automatic(includesZero: false))
+                // A small ideal width lets the three tiles sit side by side.
+                .frame(minWidth: 0, idealWidth: 40, maxWidth: .infinity)
                 .frame(height: 28)
                 .accessibilityHidden(true)
                 Text(number.note).font(.caption).foregroundStyle(Theme.textSoft)
@@ -148,6 +151,10 @@ struct TodayView: View {
             .background(Color(red: 0.227, green: 0.11, blue: 0.384).opacity(0.78), in: .rect(cornerRadius: 18))
             .accessibilityElement(children: .combine)
         }
+    }
+
+    private func color(_ number: TodayViewModel.Number) -> Color {
+        switch number.name { case "Sleep": Theme.lilac; case "Resting heart": Theme.softPink; default: Theme.teal }
     }
 
     private var stamps: some View {

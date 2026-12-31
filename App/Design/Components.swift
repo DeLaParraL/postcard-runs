@@ -100,10 +100,23 @@ struct Headline: View {
             .font(.headline(size))
             .foregroundStyle(.white)
             .tightLines()
+            .textRenderer(RoomForTails(space: size * 0.3))
+            .padding(.bottom, size * 0.12)
             // Headlines start large, so they stop growing before one word fills the screen.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Tight lines would cut the tails off letters such as "y" and "g".
+/// This draws the text as usual, with room to spill past its own edges.
+struct RoomForTails: TextRenderer {
+    let space: CGFloat
+    var displayPadding: EdgeInsets { EdgeInsets(top: space, leading: 0, bottom: space, trailing: 0) }
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        for line in layout { context.draw(line) }
     }
 }
 
