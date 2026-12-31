@@ -1,6 +1,8 @@
 #!/bin/bash
 # Opens the built app on a simulator with each sample runner and saves a picture of each tab.
 set -euo pipefail
+mkdir -p screenshots
+if [ "${1:-all}" != watch ]; then
 app=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name PostcardRuns.app)
 id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
 phone=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}' | head -1)
@@ -8,7 +10,6 @@ xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b > /dev/null
 xcrun simctl status_bar "$phone" override --time 9:41 || true
 xcrun simctl install "$phone" "$app"
-mkdir -p screenshots
 shot() {
   name=$1; shift
   xcrun simctl launch --terminate-running-process "$phone" "$id" "$@" > /dev/null
@@ -85,6 +86,7 @@ shot large-text-start -sample experiencedRunner -open start
 shot large-text-today -sample freshMorning
 shot large-text-numbers -sample weekNine
 xcrun simctl ui "$phone" content_size large
+fi
 
 # The Watch app shows its sample plan in the simulator.
 watch=$(xcrun simctl list devices available | grep -E '^ +Apple Watch' | grep -oE '[0-9A-F-]{36}' | head -1 || true)

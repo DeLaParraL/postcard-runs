@@ -11,6 +11,10 @@ on:
         description: Take screenshots of the main screens
         type: boolean
         default: false
+      watch_only:
+        description: With screenshots on, take only the Watch ones, which is much quicker
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,7 +50,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E '(error|warning): |BUILD' || { tail -60 build.log; exit 1; }
       - name: Take screenshots
         if: inputs.screenshots
-        run: bash Tools/screenshots.sh
+        run: bash Tools/screenshots.sh ${{ inputs.watch_only && 'watch' || 'all' }}
       - uses: actions/upload-artifact@v4
         if: inputs.screenshots
         with:

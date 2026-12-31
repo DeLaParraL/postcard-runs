@@ -6,6 +6,11 @@ public struct WatchGuide: Codable, Equatable, Sendable {
     public var edges: [Int]?
     /// How to turn zone colors on, for a runner who could have them.
     public var hint: String?
+
+    public init(edges: [Int]? = nil, hint: String? = nil) {
+        self.edges = edges
+        self.hint = hint
+    }
 }
 
 /// The little that the widget and the Watch need. It carries no sleep or symptoms.
