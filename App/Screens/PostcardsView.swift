@@ -9,6 +9,7 @@ struct PostcardsView: View {
     /// The launch argument "-collection stamps" opens the calendar, for screenshots.
     @State private var page = Page(rawValue: UserDefaults.standard.string(forKey: "collection") ?? "") ?? .postcards
     @State private var opened: Keepsake?
+    @State private var showsYear = UserDefaults.standard.bool(forKey: "year")
     @State private var routes: RoutePostcardsViewModel
     @State private var sent: PostcardShareModel?
     init(app: AppModel) {
@@ -37,6 +38,7 @@ struct PostcardsView: View {
         #endif
         .pageBackground()
         .sheet(item: $opened) { KeepsakeView(keepsake: $0) }
+        .sheet(isPresented: $showsYear) { if let year = model.year { YearView(year: year) } }
         .onAppear {
             // The launch argument "-card front" or "-card back" opens a postcard, for screenshots.
             if UserDefaults.standard.string(forKey: "card") != nil { opened = model.earned.first { !$0.stamps.isEmpty } }
@@ -44,7 +46,8 @@ struct PostcardsView: View {
         #if DEBUG
         // The launch argument "-share card" or "-share route" opens the sending page, for screenshots.
         .sheet(isPresented: Binding(get: { sent != nil }, set: { if !$0 { sent = nil } })) { if let sent { PostcardShareView(model: sent) } }
-        .task {
+        .task(id: routes.runCount) {
+            guard routes.runCount > 0, sent == nil else { return }
             switch UserDefaults.standard.string(forKey: "share") {
             case "card": sent = model.earned.first.map { PostcardShareModel(card: $0.card) }
             case "route":
@@ -60,6 +63,9 @@ struct PostcardsView: View {
 
     @ViewBuilder private var collection: some View {
         let earned = model.earned
+        if let year = model.year {
+            TapRow(symbol: "sparkles", tint: Theme.gold, text: "Your \(String(year.year)) in postcards is here", link: "Look back at your year") { showsYear = true }
+        }
         Text(model.progressLine).font(.subheadline.bold()).foregroundStyle(Theme.gold)
         if let newest = earned.first {
             Button { opened = newest } label: {
