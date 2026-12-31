@@ -8,7 +8,7 @@ struct TreadmillScene: View {
     var body: some View {
         Canvas { context, size in
             let sky = RouteScene.skies[abs(day.number) % RouteScene.skies.count], frame = CGRect(origin: .zero, size: size)
-            context.fill(Path(frame), with: .linearGradient(.printed(sky, bands: 7), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+            context.fill(Path(frame), with: .linearGradient(Gradient(colors: sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
 
             // Everything is placed in a 100 by 100 square, so it fits any shape of postcard.
             let unit = min(size.width, size.height) / 100, middle = size.width / 2, floor = size.height * 0.78
@@ -17,7 +17,7 @@ struct TreadmillScene: View {
             let sun = CGRect(origin: place(28, 20), size: CGSize(width: 44 * unit, height: 44 * unit))
             context.drawLayer { layer in
                 layer.opacity = 0.75
-                layer.fill(Path(ellipseIn: sun), with: .linearGradient(.printed([Theme.sun, Theme.hex(0xff4f9a)], bands: 5), startPoint: CGPoint(x: 0, y: sun.minY), endPoint: CGPoint(x: 0, y: sun.maxY)))
+                layer.fill(Path(ellipseIn: sun), with: .linearGradient(Gradient(colors: [Theme.sun, Theme.hex(0xff4f9a)]), startPoint: CGPoint(x: 0, y: sun.minY), endPoint: CGPoint(x: 0, y: sun.maxY)))
             }
             // The city, with a few lit windows.
             let step = 9 * unit

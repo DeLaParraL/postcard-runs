@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright');
 const root = path.join(__dirname, '..');
-const print = require('./print'), { scene, runner, pose, TIMES, ACTS, RUN } = require('./scenes');
+const { scene, runner, pose, TIMES, ACTS, RUN } = require('./scenes');
 // Postcards the runner has run into: where their feet are, and how tall they stand.
 const VISITS = { canyon: [150, 246, 96], boulevard: [150, 250, 108], windmills: [120, 246, 92], blossom: [120, 248, 96], sunflowers: [190, 250, 96], maple: [150, 248, 98], lavender: [195, 250, 92], track: [120, 236, 92] };
 const svg = n => {
@@ -10,9 +10,9 @@ const svg = n => {
   const art = fs.readFileSync(path.join(__dirname, 'art', n + '.svg'), 'utf8');
   if (n.startsWith('days/')) return art;
   const visit = VISITS[n.replace('c-', '')];
-  if (!visit) return print(art);
+  if (!visit) return art;
   const [x, y, u] = visit;
-  return print(art).replace('</svg>', `<ellipse cx="${x + 3}" cy="${y + 2}" rx="${u * .24}" ry="3" fill="#000" opacity=".28"/>${runner(RUN, p => ({ x: x + p.x * u, y: y - u * .05 - p.y * u }), u)}</svg>`);
+  return art.replace('</svg>', `<ellipse cx="${x + 3}" cy="${y + 2}" rx="${u * .24}" ry="3" fill="#000" opacity=".28"/>${runner(RUN, p => ({ x: x + p.x * u, y: y - u * .05 - p.y * u }), u)}</svg>`);
 };
 // The signs in some scenes use the app's headline font.
 const font = `@font-face{font-family:'Barlow Condensed';font-weight:800;src:url(data:font/ttf;base64,${fs.readFileSync(path.join(root, 'Assets/Fonts/BarlowCondensed-Bold.ttf')).toString('base64')})}`;

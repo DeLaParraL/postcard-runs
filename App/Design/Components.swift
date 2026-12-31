@@ -9,6 +9,7 @@ struct MainButtonStyle: ButtonStyle {
             .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 58)
             .background(Theme.action, in: .rect(cornerRadius: 14))
+            .shadow(color: Theme.hex(0xff4f9a).opacity(0.35), radius: 14, y: 6)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
@@ -91,7 +92,7 @@ struct TapRow: View {
             }
             .frame(maxWidth: .infinity, minHeight: 60)
             .fixedSize(horizontal: false, vertical: true)
-            .onPaper()
+            .background(Theme.panel)
             .clipShape(TicketShape())
             .contentShape(.rect)
         }
@@ -111,7 +112,7 @@ extension ButtonStyle where Self == MainButtonStyle {
     static var main: MainButtonStyle { MainButtonStyle() }
 }
 
-/// A piece of card to write on.
+/// A place for words, in the purple of the evening sky.
 struct Panel<Content: View>: View {
     var spacing: CGFloat = 8
     @ViewBuilder var content: Content
@@ -120,7 +121,8 @@ struct Panel<Content: View>: View {
         VStack(alignment: .leading, spacing: spacing) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
-            .onPaper()
+            .background(Theme.panel.opacity(0.86), in: .rect(cornerRadius: 14))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.12)) }
     }
 }
 
@@ -136,10 +138,10 @@ struct ChoiceButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                if let symbol { Image(systemName: symbol).font(.title2).foregroundStyle(isSelected ? Theme.text : tint).frame(width: 34).accessibilityHidden(true) }
+                if let symbol { Image(systemName: symbol).font(.title2).foregroundStyle(isSelected ? Theme.ink : tint).frame(width: 34).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.headline)
-                    if let detail { Text(detail).font(.subheadline).foregroundStyle(isSelected ? Theme.text : Theme.textSoft) }
+                    if let detail { Text(detail).font(.subheadline).foregroundStyle(isSelected ? Theme.ink : Theme.textSoft) }
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
@@ -147,7 +149,8 @@ struct ChoiceButton: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 60)
-            .onPaper(isSelected ? Theme.sun : Theme.paper)
+            .foregroundStyle(isSelected ? Theme.ink : Theme.text)
+            .background(isSelected ? AnyShapeStyle(Theme.action) : AnyShapeStyle(Theme.panel), in: .rect(cornerRadius: 14))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -231,12 +234,21 @@ extension View {
         if #available(iOS 26, *) { lineHeight(.multiple(factor: 0.95)) } else { self }
     }
 
-    /// A scrolling page on one flat color.
-    func pageBackground(_ color: Color = Theme.background) -> some View {
-        background { color.ignoresSafeArea() }
-            // Paper scrolls under the clock, so a strip of the page's color keeps the clock readable.
-            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(color, ignoresSafeAreaEdges: .top).allowsHitTesting(false) }
-            .toolbarBackground(color, for: .tabBar)
+    /// A scrolling page with the sunset behind it.
+    func pageBackground() -> some View {
+        background { Theme.background.ignoresSafeArea() }
+            // Cards scroll under the clock, so a strip of the same sky keeps the clock readable.
+            .overlay {
+                GeometryReader { page in
+                    let top = page.safeAreaInsets.top
+                    Rectangle().fill(Theme.background)
+                        .frame(width: page.size.width, height: page.size.height + top + page.safeAreaInsets.bottom)
+                        .mask(alignment: .top) { Rectangle().frame(height: top) }
+                        .offset(y: -top)
+                }
+                .allowsHitTesting(false).accessibilityHidden(true)
+            }
+            .toolbarBackground(Theme.night, for: .tabBar)
             .toolbarBackgroundVisibility(.visible, for: .tabBar)
             .toolbarColorScheme(.dark, for: .tabBar)
     }

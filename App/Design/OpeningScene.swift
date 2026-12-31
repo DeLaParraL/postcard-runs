@@ -8,7 +8,7 @@ struct OpeningScene: View {
     let scroll: Double
 
     private static let palm = Color(red: 0.208, green: 0.071, blue: 0.310)
-    private static let sky = Gradient.printed([Color(red: 0.227, green: 0.102, blue: 0.471), Color(red: 0.541, green: 0.165, blue: 0.573), Color(red: 0.878, green: 0.208, blue: 0.498), Color(red: 1, green: 0.478, blue: 0.302)], bands: 7)
+    private static let sky = Gradient(colors: [Color(red: 0.227, green: 0.102, blue: 0.471), Color(red: 0.541, green: 0.165, blue: 0.573), Color(red: 0.878, green: 0.208, blue: 0.498), Color(red: 1, green: 0.478, blue: 0.302)])
 
     var body: some View {
         Canvas { context, size in

@@ -143,7 +143,7 @@ struct RewardView: View {
         .scrollBounceBehavior(.basedOnSize)
         .background {
             // Earning something is the only time the app glows.
-            RadialGradient(colors: [Theme.action, Theme.hex(0xb5287f), Theme.background], center: UnitPoint(x: 0.5, y: 0.27), startRadius: 0, endRadius: 430)
+            RadialGradient(colors: [Theme.hex(0xff7a4d), Theme.hex(0xb5287f), Theme.plum], center: UnitPoint(x: 0.5, y: 0.27), startRadius: 0, endRadius: 430)
                 .opacity(hasLanded ? 1 : 0).background(Theme.background).ignoresSafeArea()
         }
         .task {

@@ -62,7 +62,7 @@ struct YearView: View {
             #if DEBUG
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
             #endif
-            .pageBackground(Theme.postcards)
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .task(id: model.addsNumbers) {
@@ -89,7 +89,7 @@ struct YearCollage: View {
                             if let card = tiles[index] {
                                 Image(card.art).resizable().scaledToFill()
                             } else {
-                                Theme.postcards
+                                Theme.glow
                                 Text("???").font(.headline(34)).foregroundStyle(Theme.paper)
                             }
                         }

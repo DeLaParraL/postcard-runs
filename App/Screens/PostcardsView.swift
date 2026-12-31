@@ -36,7 +36,7 @@ struct PostcardsView: View {
         #if DEBUG
         .defaultScrollAnchor(["middle": .center, "bottom": .bottom][UserDefaults.standard.string(forKey: "scroll") ?? ""] ?? .top)
         #endif
-        .pageBackground(Theme.postcards)
+        .pageBackground()
         .sheet(item: $opened) { KeepsakeView(keepsake: $0) }
         .sheet(isPresented: $showsYear) { if let year = model.year { YearView(year: year) } }
         .onAppear {
@@ -110,7 +110,7 @@ struct PostcardsView: View {
     private func mystery(number: Int) -> some View {
         Text("???").font(.headline(46, relativeTo: .largeTitle)).foregroundStyle(Theme.text.opacity(0.85))
             .frame(maxWidth: .infinity).frame(height: 112)
-            .background([Theme.background, Theme.progress, Theme.learn][number % 3], in: .rect(cornerRadius: 3))
+            .background([Theme.panel, Theme.glow, Theme.hex(0x4a2a8c)][number % 3], in: .rect(cornerRadius: 3))
             .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.dash, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
     }
 
@@ -159,7 +159,7 @@ struct KeepsakeView: View {
             .padding(24).padding(.top, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .pageBackground(Theme.postcards)
+        .pageBackground()
         .sensoryFeedback(.impact(weight: .light), trigger: isTurned)
         .sheet(isPresented: $isSending) { PostcardShareView(model: PostcardShareModel(card: keepsake.card)) }
     }

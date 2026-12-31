@@ -7,11 +7,10 @@ import UIKit
 /// The app's inks. Each one has a light version for the dark pages and a dark version for paper,
 /// so the same name can be read on both. `Paper` switches everything inside it to the paper versions.
 enum Theme {
-    // The dark pages. Every tab has its own flat color.
-    static let background = hex(0x3a1a66)
-    static let progress = hex(0x0d4f4c)
-    static let postcards = hex(0x6b1550)
-    static let learn = hex(0x26307c)
+    /// The sunset behind every page.
+    static let background = RadialGradient(colors: [glow, plum, hex(0x150830)], center: UnitPoint(x: 0.85, y: -0.08), startRadius: 0, endRadius: 620)
+    /// Panels, tickets and choices that lie on the page.
+    static let panel = hex(0x3a1c62)
 
     static let night = hex(0x150830)
     static let plum = hex(0x35125a)
@@ -23,7 +22,7 @@ enum Theme {
     static let leaf = hex(0x3fd6c4)
     static let blush = hex(0xffb3c6)
     /// The main button.
-    static let action = hex(0xff7a4d)
+    static let action = LinearGradient(colors: [hex(0xff4f9a), hex(0xff8f4a)], startPoint: .leading, endPoint: .trailing)
 
     // Inks for words, icons and charts.
     static let text = adaptive(0xfff7e8, paper: 0x2a0f3f)
@@ -53,17 +52,6 @@ enum Theme {
     }
 }
 
-extension Gradient {
-    /// Flat bands instead of a smooth blend, like the separate inks of a printed poster.
-    static func printed(_ colors: [Color], bands: Int = 6) -> Gradient {
-        Gradient(stops: (0..<bands).flatMap { band -> [Gradient.Stop] in
-            let place = (Double(band) + 0.5) / Double(bands) * Double(colors.count - 1), index = min(Int(place), colors.count - 2)
-            let color = colors[index].mix(with: colors[index + 1], by: place - Double(index))
-            return [.init(color: color, location: Double(band) / Double(bands)), .init(color: color, location: Double(band + 1) / Double(bands))]
-        })
-    }
-}
-
 extension Font {
     /// Barlow Condensed for headlines. It grows with the runner's text size setting.
     static func headline(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
@@ -77,12 +65,11 @@ extension Font {
 struct StampFace: View {
     let stamp: Stamp
 
-    /// The two inks each stamp is printed in: the background, then the picture. Three pairs for each season.
-    private static let inks: [[(UInt32, UInt32)]] = [
-        [(0x26307c, 0xffc861), (0x7fd3e0, 0x2a0f3f), (0x5b3ba8, 0xfff3dc)],
-        [(0xd42e74, 0xfff3dc), (0xa9dfa0, 0x2a0f3f), (0x1f7f70, 0xfff3dc)],
-        [(0xe8532a, 0xfff3dc), (0xffc861, 0x2a0f3f), (0x0f7f9e, 0xfff3dc)],
-        [(0x8f2a4d, 0xffc861), (0xff9a45, 0x2a0f3f), (0x3a1a55, 0xff9a55)],
+    private static let colors: [[(UInt32, UInt32)]] = [
+        [(0x12307a, 0x7ad0ff), (0x2a1470, 0xc58bff), (0x0f4f7a, 0xa6f0e6)],
+        [(0xc2408f, 0xffd0dc), (0x1f8a78, 0xd6f5a0), (0x6a4bc0, 0xffc4e6)],
+        [(0xe0457a, 0xffd27a), (0x0c6fae, 0x8ff0d8), (0xff6a5e, 0xffe9a0)],
+        [(0x7a1f4a, 0xff9a5a), (0x3a1470, 0xff7a8a), (0x8a3a1a, 0xffcf6a)],
     ]
 
     var body: some View {
@@ -94,14 +81,15 @@ struct StampFace: View {
             let window = CGRect(x: 7.5, y: 7.5, width: 45, height: 57)
             var inside = context
             inside.clip(to: Path(roundedRect: window, cornerRadius: 2))
-            let pair = Self.inks[picture.season][picture.colors], ink = Theme.hex(pair.1)
-            inside.fill(Path(window), with: .color(Theme.hex(pair.0)))
-            backdrop(picture, ink: ink, in: inside)
-            var art = context.resolve(Image(picture.art).renderingMode(.template))
-            art.shading = .color(ink)
-            context.draw(art, in: isLarge ? CGRect(x: 12.5, y: 13, width: 35, height: 35) : CGRect(x: 10, y: 14, width: 40, height: 40))
+            let pair = Self.colors[picture.season][picture.colors]
+            inside.fill(Path(window), with: .linearGradient(Gradient(colors: [Theme.hex(pair.0), Theme.hex(pair.1)]), startPoint: CGPoint(x: 30, y: 7), endPoint: CGPoint(x: 30, y: 65)))
+            backdrop(picture, in: inside)
             if isLarge {
-                let text = context.resolve(Text(stamp.day.shortText.uppercased()).font(.custom("BarlowCondensed-Bold", fixedSize: 9)).foregroundStyle(ink))
+                inside.fill(Path(window), with: .linearGradient(Gradient(colors: [.clear, .black.opacity(0.42)]), startPoint: CGPoint(x: 30, y: 47), endPoint: CGPoint(x: 30, y: 65)))
+            }
+            context.draw(Image(picture.art), in: isLarge ? CGRect(x: 13, y: 14, width: 34, height: 34) : CGRect(x: 10, y: 14, width: 40, height: 40))
+            if isLarge {
+                let text = context.resolve(Text(stamp.day.shortText.uppercased()).font(.custom("BarlowCondensed-Bold", fixedSize: 9)).foregroundStyle(.white))
                 let wide = text.measure(in: CGSize(width: 200, height: 40)).width
                 var label = context
                 label.translateBy(x: 10.5, y: 57.5)
@@ -120,9 +108,9 @@ struct StampFace: View {
         let sheet = Path(CGRect(x: 3, y: 3, width: 54, height: 66))
         context.drawLayer { layer in
             if stamp.isGold {
-                layer.fill(sheet, with: .color(Theme.hex(0xf2b632)))
+                layer.fill(sheet, with: .linearGradient(Gradient(colors: [Theme.hex(0xffe9a3), Theme.hex(0xf2b632), Theme.hex(0xffe08a), Theme.hex(0xd9921a)]), startPoint: .zero, endPoint: CGPoint(x: 60, y: 72)))
             } else {
-                layer.fill(sheet, with: .color(.white))
+                layer.fill(sheet, with: .color(Theme.paper))
             }
             // The holes along the edge.
             layer.blendMode = .destinationOut
@@ -134,7 +122,7 @@ struct StampFace: View {
     }
 
     /// Holidays always get sun rays. Other days take turns.
-    private func backdrop(_ picture: DayPicture, ink: Color, in context: GraphicsContext) {
+    private func backdrop(_ picture: DayPicture, in context: GraphicsContext) {
         switch picture.isHoliday ? 0 : abs(stamp.day.number) % 4 {
         case 0:
             var rays = Path()
@@ -145,17 +133,17 @@ struct StampFace: View {
                 rays.addLine(to: CGPoint(x: 30 + 60 * cos(b), y: 31 + 60 * sin(b)))
                 rays.closeSubpath()
             }
-            context.fill(rays, with: .color(ink.opacity(picture.isHoliday ? 0.22 : 0.12)))
+            context.fill(rays, with: .color(.white.opacity(picture.isHoliday ? 0.28 : 0.15)))
         case 1:
-            for r in [34.0, 26, 18] { context.fill(Path(ellipseIn: CGRect(x: 30 - r, y: 31 - r, width: 2 * r, height: 2 * r)), with: .color(ink.opacity(0.1))) }
+            for r in [34.0, 26, 18] { context.fill(Path(ellipseIn: CGRect(x: 30 - r, y: 31 - r, width: 2 * r, height: 2 * r)), with: .color(.white.opacity(0.1))) }
         case 2:
-            context.fill(Path(ellipseIn: CGRect(x: -6, y: 46, width: 46, height: 34)), with: .color(ink.opacity(0.2)))
-            context.fill(Path(ellipseIn: CGRect(x: 22, y: 42, width: 48, height: 40)), with: .color(ink.opacity(0.18)))
-            context.fill(Path(ellipseIn: CGRect(x: 38, y: 11, width: 11, height: 11)), with: .color(ink.opacity(0.35)))
+            context.fill(Path(ellipseIn: CGRect(x: -6, y: 46, width: 46, height: 34)), with: .color(.white.opacity(0.2)))
+            context.fill(Path(ellipseIn: CGRect(x: 22, y: 42, width: 48, height: 40)), with: .color(.white.opacity(0.18)))
+            context.fill(Path(ellipseIn: CGRect(x: 38, y: 11, width: 11, height: 11)), with: .color(.white.opacity(0.35)))
         default:
             for (i, spot) in [(13.0, 13.0), (46, 12), (17, 53), (48, 48), (11, 34), (50, 30), (30, 11)].enumerated() {
                 let r = i % 2 == 0 ? 2.2 : 1.5
-                context.fill(Path(ellipseIn: CGRect(x: spot.0 - r, y: spot.1 - r, width: 2 * r, height: 2 * r)), with: .color(ink.opacity(0.32)))
+                context.fill(Path(ellipseIn: CGRect(x: spot.0 - r, y: spot.1 - r, width: 2 * r, height: 2 * r)), with: .color(.white.opacity(0.32)))
             }
         }
     }
@@ -171,7 +159,7 @@ struct StampFace: View {
         let r = isLarge ? 6.0 : 7, center = CGPoint(x: 47, y: 58)
         let circle = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r))
         context.fill(circle, with: .color(Theme.hex(color)))
-        context.stroke(circle, with: .color(.white), lineWidth: 1.2)
+        context.stroke(circle, with: .color(Theme.paper), lineWidth: 1.2)
         guard isLarge else { return }
         var symbol = context.resolve(Image(systemName: icon))
         symbol.shading = .color(.white)

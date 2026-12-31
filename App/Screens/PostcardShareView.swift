@@ -59,7 +59,7 @@ struct PostcardShareView: View {
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
             #endif
             .scrollDismissesKeyboard(.interactively)
-            .pageBackground(Theme.postcards)
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         // Draws the picture again a moment after the last change.

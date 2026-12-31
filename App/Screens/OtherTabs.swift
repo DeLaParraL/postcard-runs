@@ -60,7 +60,7 @@ struct ProgressScreen: View {
         #if DEBUG
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
         #endif
-        .pageBackground(Theme.progress)
+        .pageBackground()
         .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }
     }
 
@@ -108,7 +108,7 @@ struct LearnView: View {
             }
             .padding(20)
         }
-        .pageBackground(Theme.learn)
+        .pageBackground()
     }
 
     private func row(_ lesson: Lesson, height: CGFloat) -> some View {
@@ -127,7 +127,7 @@ struct LearnView: View {
                 .padding(.horizontal, 8).padding(.vertical, 12)
             }
             .padding(8)
-            .onPaper(corner: 3)
+            .background(Theme.panel.opacity(0.86), in: .rect(cornerRadius: 14))
         }
         .buttonStyle(.plain)
     }
