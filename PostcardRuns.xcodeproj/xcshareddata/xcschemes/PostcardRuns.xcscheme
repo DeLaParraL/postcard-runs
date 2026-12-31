@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "529396C3B1D5A1D526EA3D9A"
+               BlueprintIdentifier = "A580C108B6EA05B4CD25A414"
                BuildableName = "PostcardRuns.app"
                BlueprintName = "PostcardRuns"
                ReferencedContainer = "container:PostcardRuns.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "529396C3B1D5A1D526EA3D9A"
+            BlueprintIdentifier = "A580C108B6EA05B4CD25A414"
             BuildableName = "PostcardRuns.app"
             BlueprintName = "PostcardRuns"
             ReferencedContainer = "container:PostcardRuns.xcodeproj">
@@ -53,7 +53,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "529396C3B1D5A1D526EA3D9A"
+            BlueprintIdentifier = "A580C108B6EA05B4CD25A414"
             BuildableName = "PostcardRuns.app"
             BlueprintName = "PostcardRuns"
             ReferencedContainer = "container:PostcardRuns.xcodeproj">
@@ -70,7 +70,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "529396C3B1D5A1D526EA3D9A"
+            BlueprintIdentifier = "A580C108B6EA05B4CD25A414"
             BuildableName = "PostcardRuns.app"
             BlueprintName = "PostcardRuns"
             ReferencedContainer = "container:PostcardRuns.xcodeproj">

@@ -15,6 +15,10 @@ on:
         description: Only pictures whose names match, such as stamps|year. Empty takes all of them.
         type: string
         default: ""
+      watch_only:
+        description: With screenshots on, take only the Watch ones, which is much quicker
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,7 +56,7 @@ jobs:
         if: inputs.screenshots
         env:
           ONLY: ${{ inputs.only }}
-        run: bash Tools/screenshots.sh
+        run: bash Tools/screenshots.sh ${{ inputs.watch_only && 'watch' || 'all' }}
       - uses: actions/upload-artifact@v4
         if: inputs.screenshots
         with:

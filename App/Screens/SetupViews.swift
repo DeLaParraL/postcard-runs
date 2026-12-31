@@ -175,7 +175,7 @@ struct HealthChoiceView: View {
                 HealthUses()
                 Panel(spacing: 12) {
                     Text("What happens to it").font(.headline)
-                    ForEach(["Your health readings stay on this iPhone.", "They are never sold, shared or used for ads.", "You can stop sharing at any time."], id: \.self) { item in
+                    ForEach(["Your health readings stay on your iPhone and Watch.", "They are never sold, shared or used for ads.", "You can stop sharing at any time."], id: \.self) { item in
                         Label(item, systemImage: "circle.fill").labelStyle(BulletStyle())
                     }
                     Button("Read the privacy policy") { showsPrivacy = true }.buttonStyle(.pill)

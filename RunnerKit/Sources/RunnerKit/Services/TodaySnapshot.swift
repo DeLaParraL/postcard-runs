@@ -1,6 +1,19 @@
 import Foundation
 
-/// The little that the widget and the Watch need. It carries no heart rate, sleep or symptoms.
+/// What the Watch needs to guide a run. The widget never gets it.
+public struct WatchGuide: Codable, Equatable, Sendable {
+    /// The first beat of zones 2 to 5, or nil when the runner goes by feel.
+    public var edges: [Int]?
+    /// How to turn zone colors on, for a runner who could have them.
+    public var hint: String?
+
+    public init(edges: [Int]? = nil, hint: String? = nil) {
+        self.edges = edges
+        self.hint = hint
+    }
+}
+
+/// The little that the widget and the Watch need. It carries no sleep or symptoms.
 public struct TodaySnapshot: Codable, Equatable, Sendable {
     public var day: Day
     public var title: String
@@ -13,6 +26,8 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
     public var earned: [Stamp]?
     /// True when the runner chose a treadmill. Nil means outdoors.
     public var onTreadmill: Bool?
+    /// Nil when the runner uses the app without Apple Health, because recording a run needs it.
+    public var watch: WatchGuide?
 
     public init(day: Day, title: String, detail: String, kind: Activity.Kind, run: PlannedRun? = nil, stamps: Int, isDone: Bool, earned: [Stamp]? = nil, onTreadmill: Bool? = nil) {
         self.day = day
@@ -24,6 +39,13 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
         self.isDone = isDone
         self.earned = earned
         self.onTreadmill = onTreadmill
+    }
+
+    /// Anyone can see a Home Screen, so heart rate numbers stay out of the widget's file.
+    public var forWidget: TodaySnapshot {
+        var copy = self
+        copy.watch = nil
+        return copy
     }
 
     /// Yesterday's advice must never be shown as today's.

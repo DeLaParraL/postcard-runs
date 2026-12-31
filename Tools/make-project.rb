@@ -9,7 +9,7 @@ project = Xcodeproj::Project.new(path)
 config_file = project.new_group('Config', 'Config').new_file('Base.xcconfig')
 project.build_configurations.each { |c| c.base_configuration_reference = config_file }
 
-%w[App-Info.plist Watch-Info.plist Widget-Info.plist App.entitlements App-iCloud.entitlements Widget.entitlements].each { |f| project['Config'].new_file(f) }
+%w[App-Info.plist Watch-Info.plist Widget-Info.plist App.entitlements App-iCloud.entitlements Watch.entitlements Widget.entitlements].each { |f| project['Config'].new_file(f) }
 
 add_tree = lambda do |group, dir|
   Dir.children(dir).sort.flat_map do |name|
@@ -58,11 +58,13 @@ app = make.(:application, 'PostcardRuns', :ios, '18.0', files['App'] + shared.('
             'INFOPLIST_KEY_UILaunchScreen_Generation' => 'YES', 'INFOPLIST_KEY_UISupportedInterfaceOrientations' => 'UIInterfaceOrientationPortrait',
             'INFOPLIST_KEY_UIUserInterfaceStyle' => 'Dark', 'INFOPLIST_KEY_LSApplicationCategoryType' => 'public.app-category.healthcare-fitness',
             'INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription' => 'Saves a postcard to your photos when you ask, so you can share it anywhere. The app can\'t see your other photos.',
-            'INFOPLIST_KEY_NSHealthShareUsageDescription' => 'Your past runs set your starting point. Your workouts, steps, sleep, heart rate and fitness score help the app suggest a run, walk or rest each day and show your progress. If you turn it on, your routes are used to draw postcards. These readings stay on your iPhone and are never sold or used for ads.')
+            'INFOPLIST_KEY_NSHealthShareUsageDescription' => 'Your past runs set your starting point. Your workouts, steps, sleep, heart rate and fitness score help the app suggest a run, walk or rest each day and show your progress. If you turn it on, your routes are used to draw postcards. These readings stay on your iPhone and Watch and are never sold or used for ads.')
 watch = make.(:application, 'PostcardRunsWatch', :watchos, '11.0', files['Watch'] + shared.('WorkoutPlanBuilder.swift', 'Theme.swift'),
               assets.('Watch.xcassets', 'Shared.xcassets', 'BarlowCondensed-Bold.ttf') + privacy.('Watch'),
-              'PRODUCT_BUNDLE_IDENTIFIER' => '$(APP_ID).watchkitapp', 'INFOPLIST_FILE' => 'Config/Watch-Info.plist', 'SDKROOT' => 'watchos', 'TARGETED_DEVICE_FAMILY' => '4',
+              'PRODUCT_BUNDLE_IDENTIFIER' => '$(APP_ID).watchkitapp', 'INFOPLIST_FILE' => 'Config/Watch-Info.plist', 'CODE_SIGN_ENTITLEMENTS' => 'Config/Watch.entitlements', 'SDKROOT' => 'watchos', 'TARGETED_DEVICE_FAMILY' => '4',
               'ASSETCATALOG_COMPILER_APPICON_NAME' => 'AppIcon', 'SKIP_INSTALL' => 'YES', 'INFOPLIST_KEY_WKCompanionAppBundleIdentifier' => '$(APP_ID)',
+              'INFOPLIST_KEY_NSHealthShareUsageDescription' => 'During a run you start here, your heart rate picks the color on the screen and tells you when to slow down, and your distance is shown. These readings stay on your Watch and iPhone and are never sold or used for ads.',
+              'INFOPLIST_KEY_NSHealthUpdateUsageDescription' => 'Saves the runs you record here to Apple Health, so they count toward your plan, your rings and your progress.',
               'INFOPLIST_KEY_UISupportedInterfaceOrientations' => 'UIInterfaceOrientationPortrait', 'LD_RUNPATH_SEARCH_PATHS' => ['$(inherited)', '@executable_path/Frameworks'])
 widget = make.(:app_extension, 'PostcardRunsWidget', :ios, '18.0', files['Widget'] + shared.('SharedStorage.swift', 'Theme.swift'),
                assets.('Widget.xcassets', 'Shared.xcassets', 'BarlowCondensed-Bold.ttf'),

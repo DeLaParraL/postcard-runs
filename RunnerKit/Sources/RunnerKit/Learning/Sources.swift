@@ -20,6 +20,11 @@ extension Source {
         Source(claim: "The danger of breath holds in water", name: "Australian Institute of Sport", url: "https://www.ausport.gov.au/ais/position_statements/breath-hold-training"),
     ]
 
+    static let moves = [
+        Source(claim: "Moving stretches before, held stretches of 20 to 45 seconds after", name: "Hospital for Special Surgery", url: "https://www.hss.edu/health-library/move-better/static-dynamic-stretching"),
+        Source(claim: "Warm up and cool down with 5 to 10 minutes of walking", name: "Mayo Clinic", url: "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/exercise/art-20045517"),
+    ]
+
     static let zones = [
         Source(claim: "Estimating your highest heart rate, and how far off it can be", name: "Study by the University of Colorado", url: "https://webs.um.es/jlyuste/documts/tanaka.pdf"),
         Source(claim: "The talk test", name: "Centers for Disease Control and Prevention", url: "https://www.cdc.gov/physical-activity-basics/measuring/"),
@@ -36,7 +41,7 @@ extension Source {
         Source(claim: "What research does and doesn't know about worn shoes and injuries", name: "Review in PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7740063"),
     ]
 
-    static let all = [
+    static let all = moves + [
         Source(claim: "10K plan: three runs a week, up to 9 km", name: "University of Sussex", url: "https://www.sussex.ac.uk/about/documents/10k-beginner-sussex-training-guide.pdf"),
         Source(claim: "Half marathon plan: 12 weeks, with walking allowed", name: "University of Cincinnati", url: "https://uc.edu/content/dam/refresh/campus-rec/things-to-do/fitness/UC%20CAMPUS%20RECREATION%20HALF%20MARATHON%20TRAINING%20PLAN.pdf"),
         Source(claim: "Marathon plan: four runs a week for beginners", name: "Brigham Young University", url: "https://magazine.byu.edu/article/ask-an-expert-how-to-train-for-a-marathon/"),

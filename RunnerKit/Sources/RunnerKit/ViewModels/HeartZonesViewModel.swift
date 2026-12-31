@@ -27,15 +27,7 @@ public final class HeartZonesViewModel {
     }
 
     public var feel: RunFeel? { run.map(RunFeel.init) }
-    public var status: Status {
-        let log = app.state.log
-        if log.goesByFeel == true { return .byFeel }
-        if !app.usesHealth { return .needsHealth }
-        guard let about = log.about else { return .needsBirthYear }
-        guard let resting = HeartZones.usualResting(app.state.history.restingHeartRate, today: app.today),
-              let zones = HeartZones(age: about.age(on: app.today), resting: resting) else { return .needsReadings }
-        return log.goesByFeel == nil ? .ask : .ready(zones)
-    }
+    public var status: Status { app.state.zoneStatus(today: app.today) }
     public var zones: HeartZones? { if case .ready(let zones) = status { zones } else { nil } }
 
     /// The line on Today, such as "Easy enough to talk. Zones 1 to 2, under 145 bpm."
@@ -80,4 +72,16 @@ public final class HeartZonesViewModel {
     public static let sources = Source.zones
 
     public func goByFeel(_ byFeel: Bool) { app.setGoesByFeel(byFeel) }
+}
+
+extension RunnerState {
+    /// The phone and the Watch both ask here, so they always agree on whether zones may be shown.
+    func zoneStatus(today: Day) -> HeartZonesViewModel.Status {
+        if log.goesByFeel == true { return .byFeel }
+        if log.usesHealth != true { return .needsHealth }
+        guard let about = log.about else { return .needsBirthYear }
+        guard let resting = HeartZones.usualResting(history.restingHeartRate, today: today),
+              let zones = HeartZones(age: about.age(on: today), resting: resting) else { return .needsReadings }
+        return log.goesByFeel == nil ? .ask : .ready(zones)
+    }
 }

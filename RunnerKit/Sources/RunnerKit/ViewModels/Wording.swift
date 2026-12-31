@@ -45,8 +45,21 @@ enum Wording {
         let isResting = !isPaused && state.profile.stamp(on: today)?.source == .rest
         if stamped, !isPaused { (title, detail, run) = ("Done for today", "Recovery is part of it", nil) }
         if isResting { (title, detail) = ("Resting today", "See you tomorrow") }
-        return TodaySnapshot(day: today, title: title, detail: detail, kind: isResting ? .rest : guidance.activity.kind, run: run, stamps: filled, isDone: stamped, earned: state.profile.newestStamps(filled),
-                             onTreadmill: run.map { state.log.onTreadmill($0) } == true ? true : nil)
+        var snapshot = TodaySnapshot(day: today, title: title, detail: detail, kind: isResting ? .rest : guidance.activity.kind, run: run, stamps: filled, isDone: stamped, earned: state.profile.newestStamps(filled),
+                                     onTreadmill: run.map { state.log.onTreadmill($0) } == true ? true : nil)
+        if run != nil { snapshot.watch = watchGuide(state.zoneStatus(today: today)) }
+        return snapshot
+    }
+
+    private static func watchGuide(_ status: HeartZonesViewModel.Status) -> WatchGuide? {
+        switch status {
+        case .needsHealth: nil
+        case .ready(let zones): WatchGuide(edges: zones.edges)
+        case .byFeel: WatchGuide()
+        case .ask: WatchGuide(hint: "Want zone colors? On your iPhone, open How it should feel.")
+        case .needsBirthYear: WatchGuide(hint: "For zone colors, add your birth year in the iPhone app's settings.")
+        case .needsReadings: WatchGuide(hint: "Zone colors start once your Watch has a week of resting heart rates.")
+        }
     }
 
     private static func verb(_ run: PlannedRun) -> String {
