@@ -96,6 +96,7 @@ struct RunFeedbackView: View {
                 }
                 Text(isRace ? "Walking counts. Stopping early can be the right call too, and today still earns a stamp if a run was planned." : "Stopping early is fine. You'll get another go at the same run.").font(.subheadline).foregroundStyle(Theme.textSoft)
                 Button(isRace ? "Save my race" : "Save my run") { app.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling) }.buttonStyle(.main)
+                if isRace { Button("Not finished yet") { app.sheet = nil }.buttonStyle(.second) }
             }
             .padding(20)
         }

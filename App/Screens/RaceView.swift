@@ -53,10 +53,8 @@ struct RaceView: View {
             }
             Text(model.focus)
             if model.isToday {
-                Button("I'm done, tell the app") {
-                    dismiss()
-                    app.sheet = .runFeedback
-                }
+                // Changing the sheet closes this one and opens the next.
+                Button("I'm done, tell the app") { app.sheet = .runFeedback }
                 .buttonStyle(.main)
             }
             readiness
