@@ -9,7 +9,7 @@ struct PostcardsView: View {
     /// The launch argument "-collection stamps" opens the calendar, for screenshots.
     @State private var page = Page(rawValue: UserDefaults.standard.string(forKey: "collection") ?? "") ?? .postcards
     @State private var opened: Keepsake?
-    @State private var showsYear = UserDefaults.standard.bool(forKey: "year")
+    @State private var showsYear = false
     @State private var routes: RoutePostcardsViewModel
     @State private var sent: PostcardShareModel?
     init(app: AppModel) {
@@ -48,6 +48,8 @@ struct PostcardsView: View {
         .sheet(isPresented: Binding(get: { sent != nil }, set: { if !$0 { sent = nil } })) { if let sent { PostcardShareView(model: sent) } }
         .task(id: routes.runCount) {
             guard routes.runCount > 0, sent == nil else { return }
+            // The launch argument "-year YES" opens the look back at the year.
+            if UserDefaults.standard.bool(forKey: "year") { showsYear = true }
             switch UserDefaults.standard.string(forKey: "share") {
             case "card": sent = model.earned.first.map { PostcardShareModel(card: $0.card) }
             case "route":
