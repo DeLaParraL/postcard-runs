@@ -92,6 +92,9 @@ public final class PostcardsViewModel {
         return "\(all.intersection(profile.postcards.map(\.id)).count) of \(all.count) postcards found"
     }
 
+    /// Only in December and January.
+    public var year: YearInPostcards? { YearInPostcards(state: app.state, today: app.today) }
+
     // MARK: Stamp calendar
 
     private var datedStamps: [DatedStamp] { profile.stamps.map(DatedStamp.init) }
