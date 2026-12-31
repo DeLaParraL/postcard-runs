@@ -46,7 +46,8 @@ struct PostcardsView: View {
         #if DEBUG
         // The launch argument "-share card" or "-share route" opens the sending page, for screenshots.
         .sheet(isPresented: Binding(get: { sent != nil }, set: { if !$0 { sent = nil } })) { if let sent { PostcardShareView(model: sent) } }
-        .task {
+        .task(id: routes.runCount) {
+            guard routes.runCount > 0, sent == nil else { return }
             switch UserDefaults.standard.string(forKey: "share") {
             case "card": sent = model.earned.first.map { PostcardShareModel(card: $0.card) }
             case "route":
