@@ -31,6 +31,9 @@ import SwiftData
             profile.racePlan = Goal(rawValue: settings.racePlan)
             profile.raceWeek = settings.raceWeek
             profile.raceWeekStarted = settings.raceWeekStarted.map(Day.init(number:))
+            if let day = settings.raceDay, let distance = Goal(rawValue: settings.raceDistance) {
+                profile.race = Race(name: settings.raceName, distance: distance, day: Day(number: day), packed: Set(settings.racePacked.split(separator: ",").map(String.init)))
+            }
             profile.fitnessWeek = settings.fitnessWeek
             profile.lastHardRun = settings.lastHardRun.map(Day.init(number:))
             profile.detail = RunnerProfile.Detail(rawValue: settings.detail) ?? .automatic
@@ -45,7 +48,7 @@ import SwiftData
         var cards = Set<String>()
         profile.postcards = fetch(SavedPostcard.self).sorted { $0.day < $1.day }
             .filter { cards.insert($0.cardID).inserted }
-            .map { EarnedPostcard(id: $0.cardID, day: Day(number: $0.day)) }
+            .map { EarnedPostcard(id: $0.cardID, day: Day(number: $0.day), title: $0.title.isEmpty ? nil : $0.title) }
         let lessons = Dictionary(grouping: fetch(SavedLesson.self), by: \.lessonID).compactMapValues { $0.map(\.read).max() }
         profile.lessonsRead = lessons.sorted { $0.value < $1.value }.map(\.key)
         lastSaved = profile
@@ -69,6 +72,10 @@ import SwiftData
         settings.racePlan = profile.racePlan?.rawValue ?? ""
         settings.raceWeek = profile.raceWeek
         settings.raceWeekStarted = profile.raceWeekStarted?.number
+        settings.raceName = profile.race?.name ?? ""
+        settings.raceDistance = profile.race?.distance.rawValue ?? ""
+        settings.raceDay = profile.race?.day.number
+        settings.racePacked = profile.race?.packed.sorted().joined(separator: ",") ?? ""
         settings.fitnessWeek = profile.fitnessWeek
         settings.lastHardRun = profile.lastHardRun?.number
         settings.detail = profile.detail.rawValue
@@ -85,7 +92,7 @@ import SwiftData
             }
         }
         for card in profile.postcards where !old.postcards.contains(card) {
-            context.insert(SavedPostcard(cardID: card.id, day: card.day.number))
+            context.insert(SavedPostcard(cardID: card.id, day: card.day.number, title: card.title ?? ""))
         }
         if profile.lessonsRead != old.lessonsRead, let newest = profile.lessonsRead.last {
             context.insert(SavedLesson(lessonID: newest, read: Date()))

@@ -37,7 +37,7 @@ public final class TodayViewModel {
             guard let step = run.fitness else { return "Building your VO2 max" }
             return step.week < VO2MaxPlan.weeks.count ? "VO2 max plan, week \(step.week + 1) of \(VO2MaxPlan.weeks.count)" : "Keeping your VO2 max up"
         }
-        guard case .run(let run) = activity, !isDone, let plan = run.race?.plan, let goal = state.profile.goal, plan != goal else { return nil }
+        guard case .run(let run) = activity, !isDone, !run.isRealRace, let plan = run.race?.plan, let goal = state.profile.goal, plan != goal else { return nil }
         return "\(plan.shortName.prefix(1).uppercased())\(plan.shortName.dropFirst()) plan, toward your \(goal.shortName)"
     }
     public var title: String { isResting ? "Resting today" : Wording.title(activity) }
@@ -52,7 +52,7 @@ public final class TodayViewModel {
     }
     public var planSteps: [String] {
         guard case .run(let run) = activity, !isDone else { return [] }
-        return ["Warm up with a \(Int(run.warmup)) minute walk"] + run.steps
+        return run.stepsWithWalks(cooldown: false)
     }
 
     public var mainAction: MainAction {

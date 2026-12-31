@@ -17,7 +17,7 @@ public struct RunResult: Codable, Hashable, Sendable {
 
     /// Minutes run without stopping. Only a finished run counts, because
     /// the app can't know which part was cut short.
-    public var nonstopMinutes: Double { finishedEveryPart ? run.longestNonstop : 0 }
+    public var nonstopMinutes: Double { finishedEveryPart && !run.mayIncludeWalks ? run.longestNonstop : 0 }
 }
 
 /// What the app suggested on a day, kept so a later refresh can't change what earns the stamp.

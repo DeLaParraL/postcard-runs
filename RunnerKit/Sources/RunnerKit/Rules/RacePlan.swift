@@ -165,11 +165,18 @@ public struct RaceCoach: Sendable {
     func next() -> PlannedRun? {
         guard let plan = activePlan, !isFinished, let started = profile.raceWeekStarted else { return nil }
         let week = plan.weeks[profile.raceWeek]
-        if week.kind == .race, !isReady(for: plan) { return nil }
+        let hold = week.kind == .race ? holdingKilometers : nil
+        if week.kind == .race, hold == nil, !isReady(for: plan) { return nil }
         let done = DayContext(today: today, profile: profile, log: log, history: history).runDays.filter { $0 >= started && $0 < today }.count
         // A week that is running late goes straight to its long run. Missed runs are never added together.
         if done < week.easy.count, today - started < 7 {
             return run(week.easy[done], name: "Easy run", style: .easy, step: RaceStep(plan: plan.goal, week: profile.raceWeek, kilometers: 0, isLong: false, isFull: true, isRace: false))
+        }
+        if let hold {
+            var run = run(hold, name: "Long run", style: .longer,
+                          step: RaceStep(plan: plan.goal, week: profile.raceWeek, kilometers: 0, isLong: true, isFull: false, isRace: false, isHold: true))
+            run.race?.isFull = false
+            return run
         }
         let isRace = week.kind == .race
         return run(week.long, name: isRace ? "Race day" : "Long run", style: .longer,

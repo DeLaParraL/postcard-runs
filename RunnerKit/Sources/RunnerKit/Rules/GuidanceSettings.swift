@@ -40,6 +40,19 @@ public struct GuidanceSettings: Sendable {
     public var daysAfterRace = 7                   // guess
     public var daysAfterMarathon = 10              // one to two weeks without running
 
+    // Race day. The last weeks before a race come from the race plans themselves.
+    public var readyForFiveK = 3.5                 // guess: km in one run, walking included
+    public var weeksToFirstFiveK = 3               // guess
+    public var weeksToBuildBase = 4                // guess
+    public var easyDaysBeforeFiveK = 4             // guess
+    public var easyRunBeforeFiveK = 3.0            // guess: km
+    public var noStrengthBeforeRace = 3            // guess: days
+    public var runsForPacePlan = 3                 // guess
+    public var raceStartSlower = 0.05              // guess
+    public var raceFinishFaster = 0.03             // guess
+    public var marathonSlowdown = 0.15             // guess
+    public var daysToReportRace = 7                // guess
+
     // The VO2 max plan. Its weeks are in VO2MaxPlan.swift.
     public var daysBetweenHardRuns = 7             // one a week, because newer runners are injured more often
     public var planEasyMinutes = 30.0

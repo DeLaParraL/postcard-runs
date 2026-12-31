@@ -1,3 +1,4 @@
+import RunnerKit
 import SwiftUI
 
 /// The one main thing to do on a screen.
@@ -206,18 +207,39 @@ struct RoomForTails: TextRenderer {
     }
 }
 
+/// The strip on a race postcard. It is part of the picture, so it keeps one size.
+struct PostcardBanner: View {
+    let text: String
+    var body: some View {
+        Text(text).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Theme.gold, in: .capsule)
+            .padding(8)
+    }
+}
+
 struct PostcardImage: View {
     let art: String
     let description: String
     var height: CGFloat
+    /// A race's distance and date, printed on the picture.
+    var banner: String?
+
+    init(art: String, description: String, height: CGFloat, banner: String? = nil) {
+        (self.art, self.description, self.height, self.banner) = (art, description, height, banner)
+    }
+    init(card: Postcard, height: CGFloat) { self.init(art: card.art, description: card.artDescription, height: height, banner: card.banner) }
+
     var body: some View {
         // The clear shape sets the size, so a wide picture can't push the layout sideways.
         Color.clear
             .frame(maxWidth: .infinity).frame(height: height)
             .overlay { Image(art).resizable().scaledToFill() }
+            .overlay(alignment: .bottomLeading) { if let banner { PostcardBanner(text: banner) } }
             .clipShape(.rect(cornerRadius: 16))
             .accessibilityElement()
-            .accessibilityLabel(description)
+            .accessibilityLabel([description, banner].compactMap { $0 }.joined(separator: ". "))
             .accessibilityAddTraits(.isImage)
     }
 }

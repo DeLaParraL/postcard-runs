@@ -17,6 +17,10 @@ import SwiftData
     var racePlan: String = ""
     var raceWeek: Int = 0
     var raceWeekStarted: Int?
+    var raceName: String = ""
+    var raceDistance: String = ""
+    var raceDay: Int?
+    var racePacked: String = ""
     var fitnessWeek: Int = 0
     var lastHardRun: Int?
     var detail: String = "automatic"
@@ -39,8 +43,11 @@ import SwiftData
 @Model final class SavedPostcard {
     var cardID: String = ""
     var day: Int = 0
-    init(cardID: String, day: Int) {
+    /// The race's name, or empty.
+    var title: String = ""
+    init(cardID: String, day: Int, title: String) {
         self.cardID = cardID
+        self.title = title
         self.day = day
     }
 }

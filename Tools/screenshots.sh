@@ -87,6 +87,14 @@ shot shoes-look -sample weekNine -open shoes -shoe first
 shot shoes-add -sample weekNine -open shoes -shoe add
 shot shoes-empty -sample freshMorning -open shoes
 shot shoes-progress -sample weekNine -tab progress -scroll bottom
+shot race-today -sample raceWeek
+shot race -sample raceWeek -open race
+shot race-middle -sample raceWeek -open race -scroll middle
+shot race-bottom -sample raceWeek -open race -scroll bottom
+shot race-add -sample weekNine -open race
+shot race-day-today -sample raceDay
+shot race-day -sample raceDay -open race
+shot race-finish -sample raceDay -open raceFinish
 shot fuel-line -sample longRunDay
 shot fuel-guide -sample longRunDay -page fuel
 shot refuel-lesson -sample freshMorning -open refuelLesson

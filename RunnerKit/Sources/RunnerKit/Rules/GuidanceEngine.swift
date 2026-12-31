@@ -28,6 +28,7 @@ public struct Guidance: Equatable, Sendable {
     /// Which row of the daily list decided. The raw value is the row's place in the list.
     public enum Rule: Int, Sendable {
         case getHelp = 1, unwell, alreadyDone, manySigns, someSigns, weekIsFull, repeatRun, nextRun, afterMarathon, easierWeek
+        case raceDay, raceTomorrow, easingOff
     }
 
     public var rule: Rule
@@ -58,6 +59,11 @@ public struct GuidanceEngine: Sendable {
     }
 
     public func guidance(for day: DayContext) -> Guidance {
+        let coach = planner.coach(day.profile, log: day.log, history: day.history, today: day.today)
+        return easing(usualGuidance(for: day, coach: coach), day: day, coach: coach)
+    }
+
+    private func usualGuidance(for day: DayContext, coach: RaceCoach) -> Guidance {
         let signs = recovery.signs(day.history, log: day.log, today: day.today)
         let count = signs.reduce(0) { $0 + $1.weight }
         let checkIn = day.log.checkIns[day.today]
@@ -81,12 +87,13 @@ public struct GuidanceEngine: Sendable {
         if checkIn == .pain {
             return answer(.unwell, .rest, "Pain that changes how you move needs rest. If it lasts, see a doctor or physical therapist.")
         }
+        // Race day comes before "already ran", because a warm-up jog isn't the race.
+        if let race = raceDay(day, coach: coach, signs: signs) { return race }
         // 3. Already ran today
         if day.runDays.contains(day.today) {
             return answer(.alreadyDone, .done, "Nice work. Recovery is when your body adapts.")
         }
         // After a marathon, no running for a while, however good the numbers look.
-        let coach = planner.coach(day.profile, log: day.log, history: day.history, today: day.today)
         if let since = coach.daysSinceMarathon, since <= settings.daysAfterMarathon {
             return since <= 3
                 ? answer(.afterMarathon, .rest, "You ran a marathon. Rest is the whole plan for now.")
@@ -167,6 +174,7 @@ public struct GuidanceEngine: Sendable {
                 : "This is a little longer than your training runs. Start slowly, and walk when you want."
         }
         if !step.isLong { return "Today is \(distance). Go easy enough to talk in full sentences." }
+        if step.isHold == true { return "You're ahead of your race date. Today's \(distance) keeps you ready without adding more." }
         return step.isFull ? "This week's long run is \(distance). Go easy enough to talk, and walk when you want."
                            : "This long run is \(distance), shorter than planned, so it doesn't grow too fast."
     }
@@ -179,7 +187,7 @@ public struct GuidanceEngine: Sendable {
     }
 
     /// The days just before today were all held back by warning signs too.
-    private func isLowSpell(_ day: DayContext) -> Bool {
+    func isLowSpell(_ day: DayContext) -> Bool {
         (1..<settings.lowSpellDays).allSatisfy { day.log.entries[day.today.adding(-$0)]?.heldBackBySigns == true }
     }
 

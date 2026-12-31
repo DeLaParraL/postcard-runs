@@ -23,6 +23,7 @@ enum Wording {
         case .done: "Nice work"
         case .walk: "Good day for a walk"
         case .strength: "Your runs are done"
+        case .run(let run) where run.race?.isRace == true: "Good luck out there"
         case .run: "Good day to run"
         }
     }
@@ -33,6 +34,7 @@ enum Wording {
         let filled = stamped && state.profile.stampsOnCard == 0 ? RunnerProfile.stampsPerPostcard : state.profile.stampsOnCard
         var title: String, detail: String, run: PlannedRun?
         switch guidance.activity {
+        case .run(let planned) where planned.isRealRace: (title, detail, run) = ("Race day", GoalProgress.kilometers(planned.race?.kilometers ?? 0), planned)
         case .run(let planned): (title, detail, run) = (verb(planned), "\(planned.totalMinutes) minutes", planned)
         case .walk(let minutes): (title, detail) = ("Easy walk", "\(minutes.lowerBound) minutes, or a lesson")
         case .strength(let minutes): (title, detail) = ("Strength", "\(minutes.lowerBound) minutes, or a lesson")
@@ -63,6 +65,7 @@ enum Wording {
     }
 
     private static func verb(_ run: PlannedRun) -> String {
+        if run.race?.isRace == true { return "Race day" }
         if run.style == .faster { return "Strong repeats" }
         if run.hasWalkBreaks { return "Run and walk" }
         return switch run.style { case .easy: "Run easy"; case .faster: "Strong repeats"; case .longer: run.race == nil && run.fitness == nil ? "Run a little longer" : "Run long" }
@@ -71,6 +74,18 @@ enum Wording {
     static func minutes(_ value: Double) -> String {
         let whole = Int(value.rounded(.down))
         return "\(whole) \(whole == 1 ? "minute" : "minutes")"
+    }
+
+    /// "7:30", for minutes per kilometer.
+    static func pace(_ value: Double) -> String {
+        let seconds = Int((value * 60).rounded())
+        return "\(seconds / 60):\(String(format: "%02d", seconds % 60))"
+    }
+
+    /// "50 min" or "2 h 10 min"
+    static func duration(_ minutes: Int) -> String {
+        if minutes < 60 { return "\(minutes) min" }
+        return minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
     }
 
     static func hours(_ value: Double) -> String {

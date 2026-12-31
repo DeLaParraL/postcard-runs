@@ -44,6 +44,7 @@
 		9DBBE35C30E94E8D8DD13328 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7270BD7C804F4A6A80282998 /* Theme.swift */; };
 		A5BB4F170574C5D53F111A01 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF5B7571CC5671F2E706D31 /* ProfileStore.swift */; };
 		A6667DA62B2BCDCDBEE1E8D4 /* WorkoutPlanBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C406A985E0DA7EAA4E6A4F /* WorkoutPlanBuilder.swift */; };
+		AAE02C4CFCAC142BA65A4650 /* RaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5DA880CA011B218E830C7E5 /* RaceView.swift */; };
 		AFB7785805CE59879B62D557 /* Shared.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8694255511EB934526BAD710 /* Shared.xcassets */; };
 		AFFF1464EAFAB6527DC846DF /* PostcardShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A1AED0BCC430141EB59A3B /* PostcardShareView.swift */; };
 		B3373633BC8EB69FB21DC46F /* VO2MaxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B02737F9277AD32CCBDCD87C /* VO2MaxView.swift */; };
@@ -112,7 +113,6 @@
 		1479E4E38EC38939CECBE3A3 /* PostcardRunsWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PostcardRunsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		202B72487B6256A7662B8A60 /* SharedStorage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SharedStorage.swift; sourceTree = "<group>"; };
 		213A89B971CC9AE1005A19B4 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
-		22E1F8E7858492959BB22919 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		234F302338CACD6655A14382 /* SetupViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetupViews.swift; sourceTree = "<group>"; };
 		25B53C008BE19D3B9B6C890E /* Watch-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Watch-Info.plist"; sourceTree = "<group>"; };
 		2A3C082FC1E6E2BD9E497F80 /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -150,7 +150,7 @@
 		BDA0CB5E02BC67FE14535A08 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C1A1AED0BCC430141EB59A3B /* PostcardShareView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PostcardShareView.swift; sourceTree = "<group>"; };
 		C8D07990D035172152AF7D2D /* PostcardRunsWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PostcardRunsWatchApp.swift; sourceTree = "<group>"; };
-		CEF4146F72DDE271ECAAFF14 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		D5DA880CA011B218E830C7E5 /* RaceView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RaceView.swift; sourceTree = "<group>"; };
 		DC700D103BD525BEDB1B93C6 /* WatchPlanSender.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchPlanSender.swift; sourceTree = "<group>"; };
 		E26F0C3F88C5531FB6CDAA2C /* HeartZonesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeartZonesView.swift; sourceTree = "<group>"; };
 		E8936D6588B28AD78F966ECB /* YearView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = YearView.swift; sourceTree = "<group>"; };
@@ -323,6 +323,7 @@
 				B4680694255442963A108A38 /* TodayView.swift */,
 				B02737F9277AD32CCBDCD87C /* VO2MaxView.swift */,
 				E8936D6588B28AD78F966ECB /* YearView.swift */,
+				D5DA880CA011B218E830C7E5 /* RaceView.swift */,
 			);
 			name = Screens;
 			path = Screens;
@@ -523,6 +524,7 @@
 				699F9F0F5A3E1DC9234773E7 /* SharedStorage.swift in Sources */,
 				154CF34453BDD531B1E24958 /* Theme.swift in Sources */,
 				8E924B1B0E9275679F27F3B5 /* WorkoutPlanBuilder.swift in Sources */,
+				AAE02C4CFCAC142BA65A4650 /* RaceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

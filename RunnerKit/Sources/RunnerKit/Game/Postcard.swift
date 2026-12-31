@@ -10,6 +10,17 @@ public struct Postcard: Identifiable, Hashable, Sendable {
     public var artDescription: String
     /// Shown as "???" until it is earned, so finding it is a surprise.
     public var isSecret = false
+    /// Printed on the picture of a race postcard, such as "June 14".
+    public var banner: String?
+    public var isRace: Bool { id.hasPrefix("race-") }
+
+    /// The card as this runner earned it, with their race's name and date.
+    func earned(on day: Day, title: String?) -> Postcard {
+        guard let title else { return self }
+        var card = self
+        (card.name, card.banner) = (title, "\(name), \(day.dateText)")
+        return card
+    }
 }
 
 public enum PostcardCatalog {
@@ -66,7 +77,20 @@ public enum PostcardCatalog {
         ("cards-25", "Out of This World", "Collected 25 postcards", "space", "A rocket flying past a ringed planet"),
     ].map { Postcard(id: $0.0, name: $0.1, how: $0.2, art: "card-" + $0.3, artDescription: $0.4, isSecret: true) }
 
-    public static let milestones = runningFirsts + careFirsts + steadyFirsts + secrets
+    /// Earned by finishing a race on its day, whatever the time and with any number of walk breaks.
+    /// The runner's own race name and date go on top of the picture.
+    public static let raceFinishes: [Postcard] = [
+        Postcard(id: "race-5k", name: "5K Finish Line", how: "Finish a 5K race", art: "card-race-5k", artDescription: "A finish arch under a wide sky"),
+        Postcard(id: "race-10k", name: "10K Finish Line", how: "Finish a 10K race", art: "card-race-10k", artDescription: "A finish arch under a wide sky"),
+        Postcard(id: "race-half", name: "Half Marathon Finish Line", how: "Finish a half marathon race", art: "card-race-half", artDescription: "A finish arch under a wide sky"),
+        Postcard(id: "race-marathon", name: "Marathon Finish Line", how: "Finish a marathon race", art: "card-race-marathon", artDescription: "A finish arch under a wide sky"),
+    ]
+
+    public static func raceFinish(_ distance: Goal) -> Postcard? {
+        Race.distances.firstIndex(of: distance).map { raceFinishes[$0] }
+    }
+
+    public static let milestones = runningFirsts + careFirsts + steadyFirsts + raceFinishes + secrets
     /// How many different postcards there are.
     public static var count: Int { milestones.count + stampCards.count }
 
@@ -173,9 +197,9 @@ extension RunnerProfile {
         return rewards
     }
 
-    mutating func addPostcard(_ card: Postcard, on day: Day) -> [Reward] {
+    mutating func addPostcard(_ card: Postcard, on day: Day, title: String? = nil) -> [Reward] {
         guard !postcards.contains(where: { $0.id == card.id }) else { return [] }
-        postcards.append(EarnedPostcard(id: card.id, day: day))
-        return [.postcard(card)]
+        postcards.append(EarnedPostcard(id: card.id, day: day, title: title))
+        return [.postcard(card.earned(on: day, title: title))]
     }
 }
