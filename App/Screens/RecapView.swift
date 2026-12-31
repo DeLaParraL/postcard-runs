@@ -26,6 +26,7 @@ struct RecapView: View {
                     }
                     if let note = model.note { Panel { Text(note) } }
                     stats
+                    if !model.isLoading { HardRunPanel(day: model.day, app: app, detail: model.detail) }
                     if !model.highlights.isEmpty {
                         Panel(spacing: 12) {
                             Text("Worth celebrating").font(.headline).foregroundStyle(Theme.gold)

@@ -41,6 +41,13 @@ extension Source {
         Source(claim: "What research does and doesn't know about worn shoes and injuries", name: "Review in PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7740063"),
     ]
 
+    static let heat = [
+        Source(claim: "The heat index, its limits, and what full sun adds", name: "National Weather Service", url: "https://www.weather.gov/ama/HeatIndex"),
+        Source(claim: "Exercising in hot weather, getting used to it, and warning signs", name: "Mayo Clinic", url: "https://newsnetwork.mayoclinic.org/discussion/mayoqahot-weather-exercise/"),
+        Source(claim: "Heat makes exercise tiring sooner", name: "American College of Sports Medicine", url: "https://pubmed.ncbi.nlm.nih.gov/17473783/"),
+        Source(claim: "Too little sleep makes exercise feel harder", name: "2025 review in Frontiers in Physiology", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11996801"),
+    ]
+
     static let all = moves + [
         Source(claim: "10K plan: three runs a week, up to 9 km", name: "University of Sussex", url: "https://www.sussex.ac.uk/about/documents/10k-beginner-sussex-training-guide.pdf"),
         Source(claim: "Half marathon plan: 12 weeks, with walking allowed", name: "University of Cincinnati", url: "https://uc.edu/content/dam/refresh/campus-rec/things-to-do/fitness/UC%20CAMPUS%20RECREATION%20HALF%20MARATHON%20TRAINING%20PLAN.pdf"),

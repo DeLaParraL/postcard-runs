@@ -64,6 +64,8 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     public var goesByFeel: Bool?
     /// Running shoes and the runs in them. The distances come from Health, so they stay here too.
     public var shoes: ShoeRack?
+    /// True once the runner lets the app get the forecast for where they are.
+    public var usesWeather: Bool?
     /// The last choice between a treadmill and outdoors. Nil means outdoors.
     public var usesTreadmill: Bool?
 

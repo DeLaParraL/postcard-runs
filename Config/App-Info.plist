@@ -11,6 +11,8 @@
 		<key>UIColorName</key>
 		<string>LaunchColor</string>
 	</dict>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
 	<key>AppGroup</key>
 	<string>group.$(APP_ID)</string>
 	<key>ICloudSync</key>

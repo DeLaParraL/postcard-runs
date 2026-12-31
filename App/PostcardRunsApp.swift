@@ -48,6 +48,13 @@ final class AppSetup {
         let chosen = SampleData(rawValue: name) ?? .experiencedRunner
         let services = SampleServices(chosen)
         sampleData = chosen
+        // "-heat 96" turns weather on with that day's high, in Fahrenheit.
+        let high = UserDefaults.standard.double(forKey: "heat")
+        if high > 0 {
+            services.high = high
+            services.log.usesWeather = true
+            services.runConditions = Conditions(celsius: (high - 32) * 5 / 9, humidity: 0.5)
+        }
         sample = services
         app = services.makeApp()
         openForScreenshot(UserDefaults.standard.string(forKey: "open"))
@@ -57,7 +64,7 @@ final class AppSetup {
         let container: ModelContainer
         do { container = try ProfileStore.makeContainer() } catch { fatalError("Saved data couldn't be opened: \(error)") }
         let app = AppModel(health: health, planSender: WatchPlanSender(), profileStore: ProfileStore(container: container),
-                           logStore: LogStore(), publisher: SnapshotPublisher())
+                           logStore: LogStore(), publisher: SnapshotPublisher(), weather: WeatherReader())
         self.app = app
         health.watchForWorkouts { Task { @MainActor in await app.refresh() } }
         // Fires when iCloud brings in changes from another device.
@@ -121,6 +128,12 @@ final class AppSetup {
                 sample?.recordRun(minutes: 40)
                 await app.refresh()
                 app.finishRun(finishedEveryPart: true, feeling: .good)
+                while !app.rewards.isEmpty { app.dismissReward() }
+            case "hardRun":
+                sample?.recordRun(minutes: 30)
+                sample?.health.sleepHours[app.today] = 5.4
+                await app.refresh()
+                app.finishRun(finishedEveryPart: true, feeling: .veryHard)
                 while !app.rewards.isEmpty { app.dismissReward() }
             case "support": app.openSupport()
             case "shoes": app.sheet = .shoes

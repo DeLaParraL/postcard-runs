@@ -24,6 +24,9 @@ public final class AppModel {
 
     public internal(set) var state: RunnerState
     public private(set) var guidance: Guidance?
+    /// Today's weather, in memory only. Nil when it is off or couldn't be loaded.
+    public private(set) var forecast: DayForecast?
+    public private(set) var weatherProblem: WeatherProblem?
     /// Set on the first open, after Health has been read and before the plan begins.
     public private(set) var startingPoint: StartingPoint?
     /// Kept apart from "no runs found", so a failed read never calls an experienced runner new.
@@ -38,6 +41,7 @@ public final class AppModel {
     private var recapWaiting: Day?
 
     @ObservationIgnored private let health: any HealthReading
+    @ObservationIgnored private let weather: (any WeatherReading)?
     @ObservationIgnored private let planSender: any PlanSending
     @ObservationIgnored private let profileStore: any ProfileStoring
     @ObservationIgnored private let logStore: any LogStoring
@@ -45,8 +49,9 @@ public final class AppModel {
     @ObservationIgnored private let now: () -> Date
 
     public init(health: any HealthReading, planSender: any PlanSending, profileStore: any ProfileStoring,
-                logStore: any LogStoring, publisher: any SnapshotPublishing, now: @escaping () -> Date = Date.init) {
+                logStore: any LogStoring, publisher: any SnapshotPublishing, weather: (any WeatherReading)? = nil, now: @escaping () -> Date = Date.init) {
         self.health = health
+        self.weather = weather
         self.planSender = planSender
         self.profileStore = profileStore
         self.logStore = logStore
@@ -94,6 +99,30 @@ public final class AppModel {
         }
         recalculate()
         if state.runWaitingForFeedback(today: today) != nil, sheet == nil { sheet = .runFeedback }
+        await refreshWeather()
+    }
+
+    /// Comes last and on its own, because guidance never waits for the weather or depends on it.
+    private func refreshWeather() async {
+        guard state.log.usesWeather == true, let weather, [.run, .done].contains(guidance?.activity.kind) else { return }
+        let time = now()
+        if let forecast, Day(forecast.fetched) == Day(time), time.timeIntervalSince(forecast.fetched) < state.engine.settings.forecastMinutes * 60 { return }
+        do {
+            let fresh = try await weather.today(time)
+            // The runner may have turned it off while it loaded.
+            guard state.log.usesWeather == true else { return }
+            (forecast, weatherProblem) = (fresh, nil)
+        } catch {
+            // Old weather is worse than none.
+            (forecast, weatherProblem) = (nil, error as? WeatherProblem ?? .unavailable)
+        }
+    }
+
+    public func setUsesWeather(_ uses: Bool) async {
+        state.log.usesWeather = uses
+        (forecast, weatherProblem) = (nil, nil)
+        save()
+        await refreshWeather()
     }
 
     /// Picks up stamps and postcards that arrived from another device.

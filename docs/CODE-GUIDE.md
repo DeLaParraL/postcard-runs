@@ -44,6 +44,10 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **When does the app say shoes are worn out?** It doesn't. The usual 500 to 800 km is a rule of thumb, and a 2020 review found no reliable link between shoe wear and injury. So `ShoeWear` only decides when to suggest a look, and the runner decides by checking the sole, the foam and how their legs feel.
 
+**How does the weather feature work, and why doesn't it change the plan?** `WeatherReader` gets an hourly forecast from Apple's WeatherKit, `Conditions` turns temperature and humidity into a heat index, and `HeatAdvisor` compares the hours the run would cover. The result is a note next to a run the rules already chose. Keeping it out of `GuidanceEngine` means a failed forecast can never block guidance, and the rules stay testable without weather. The app asks for approximate location only, because a forecast doesn't need a street.
+
+**How can the app say why a run felt hard?** `hardRunReasons` checks a short list: the weather the Watch saved with the workout, sleep, the days before and resting heart rate. It gives at most three likely reasons, says what data was missing, and puts the medical warning first. It explains nothing while a health warning is active. A correlation isn't a cause, so the wording is "may have".
+
 **What is the hardest bug you designed around?** Health data changes during the day. If the app only looked at the latest guidance, a run could change the advice and cost the runner their stamp. So it saves the morning's suggestion and judges the stamp against that.
 
 **How do you handle missing data?** Every reading is a dictionary keyed by day, so a missing day is simply absent. It never counts as good or bad. Apple also doesn't tell apps when Health access is refused, so the app says "No data" instead of claiming that permission was denied.
