@@ -49,7 +49,8 @@ public final class HeartZonesViewModel {
     public var range: String? {
         guard let zones, let aim = feel?.zones else { return nil }
         let name = aim.lowerBound == aim.upperBound ? "Zone \(aim.lowerBound)" : "Zones \(aim.lowerBound) to \(aim.upperBound)"
-        return "\(name), \(zones.range(aim))"
+        let when = run?.style == .faster ? ", by the last minute of a strong part" : ""
+        return "\(name), \(zones.range(aim))\(when)"
     }
 
     public var rows: [Row] {

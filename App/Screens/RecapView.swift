@@ -113,7 +113,7 @@ struct RecapView: View {
                         Spacer()
                         Text("\(time.minutes) min").font(.subheadline.bold())
                     }
-                    Capsule().fill(Theme.dash).frame(height: 8)
+                    Capsule().fill(.white.opacity(0.14)).frame(height: 8)
                         .overlay(alignment: .leading) {
                             GeometryReader { space in
                                 Capsule().fill(Theme.zone(time.zone.number)).frame(width: space.size.width * time.share)

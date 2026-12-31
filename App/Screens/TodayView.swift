@@ -64,7 +64,7 @@ struct TodayView: View {
         .sheet(isPresented: $showsWhy) { WhyView(model: model).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsPlan) { PlanView(app: app).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }
-        .sheet(isPresented: $showsFeel) { HeartZonesView(app: app, run: model.run).presentationBackground { Theme.background } }
+        .sheet(isPresented: $showsFeel) { Group { if !model.isLoading { HeartZonesView(app: app, run: model.run) } }.presentationBackground { Theme.background } }
         .sheet(isPresented: $showsFuel) { if let fuel = model.fuel { FuelView(guide: fuel).presentationBackground { Theme.background } } }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app).presentationBackground { Theme.background } }
     }

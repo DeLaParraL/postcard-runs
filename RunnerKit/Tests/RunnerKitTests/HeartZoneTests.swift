@@ -72,6 +72,11 @@ import Testing
         #expect(page(app).status == .byFeel && page(app).todayLine == "Easy enough to talk.")
     }
 
+    @Test func aHardSessionSaysWhenTheZoneCounts() async {
+        let app = await app(.vo2Plan)
+        #expect(page(app).range == "Zone 4, 160 to 171 bpm, by the last minute of a strong part", "\(page(app).range ?? "none")")
+    }
+
     @Test func aHealthConditionMeansGoingByFeel() async {
         let app = await app { $0.log.goesByFeel = nil }
         app.finishScreening(needsDoctor: true)
