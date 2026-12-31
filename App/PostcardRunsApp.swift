@@ -118,6 +118,7 @@ final class AppSetup {
             case "refuelLesson": app.sheet = .lesson(id: "refuel")
             case "vo2Lesson": app.sheet = .lesson(id: "vo2-max")
             case "zonesLesson": app.sheet = .lesson(id: "heart-zones")
+            case "breathLesson": app.sheet = .lesson(id: "breath-work")
             case "buildLesson": app.sheet = .lesson(id: "build-vo2-max")
             case "feedback", "stamp":
                 sample?.recordRun(minutes: 30)
