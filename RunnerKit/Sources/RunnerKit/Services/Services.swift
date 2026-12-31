@@ -14,7 +14,7 @@ public protocol HealthReading: Sendable {
 }
 
 public protocol PlanSending: Sendable {
-    func send(_ run: PlannedRun) async throws
+    func send(_ run: PlannedRun, onTreadmill: Bool) async throws
 }
 
 /// Saved data that syncs through iCloud.

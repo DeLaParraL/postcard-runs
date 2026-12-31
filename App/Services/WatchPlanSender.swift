@@ -4,7 +4,7 @@ import WorkoutKit
 
 /// Puts today's run in the Workout app on the runner's Apple Watch.
 struct WatchPlanSender: PlanSending {
-    func send(_ run: PlannedRun) async throws {
+    func send(_ run: PlannedRun, onTreadmill: Bool) async throws {
         guard WorkoutScheduler.isSupported else { throw PlanSendingError.notSupported }
         let scheduler = WorkoutScheduler.shared
         var access = await scheduler.authorizationState
@@ -15,6 +15,6 @@ struct WatchPlanSender: PlanSending {
         await scheduler.removeAllWorkouts()
         let soon = Date().addingTimeInterval(60)
         let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: soon)
-        await scheduler.schedule(WorkoutPlanBuilder.plan(for: run), at: when)
+        await scheduler.schedule(WorkoutPlanBuilder.plan(for: run, onTreadmill: onTreadmill), at: when)
     }
 }

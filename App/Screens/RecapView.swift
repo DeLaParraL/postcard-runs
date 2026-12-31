@@ -35,7 +35,7 @@ struct RecapView: View {
                     if let run = routes.run(on: model.day) {
                         Button { sending = run } label: {
                             VStack(alignment: .leading, spacing: 8) {
-                                RouteScene(art: run.art, day: run.day).frame(height: 200).clipShape(.rect(cornerRadius: 22))
+                                RunPicture(art: run.art, day: run.day).frame(height: 200).clipShape(.rect(cornerRadius: 22))
                                 Label("Send this run as a postcard", systemImage: "paperplane.fill").font(.subheadline.bold()).foregroundStyle(Theme.teal)
                             }
                         }
