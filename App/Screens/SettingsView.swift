@@ -30,6 +30,9 @@ struct SettingsView: View {
                         Text("Apple Health").font(.headline)
                         if app.usesHealth {
                             Text("To change what this app can read, open the Health app, tap your picture, then Apps.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                            if app.state.log.usesRoutes == true {
+                                Button("Stop drawing my routes") { Task { await app.setUsesRoutes(false) } }.buttonStyle(.pill)
+                            }
                             Button("Stop using Apple Health") { Task { await app.chooseHealth(false) } }.buttonStyle(.pill)
                         } else {
                             Text("Not connected. Your plan uses what you tell the app.").font(.subheadline).foregroundStyle(Theme.textSoft)
@@ -85,6 +88,8 @@ struct PrivacyView: View {
             VStack(alignment: .leading, spacing: 18) {
                 HealthUses()
                 TextSection(title: "Where it stays", text: "Health readings are read when you open the app and stay on your iPhone. Heart rate zones are worked out on it each time and never saved. The app keeps the longest stretch in each past run, in a file on this iPhone that is left out of backups. It never writes to Apple Health.")
+                TextSection(title: "Your routes", text: "Routes are read only if you turn on route postcards. The app draws the shape without its start and end, with no map or street names, and doesn't save where you ran.")
+                TextSection(title: "Postcards you send", text: "You choose when to send one and who gets it. It holds only the picture and what you add. Heart rate is never on it. The app you share it with has its own privacy rules.")
                 TextSection(title: "Your answers", text: "Your birth year, sex or gender, health questions, choice about heart rate zones, check-ins and run results are saved on this iPhone only. Sex or gender only changes which health tips come first.")
                 TextSection(title: "Goals, stamps and postcards", text: "These are saved on this iPhone. If iCloud sync is on, they are also saved in your own iCloud, which the developer can't see. Health readings are never saved in iCloud.")
                 TextSection(title: "Who sees it", text: "Nobody but you. There are no ads, tracking, analytics or accounts, and nothing is sold or shared.")
@@ -122,6 +127,7 @@ struct HowItWorksView: View {
                 TextSection(title: "Your starting point", text: "The app looks at runs from the past year and finds the longest stretch without walking in each. Your best stretch in the past six weeks sets where you begin, and a break of two weeks or more starts you easier. Your sleep, heart rate and fitness score never decide it. Past firsts earn their postcards, but not daily stamps.")
                 TextSection(title: "Building up", text: "New runners start with short runs and walks, based on the NHS Couch to 5K plan, with a day between runs. Once you can run 30 minutes, no run is more than 10 percent longer than your longest in the past 30 days.")
                 TextSection(title: "Longest run", text: "This is the longest part without walking, from a plan you told us you finished or from your Watch. For Watch runs, a minute with at least 140 steps counts as running. That is an estimate, so a very short stop may be missed or a slow jog may count as walking.")
+                TextSection(title: "Then and now", text: "The app compares runs from your first four weeks with runs from the past four weeks, once those are far enough apart. It only pairs runs at about the same pace and length, leaves out hard sessions and races, and looks at what is typical across them. Weather and hills can still make a difference.")
                 TextSection(title: "Heart rate zones", text: "Your highest heart rate is estimated as 208 minus 0.7 times your age. The five zones split the beats between your usual resting heart rate and that number, at 60, 70, 80 and 90 percent. Those edges are our best guess, so your Watch may differ. Zones never change your plan, and nobody is told to speed up to reach one.")
                 TextSection(title: "VO2 max", text: "This is Apple's estimate of VO2 max from your Watch. It is an estimate, not a lab test. The app compares your last 28 days with your first 28 and says it is improving only when the change is bigger than your normal wobble.")
                 TextSection(title: "Your data", text: "Health readings are read when you open the app, and heart rate during a run is read when you open its recap. The only thing it keeps from them is the longest stretch in each past run, on this iPhone. Your answers and run results stay on this iPhone. Goals, stamps, postcards and lessons can sync through your own iCloud.")

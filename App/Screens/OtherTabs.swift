@@ -19,6 +19,7 @@ struct ProgressScreen: View {
                 Headline("Progress")
                 VO2MaxCard(model: vo2Max)
                 TapRow(symbol: "lungs.fill", tint: Theme.teal, text: "What it is, and how to build it", link: "Learn about VO2 max") { showsVO2Max = true }
+                ThenAndNowCard(comparison: model.thenAndNow)
                 Panel {
                     Text("Longest run without stopping").font(.subheadline).foregroundStyle(Theme.textSoft)
                     Text(model.longest).font(.headline(60))
@@ -48,6 +49,9 @@ struct ProgressScreen: View {
             }
             .padding(20)
         }
+        #if DEBUG
+        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
+        #endif
         .pageBackground()
         .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }
     }

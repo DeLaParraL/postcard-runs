@@ -6,9 +6,12 @@ import SwiftUI
 struct RecapView: View {
     let app: AppModel
     @State private var model: RecapViewModel
+    @State private var routes: RoutePostcardsViewModel
+    @State private var sending: RouteRun?
     init(day: Day, app: AppModel) {
         self.app = app
         _model = State(initialValue: RecapViewModel(day: day, app: app))
+        _routes = State(initialValue: RoutePostcardsViewModel(app: app))
     }
 
     var body: some View {
@@ -27,6 +30,17 @@ struct RecapView: View {
                             ForEach(model.highlights, id: \.self) { Label($0, systemImage: "star.fill").labelStyle(BulletStyle()) }
                         }
                     }
+                    if let run = routes.run(on: model.day) {
+                        Button { sending = run } label: {
+                            VStack(alignment: .leading, spacing: 8) {
+                                RouteScene(art: run.art, day: run.day).frame(height: 200).clipShape(.rect(cornerRadius: 22))
+                                Label("Send this run as a postcard", systemImage: "paperplane.fill").font(.subheadline.bold()).foregroundStyle(Theme.teal)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    } else if routes.canOffer, !routes.isOn {
+                        RouteOffer(model: routes)
+                    }
                     heartRate
                     Panel(spacing: 6) {
                         Text("For next time").font(.headline)
@@ -42,6 +56,8 @@ struct RecapView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { app.sheet = nil } } }
         }
         .task { await model.load() }
+        .task { await routes.load(only: model.day) }
+        .sheet(item: $sending) { PostcardShareView(model: PostcardShareModel(run: $0)) }
     }
 
     private var stats: some View {

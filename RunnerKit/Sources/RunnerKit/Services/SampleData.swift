@@ -38,6 +38,7 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         state.log.usesHealth = true
         state.log.about = AboutRunner(birthYear: today.year - 34)
         state.log.goesByFeel = false
+        if self == .collector { state.log.usesRoutes = true }
         if self == .vo2Plan {
             state.history = Self.pastRuns([3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29], today: today) { $0 % 3 == 0 ? 36 : 30 }
             state.history.vo2Max = (0..<16).map { Reading(day: today.adding(-3 - $0 * 7), value: 37.4 - Double($0) * 0.32 + ($0 % 3 == 1 ? 0.6 : -0.3)) }
@@ -62,7 +63,8 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             let day = today.adding(-(lastRun + fromEnd * 7 / 3))
             let run = RunPlanner.runWalkPlan[index]
             state.log.entries[day] = DayEntry(suggested: .run, run: run, movesPlanForward: true)
-            state.history.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(run.totalMinutes), kilometers: Double(run.totalMinutes) / 8.5))
+            state.history.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(run.totalMinutes), kilometers: Double(run.totalMinutes) / 8.5,
+                                                        averageHeartRate: 142 + Double(fromEnd) * 0.6 + Double(index % 3)))
             _ = state.finishRun(finishedEveryPart: true, feeling: self == .toughWeek && fromEnd < 3 ? .veryHard : .good, today: day)
             if self == .collector { Self.fillGap(after: day, index: index, in: &state) }
         }
@@ -108,7 +110,8 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         for (index, ago) in daysAgo.enumerated() {
             let minutes = stretch(index), total = max(20, minutes + 6)
             history.workouts.append(WorkoutRecord(day: today.adding(-ago), kind: .run, minutes: total, kilometers: minutes / 7 + (total - minutes) / 11,
-                                                  stretch: RunStretch(minutes: minutes, kilometers: minutes / 7)))
+                                                  stretch: RunStretch(minutes: minutes, kilometers: minutes / 7),
+                                                  averageHeartRate: 144 + min(Double(ago) / 9, 16) + Double(index % 3)))
         }
         history.vo2Max = daysAgo.prefix(12).enumerated().map { Reading(day: today.adding(-$1), value: 34 - Double($0) * 0.2) }
         return history
@@ -143,6 +146,18 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
             return RunDetail.Beat(minute: minute, rate: heartRate ?? (104 + 40 * min(start, end) + 5 * sin(Double(minute) / 2.4)).rounded())
         }
         return RunDetail(heartRate: beats, averageHeartRate: beats.map(\.rate).reduce(0, +) / Double(count), highestHeartRate: beats.map(\.rate).max().map { $0 + 3 })
+    }
+    public func requestRouteAccess() async throws {}
+    /// A made-up loop in the middle of the ocean, a little different for each day.
+    public var hasRoutes = true
+    public func route(of run: WorkoutRecord) async throws -> [RoutePoint] {
+        guard hasRoutes else { return [] }
+        let kind = Double(run.day.number % 5), meters = (run.kilometers ?? 3) * 1000
+        return (0...300).map { step in
+            let turn = Double(step) / 300 * 2 * .pi
+            let reach = meters / 7.5 * (1 + 0.28 * sin(turn * 3 + kind) + 0.14 * cos(turn * 5 - kind))
+            return RoutePoint(latitude: 20 + reach * sin(turn) * (0.7 + kind * 0.06) / 111_320, longitude: -140 + reach * cos(turn) / 104_600)
+        }
     }
     public func send(_ run: PlannedRun) async throws {
         if let sendError { throw sendError }

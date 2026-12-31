@@ -9,7 +9,12 @@ struct PostcardsView: View {
     /// The launch argument "-collection stamps" opens the calendar, for screenshots.
     @State private var page = Page(rawValue: UserDefaults.standard.string(forKey: "collection") ?? "") ?? .postcards
     @State private var opened: Keepsake?
-    init(app: AppModel) { _model = State(initialValue: PostcardsViewModel(app: app)) }
+    @State private var routes: RoutePostcardsViewModel
+    @State private var sent: PostcardShareModel?
+    init(app: AppModel) {
+        _model = State(initialValue: PostcardsViewModel(app: app))
+        _routes = State(initialValue: RoutePostcardsViewModel(app: app))
+    }
 
     var body: some View {
         ScrollView {
@@ -27,12 +32,30 @@ struct PostcardsView: View {
             }
             .padding(20)
         }
+        #if DEBUG
+        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
+        #endif
         .pageBackground()
         .sheet(item: $opened) { KeepsakeView(keepsake: $0) }
         .onAppear {
             // The launch argument "-card front" or "-card back" opens a postcard, for screenshots.
             if UserDefaults.standard.string(forKey: "card") != nil { opened = model.earned.first { !$0.stamps.isEmpty } }
         }
+        #if DEBUG
+        // The launch argument "-share card" or "-share route" opens the sending page, for screenshots.
+        .sheet(isPresented: Binding(get: { sent != nil }, set: { if !$0 { sent = nil } })) { if let sent { PostcardShareView(model: sent) } }
+        .task {
+            switch UserDefaults.standard.string(forKey: "share") {
+            case "card": sent = model.earned.first.map { PostcardShareModel(card: $0.card) }
+            case "route":
+                await routes.load()
+                sent = routes.runs.first.map { PostcardShareModel(run: $0) }
+                sent?.message = "Slow and happy. Your turn next!"
+                sent?.addsNumbers = true
+            default: break
+            }
+        }
+        #endif
     }
 
     @ViewBuilder private var collection: some View {
@@ -59,6 +82,7 @@ struct PostcardsView: View {
                 }
             }
         }
+        RoutePostcards(model: routes)
         Text("Still to earn").font(.headline(30, relativeTo: .title2)).padding(.top, 8).accessibilityAddTraits(.isHeader)
         grid { ForEach(model.upcoming) { cell($0, note: $0.how, isEarned: false) } }
     }
@@ -84,6 +108,7 @@ struct PostcardsView: View {
 struct KeepsakeView: View {
     let keepsake: Keepsake
     @State private var isTurned = UserDefaults.standard.string(forKey: "card") == "back"
+    @State private var isSending = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
 
@@ -104,6 +129,7 @@ struct KeepsakeView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Turns the postcard over")
                 Button(isTurned ? "See the picture" : "Turn it over", action: turn).buttonStyle(.main)
+                Button("Send this postcard", systemImage: "paperplane.fill") { isSending = true }.buttonStyle(.second)
                 Button("Done") { dismiss() }.buttonStyle(.second)
             }
             .multilineTextAlignment(.center)
@@ -112,6 +138,7 @@ struct KeepsakeView: View {
         .scrollBounceBehavior(.basedOnSize)
         .pageBackground()
         .sensoryFeedback(.impact(weight: .light), trigger: isTurned)
+        .sheet(isPresented: $isSending) { PostcardShareView(model: PostcardShareModel(card: keepsake.card)) }
     }
 
     private func turn() { withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.7)) { isTurned.toggle() } }

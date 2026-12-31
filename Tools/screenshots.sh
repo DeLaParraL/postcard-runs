@@ -60,6 +60,12 @@ shot feel-ask -sample experiencedRunner -open today -page feel
 shot recap-middle -sample freshMorning -open recap -scroll middle
 shot plan-sent-hard -sample vo2Plan -open planSent
 shot zones-lesson -sample freshMorning -open zonesLesson
+shot then-now -sample weekNine -tab progress -scroll middle
+shot routes-offer -sample weekNine -tab postcards -scroll middle
+shot routes -sample collector -tab postcards -scroll middle
+shot share-card -sample collector -tab postcards -share card
+shot share-route -sample collector -tab postcards -share route
+shot share-strava -sample collector -tab postcards -share route -scroll bottom
 shot fuel-line -sample longRunDay
 shot fuel-guide -sample longRunDay -page fuel
 shot refuel-lesson -sample freshMorning -open refuelLesson

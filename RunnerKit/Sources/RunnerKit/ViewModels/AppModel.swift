@@ -246,6 +246,17 @@ public final class AppModel {
     /// Nil when Health can't be read. The recap then shows what it has.
     func detail(of run: WorkoutRecord) async -> RunDetail? { try? await health.detail(of: run) }
 
+    public func setUsesRoutes(_ uses: Bool) async {
+        state.log.usesRoutes = uses
+        save()
+        if uses { try? await health.requestRouteAccess() }
+    }
+    /// Only the finished drawing leaves this function. The places themselves are dropped right away.
+    func routeArt(of run: WorkoutRecord) async -> RouteArt? {
+        guard usesHealth, state.log.usesRoutes == true, let route = try? await health.route(of: run) else { return nil }
+        return RouteArt(route)
+    }
+
     /// "I'm resting today", or "I need a rest day" when the app suggested something else.
     public func restToday() {
         sheet = nil

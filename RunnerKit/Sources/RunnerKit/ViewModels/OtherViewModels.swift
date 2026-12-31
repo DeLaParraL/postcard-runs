@@ -37,6 +37,10 @@ public final class ProgressViewModel {
         return Array(days.sorted(by: >).prefix(5))
     }
 
+    public var thenAndNow: ThenAndNow? {
+        ThenAndNow(history: app.state.history, log: app.state.log, today: app.today, usesHeartRate: app.state.log.goesByFeel != true)
+    }
+
     public var runsFinished: Int { DayContext(today: app.today, profile: app.state.profile, log: app.state.log, history: app.state.history).runDays.count }
     public var goalName: String { app.state.profile.goal?.name ?? "" }
     public var goal: GoalProgress { GoalProgress(app.state, today: app.today) }

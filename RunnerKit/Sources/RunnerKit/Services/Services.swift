@@ -7,6 +7,10 @@ public protocol HealthReading: Sendable {
     func history(through date: Date) async throws -> HealthHistory
     /// Heart rate during one run, for its recap.
     func detail(of run: WorkoutRecord) async throws -> RunDetail
+    /// Asks for routes on their own, only after the runner turns on route postcards.
+    func requestRouteAccess() async throws
+    /// Where one run went, or empty when there is no route or no permission.
+    func route(of run: WorkoutRecord) async throws -> [RoutePoint]
 }
 
 public protocol PlanSending: Sendable {

@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import HealthKit
 import RunnerKit
@@ -113,6 +114,7 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
         )
         let found = try await query.result(for: store)
         let stretch = await longestStretches(in: found.filter { $0.workoutActivityType == .running })
+        let bpm = HKUnit.count().unitDivided(by: .minute())
         return found.map { workout in
             let kind: WorkoutRecord.Kind = switch workout.workoutActivityType {
             case .running: .run
@@ -122,7 +124,8 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
             }
             let meters = workout.statistics(for: distance)?.sumQuantity()?.doubleValue(for: .meter())
             return WorkoutRecord(id: workout.uuid, day: Day(workout.startDate), kind: kind, minutes: workout.duration / 60,
-                                 kilometers: meters.map { $0 / 1000 }, stretch: stretch[workout.uuid])
+                                 kilometers: meters.map { $0 / 1000 }, stretch: stretch[workout.uuid],
+                                 averageHeartRate: workout.statistics(for: heartRate)?.averageQuantity()?.doubleValue(for: bpm))
         }
     }
 
@@ -179,6 +182,26 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
         let whole = workout.statistics(for: heartRate)
         return RunDetail(heartRate: beats, averageHeartRate: whole?.averageQuantity()?.doubleValue(for: bpm),
                          highestHeartRate: whole?.maximumQuantity()?.doubleValue(for: bpm))
+    }
+
+    /// Asked for on its own, when the runner turns on route postcards.
+    func requestRouteAccess() async throws {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        try await store.requestAuthorization(toShare: [], read: [HKObjectType.workoutType(), HKSeriesType.workoutRoute()])
+    }
+
+    /// Where one run went. The caller turns it into a drawing right away, and nothing is kept.
+    func route(of run: WorkoutRecord) async throws -> [RoutePoint] {
+        let find = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForObject(with: run.id))], sortDescriptors: [], limit: 1)
+        guard let workout = try await find.result(for: store).first else { return [] }
+        let routes = HKSampleQueryDescriptor(predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))], sortDescriptors: [SortDescriptor(\.startDate)])
+        var places: [CLLocation] = []
+        for route in try await routes.result(for: store) {
+            for try await place in HKWorkoutRouteQueryDescriptor(route).results(for: store) where (0...50).contains(place.horizontalAccuracy) {
+                places.append(place)
+            }
+        }
+        return places.sorted { $0.timestamp < $1.timestamp }.map { RoutePoint(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude) }
     }
 
     /// One total for each minute since the run began. Health removes steps that both

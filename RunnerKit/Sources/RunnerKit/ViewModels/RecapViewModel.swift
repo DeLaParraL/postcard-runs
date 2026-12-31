@@ -143,7 +143,7 @@ public final class RecapViewModel {
         return app.usesHealth ? "There's no heart rate for this run. It can take a while to arrive from your Watch, or it may be turned off for this app in the Health app." : nil
     }
 
-    static func clock(_ minutes: Double) -> String {
+    nonisolated static func clock(_ minutes: Double) -> String {
         let seconds = Int((minutes * 60).rounded())
         let (hours, rest) = (seconds / 3600, seconds % 3600)
         return hours > 0 ? String(format: "%d:%02d:%02d", hours, rest / 60, rest % 60) : String(format: "%d:%02d", rest / 60, rest % 60)
