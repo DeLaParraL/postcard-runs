@@ -21,16 +21,19 @@ struct OpeningView: View {
         .onTapGesture(perform: onFinish)
         .accessibilityHidden(true)
         // iOS can start an app in the background, so the clock starts when the runner can see it.
-        .task(id: phase) {
-            guard held == nil else { return }
-            // A picture says nothing to someone who listens to the screen, so VoiceOver goes straight to the app.
-            if usesVoiceOver { return onFinish() }
-            if phase == .active, start == nil {
-                start = .now
-                try? await Task.sleep(for: .seconds(timeline.length - OpeningTimeline.fadeOut))
-            }
-            // Also reached when something interrupts the opening, such as a phone call.
-            if start != nil { onFinish() }
+        .onChange(of: phase, initial: true) { play(for: timeline.length - OpeningTimeline.fadeOut) }
+    }
+
+    /// Once started it always runs to the end. The phase can flicker while an app opens, and that must not cut it short.
+    private func play(for seconds: Double) {
+        guard held == nil, start == nil else { return }
+        // A picture says nothing to someone who listens to the screen, so VoiceOver goes straight to the app.
+        if usesVoiceOver { return onFinish() }
+        guard phase == .active else { return }
+        start = .now
+        Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            onFinish()
         }
     }
 
