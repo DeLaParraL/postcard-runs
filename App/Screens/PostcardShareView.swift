@@ -172,7 +172,7 @@ struct RoutePostcards: View {
                 } else if model.isLoading && model.runs.isEmpty {
                     ProgressView("Drawing your routes").frame(maxWidth: .infinity)
                 } else if model.runs.isEmpty {
-                    if model.hasLoaded { Text(RoutePostcardsViewModel.empty).foregroundStyle(Theme.textSoft) }
+                    if let note = model.note { RouteNote(text: note, model: model) }
                 } else {
                     ScrollView(.horizontal) {
                         HStack(alignment: .top, spacing: 14) {
@@ -203,8 +203,25 @@ struct RouteOffer: View {
         Panel(spacing: 12) {
             Label("Turn your route into a postcard", systemImage: "point.topleft.down.to.point.bottomright.curvepath").font(.headline)
             Text(RoutePostcardsViewModel.promise).font(.subheadline).foregroundStyle(Theme.textSoft)
-            Button("Draw my routes") { Task { await model.turnOn() } }.buttonStyle(.main)
+            if let note = model.note { Label(note, systemImage: "exclamationmark.circle").font(.subheadline.bold()) }
+            Button { Task { await model.turnOn() } } label: {
+                if model.isTurningOn { ProgressView().tint(Theme.ink) } else { Text("Draw my routes") }
+            }
+            .buttonStyle(.main).disabled(model.isTurningOn)
             Text("Apple will ask for your permission next. You can say no, or stop later in settings.").font(.subheadline).foregroundStyle(Theme.textSoft)
+        }
+    }
+}
+
+/// Why there is no picture yet, with a way to look again.
+struct RouteNote: View {
+    let text: String
+    let model: RoutePostcardsViewModel
+    var body: some View {
+        Panel(spacing: 12) {
+            Label("No route to draw yet", systemImage: "point.topleft.down.to.point.bottomright.curvepath").font(.headline)
+            Text(text).font(.subheadline).foregroundStyle(Theme.textSoft)
+            Button("Look again") { Task { await model.load() } }.buttonStyle(.pill)
         }
     }
 }

@@ -57,42 +57,87 @@ public struct RouteRun: Identifiable, Equatable, Sendable {
 public final class RoutePostcardsViewModel {
     static let shown = 8
     private let app: AppModel
+    /// Set on a recap, which is only about one day's run.
+    private let day: Day?
     public private(set) var runs: [RouteRun] = []
     public private(set) var isLoading = false
     public private(set) var hasLoaded = false
-    public init(app: AppModel) { self.app = app }
+    /// True from the tap until Apple's question is answered.
+    public private(set) var isTurningOn = false
+    /// Why there is no picture, in words for the runner. A tap must never end in silence.
+    public private(set) var note: String?
+    private var turnedOnHere = false
+    /// Counts loads, so an older one that finishes late can't replace a newer one.
+    private var loads = 0
+
+    public init(app: AppModel, day: Day? = nil) { (self.app, self.day) = (app, day) }
 
     /// Routes need Apple Health, and their own yes.
     public var canOffer: Bool { app.usesHealth }
     public var isOn: Bool { app.usesHealth && app.state.log.usesRoutes == true }
 
+    /// A recap explains a missing picture after the tap, and on the day of the run while the route may still arrive.
+    public var recapNote: String? { isOn && (turnedOnHere || day == app.today) ? note : nil }
+
     /// Changes when Health brings in runs, which can be after the screen opens. Screens load again when it does.
     public var runCount: Int { app.state.history.workouts.filter { $0.kind == .run }.count }
 
     public func turnOn() async {
-        await app.setUsesRoutes(true)
+        guard !isTurningOn else { return }
+        (isTurningOn, note) = (true, nil)
+        let isAsked = await app.setUsesRoutes(true)
+        isTurningOn = false
+        guard isAsked else {
+            note = Self.notAsked
+            return
+        }
+        turnedOnHere = true
         await load()
     }
 
     /// Every recent run, or only the ones from one day. Treadmill runs need no route, so they need no extra yes.
-    public func load(only day: Day? = nil) async {
+    public func load(only chosen: Day? = nil) async {
         guard app.usesHealth else {
-            runs = []
+            (runs, note) = ([], nil)
             return
         }
-        guard !isLoading else { return }
+        let day = chosen ?? day
+        loads += 1
+        let load = loads
         isLoading = true
-        defer { (isLoading, hasLoaded) = (false, true) }
-        var found: [RouteRun] = []
+        var found: [RouteRun] = [], problems: [RouteDrawing] = []
         for record in app.state.history.workouts.filter({ $0.kind == .run && $0.day <= app.today && (day == nil || $0.day == day) }).sorted(by: { $0.day > $1.day }).prefix(Self.shown) {
-            let art = record.isIndoor ? nil : await app.routeArt(of: record)
-            if record.isIndoor || art != nil { found.append(RouteRun(record: record, art: art)) }
+            if record.isIndoor {
+                found.append(RouteRun(record: record, art: nil))
+                continue
+            }
+            switch await app.drawRoute(of: record) {
+            case .drawn(let art): found.append(RouteRun(record: record, art: art))
+            case let problem: problems.append(problem)
+            }
         }
+        guard load == loads else { return }
         runs = found.filter { isOn || $0.record.isIndoor }
+        note = isOn && runs.isEmpty ? Self.explain(problems) : nil
+        (isLoading, hasLoaded) = (false, true)
+    }
+
+    private static func explain(_ problems: [RouteDrawing]) -> String {
+        if problems.isEmpty { return empty }
+        if problems.contains(.failed) { return failed }
+        return problems.contains(.missing) ? missing : tooShort
     }
 
     public func run(on day: Day) -> RouteRun? { runs.first { $0.day == day } }
 
     public static let promise = "Your route is only used to draw the picture. The app cuts off the start and end, shows no map or street names, and doesn't save where you ran."
     public static let empty = "No routes yet. An outdoor run with your Watch gets a postcard once its route arrives, which can take a few minutes. A treadmill run gets a picture of its own."
+    /// Health never tells an app that the runner said no, so this names both reasons.
+    static let missing = "Apple Health didn't share a route. It can take a few minutes to arrive after an outdoor run. If it doesn't, open the Health app, tap your picture, then Apps, and check that this app can read Workout Routes."
+    static let tooShort = "This route is too short to draw. The app cuts off the start and end to help hide where you live, so it needs a run of about 1 kilometer or more."
+    static let failed = "Apple Health couldn't be read just now. Unlock your iPhone and try again."
+    static let notAsked = "Apple's permission question couldn't open, so nothing was turned on. Please try again."
 }
+
+/// What came of drawing one run's route.
+enum RouteDrawing: Equatable { case drawn(RouteArt), missing, tooShort, failed }

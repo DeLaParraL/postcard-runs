@@ -306,15 +306,26 @@ public final class AppModel {
         if uses, case .new = state.log.changes?[today] { changeRun(nil) } else { save() }
     }
 
-    public func setUsesRoutes(_ uses: Bool) async {
+    /// Apple's question comes first, so nothing turns on when it couldn't be asked. False says it couldn't.
+    @discardableResult public func setUsesRoutes(_ uses: Bool) async -> Bool {
+        if uses {
+            do { try await health.requestRouteAccess() } catch { return false }
+        }
         state.log.usesRoutes = uses
         save()
-        if uses { try? await health.requestRouteAccess() }
+        return true
     }
     /// Only the finished drawing leaves this function. The places themselves are dropped right away.
     func routeArt(of run: WorkoutRecord) async -> RouteArt? {
-        guard usesHealth, state.log.usesRoutes == true, let route = try? await health.route(of: run) else { return nil }
-        return RouteArt(route)
+        if case .drawn(let art) = await drawRoute(of: run) { return art }
+        return nil
+    }
+
+    func drawRoute(of run: WorkoutRecord) async -> RouteDrawing {
+        guard usesHealth, state.log.usesRoutes == true else { return .missing }
+        guard let route = try? await health.route(of: run) else { return .failed }
+        guard !route.isEmpty else { return .missing }
+        return RouteArt(route).map { .drawn($0) } ?? .tooShort
     }
 
     /// Nil goes back to the planned run.

@@ -12,7 +12,7 @@ struct RecapView: View {
     init(day: Day, app: AppModel) {
         self.app = app
         _model = State(initialValue: RecapViewModel(day: day, app: app))
-        _routes = State(initialValue: RoutePostcardsViewModel(app: app))
+        _routes = State(initialValue: RoutePostcardsViewModel(app: app, day: day))
         _shoes = State(initialValue: ShoesViewModel(app: app))
     }
 
@@ -38,6 +38,10 @@ struct RecapView: View {
                         Button { sending = run } label: { Label("Send this run as a postcard", systemImage: "paperplane.fill") }.buttonStyle(.second)
                     } else if routes.canOffer, !routes.isOn {
                         RouteOffer(model: routes)
+                    } else if routes.isOn, routes.isLoading {
+                        ProgressView("Drawing your route").frame(maxWidth: .infinity)
+                    } else if let note = routes.recapNote {
+                        RouteNote(text: note, model: routes)
                     }
                     heartRate
                     if let run = shoes.run(on: model.day) {
@@ -64,7 +68,7 @@ struct RecapView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { app.sheet = nil } } }
         }
         .task { await model.load() }
-        .task { await routes.load(only: model.day) }
+        .task { await routes.load() }
         .sheet(item: $sending) { PostcardShareView(model: PostcardShareModel(run: $0)) }
     }
 

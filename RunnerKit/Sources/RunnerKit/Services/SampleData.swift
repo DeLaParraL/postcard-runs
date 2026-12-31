@@ -188,10 +188,12 @@ public final class SampleServices: HealthReading, WeatherReading, PlanSending, P
         detail.conditions = runConditions
         return detail
     }
-    public func requestRouteAccess() async throws {}
+    public var routeAccessError: PlanSendingError?, routeError: PlanSendingError?
+    public func requestRouteAccess() async throws { if let routeAccessError { throw routeAccessError } }
     /// A made-up loop in the middle of the ocean, a little different for each day.
     public var hasRoutes = true
     public func route(of run: WorkoutRecord) async throws -> [RoutePoint] {
+        if let routeError { throw routeError }
         guard hasRoutes, !run.isIndoor else { return [] }
         let kind = Double(run.day.number % 5), meters = (run.kilometers ?? 3) * 1000
         return (0...300).map { step in

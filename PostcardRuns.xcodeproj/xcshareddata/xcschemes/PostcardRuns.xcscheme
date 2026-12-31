@@ -14,9 +14,23 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "2D1B590799D12F4B5EBF81D8"
+               BlueprintIdentifier = "9CD28A9C6217196BD93CA76D"
                BuildableName = "PostcardRuns.app"
                BlueprintName = "PostcardRuns"
+               ReferencedContainer = "container:PostcardRuns.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3195556299C9F624D4A05554"
+               BuildableName = "PostcardRunsUITests.xctest"
+               BlueprintName = "PostcardRunsUITests"
                ReferencedContainer = "container:PostcardRuns.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -30,13 +44,23 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "2D1B590799D12F4B5EBF81D8"
+            BlueprintIdentifier = "9CD28A9C6217196BD93CA76D"
             BuildableName = "PostcardRuns.app"
             BlueprintName = "PostcardRuns"
             ReferencedContainer = "container:PostcardRuns.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3195556299C9F624D4A05554"
+               BuildableName = "PostcardRunsUITests.xctest"
+               BlueprintName = "PostcardRunsUITests"
+               ReferencedContainer = "container:PostcardRuns.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction
@@ -53,7 +77,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "2D1B590799D12F4B5EBF81D8"
+            BlueprintIdentifier = "9CD28A9C6217196BD93CA76D"
             BuildableName = "PostcardRuns.app"
             BlueprintName = "PostcardRuns"
             ReferencedContainer = "container:PostcardRuns.xcodeproj">
@@ -70,7 +94,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "2D1B590799D12F4B5EBF81D8"
+            BlueprintIdentifier = "9CD28A9C6217196BD93CA76D"
             BuildableName = "PostcardRuns.app"
             BlueprintName = "PostcardRuns"
             ReferencedContainer = "container:PostcardRuns.xcodeproj">

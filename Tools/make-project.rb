@@ -18,7 +18,7 @@ add_tree = lambda do |group, dir|
     File.directory?(full) && !name.end_with?('.xcassets') ? add_tree.(group.new_group(name, name), full) : [group.new_file(name)]
   end
 end
-files = %w[App Watch Widget Shared Assets].to_h { |d| [d, add_tree.(project.new_group(d, d), d)] }
+files = %w[App Watch Widget Shared Assets UITests].to_h { |d| [d, add_tree.(project.new_group(d, d), d)] }
 
 package = project.new(Xcodeproj::Project::Object::XCLocalSwiftPackageReference)
 package.relative_path = 'RunnerKit'
@@ -82,13 +82,24 @@ embed = lambda do |target, name, spec, dst|
 end
 embed.(widget, 'Embed Foundation Extensions', :plug_ins, '')
 embed.(watch, 'Embed Watch Content', :products_directory, '$(CONTENTS_FOLDER_PATH)/Watch')
+
+# Taps real buttons in the Simulator. It isn't part of the app.
+taps = project.new_target(:ui_test_bundle, 'PostcardRunsUITests', :ios, '18.0', nil, :swift)
+files['UITests'].each { |f| taps.source_build_phase.add_file_reference(f) }
+taps.frameworks_build_phase.clear
+taps.add_dependency(app)
+taps.build_configurations.each do |c|
+  c.build_settings.merge!('PRODUCT_NAME' => '$(TARGET_NAME)', 'SWIFT_VERSION' => '5.0', 'GENERATE_INFOPLIST_FILE' => 'YES', 'CODE_SIGN_STYLE' => 'Automatic',
+                          'PRODUCT_BUNDLE_IDENTIFIER' => '$(APP_ID).uitests', 'TEST_TARGET_NAME' => 'PostcardRuns', 'TARGETED_DEVICE_FAMILY' => '1')
+  c.build_settings.delete('DEVELOPMENT_TEAM')
+end
 project['Frameworks']&.remove_from_project
 project.root_object.attributes['LastUpgradeCheck'] = '1640'
 project.save
 
 [app, watch].each do |target|
   scheme = Xcodeproj::XCScheme.new
-  scheme.configure_with_targets(target, nil, launch_target: true)
+  scheme.configure_with_targets(target, target == app ? taps : nil, launch_target: true)
   scheme.save_as(project.path, target.name, true)
 end
 puts "Wrote #{path}: #{project.targets.map(&:name).join(', ')}"

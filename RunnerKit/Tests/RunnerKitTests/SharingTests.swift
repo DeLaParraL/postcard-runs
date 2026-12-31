@@ -109,6 +109,48 @@ import Testing
         services.log.usesHealth = false
         #expect(!RoutePostcardsViewModel(app: services.makeApp()).canOffer)
     }
+    /// Lily tapped "Draw my routes" and nothing seemed to happen. Every ending now says something.
+    @Test func turningOnRoutesNeverEndsInSilence() async {
+        let services = SampleServices(.freshMorning), app = services.makeApp()
+        await app.refresh()
+        let routes = RoutePostcardsViewModel(app: app)
+        services.routeAccessError = .notAllowed
+        await routes.turnOn()
+        #expect(!routes.isOn && !routes.isTurningOn && routes.note == RoutePostcardsViewModel.notAsked)
+        services.routeAccessError = nil
+        services.routeError = .notAllowed
+        await routes.turnOn()
+        #expect(routes.isOn && routes.note == RoutePostcardsViewModel.failed)
+        services.routeError = nil
+        services.hasRoutes = false
+        await routes.load()
+        #expect(routes.note == RoutePostcardsViewModel.missing)
+        services.hasRoutes = true
+        await routes.load()
+        #expect(routes.note == nil && routes.runs.count == 8)
+    }
+    @Test func aRecapSaysWhyItsRunHasNoPicture() async throws {
+        let services = SampleServices(.freshMorning), app = services.makeApp()
+        services.recordRun(minutes: 30)
+        await app.refresh()
+        services.hasRoutes = false
+        let recap = RoutePostcardsViewModel(app: app, day: app.today)
+        await recap.load()
+        #expect(recap.recapNote == nil, "routes are still off")
+        await recap.turnOn()
+        #expect(recap.recapNote == RoutePostcardsViewModel.missing, "older runs with routes don't hide it")
+        let older = RoutePostcardsViewModel(app: app, day: try #require(app.state.history.workouts.map(\.day).min()))
+        await older.load()
+        #expect(older.note != nil && older.recapNote == nil, "an old recap doesn't keep asking")
+        services.hasRoutes = true
+        await recap.load()
+        #expect(recap.recapNote == nil && recap.run(on: app.today) != nil)
+        services.health.workouts.removeAll { $0.day == app.today }
+        services.recordRun(minutes: 5)
+        await app.refresh()
+        await recap.load()
+        #expect(recap.recapNote == RoutePostcardsViewModel.tooShort)
+    }
     @Test func placesAreNeverSaved() async throws {
         let services = SampleServices(.collector), app = services.makeApp()
         await app.refresh()
