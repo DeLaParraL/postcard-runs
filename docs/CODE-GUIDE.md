@@ -48,6 +48,10 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How does the widget update?** A widget isn't a running app. It gives iOS a timeline of entries. Ours has one for now and one for midnight, so yesterday's plan never shows as today's.
 
+**Why is the opening animation not the launch screen?** Apple's launch screen is a still picture that iOS shows before any of our code runs, and Apple asks for it to be plain. Ours is one solid color. The runner is the first thing the app itself draws, and it starts from that same color, so there is no flash between them. It lasts 1.7 seconds, plays only when the app starts fresh, and a tap skips it. The app loads behind it and never waits for it, so the animation doesn't add to the loading. With Reduce Motion on, the picture stays still and is shorter. With VoiceOver on, it is skipped.
+
+**How is the runner drawn?** `RunnerPose` works like a puppet. It holds seven key poses of a stride, blends smoothly between them, and gives back the joints. `OpeningScene` draws rounded limbs between those joints in a SwiftUI `Canvas`. The math is in the shared core, so tests check that the stride has no jumps and that both feet leave the ground.
+
 **What would you do next?** Support runners without a Watch, record the run in our own Watch app for mid-run coaching, and check the guessed limits against real runners' data.
 
 ## Things to be honest about

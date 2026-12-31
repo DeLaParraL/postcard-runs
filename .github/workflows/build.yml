@@ -11,6 +11,10 @@ on:
         description: Take screenshots of the main screens
         type: boolean
         default: false
+      only:
+        description: Only the pictures whose name matches this, such as opening|today
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -46,6 +50,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E '(error|warning): |BUILD' || { tail -60 build.log; exit 1; }
       - name: Take screenshots
         if: inputs.screenshots
+        env:
+          ONLY: ${{ inputs.only }}
         run: bash Tools/screenshots.sh
       - uses: actions/upload-artifact@v4
         if: inputs.screenshots
@@ -70,9 +76,15 @@ jobs:
       - name: Save
         env:
           TOKEN: ${{ github.token }}
+          ONLY: ${{ inputs.only }}
         run: |
           cd screenshots
           git init -q -b screenshots
+          # A run that took only some pictures keeps the others from last time.
+          if [ -n "$ONLY" ]; then
+            git fetch -q --depth 1 "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" screenshots
+            git reset -q FETCH_HEAD && git ls-files -z --deleted | xargs -0 -r git checkout -q --
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add . && git commit -qm "Screenshots of ${{ github.sha }}"
