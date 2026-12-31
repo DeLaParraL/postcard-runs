@@ -34,6 +34,9 @@ shot today-numbers -sample weekNine
 for tab in progress postcards learn; do shot "$tab" -sample weekNine -tab "$tab"; done
 shot numbers-bottom -sample weekNine -scroll bottom
 for screen in checkIn planSent feedback stamp; do shot "$screen" -sample freshMorning -open "$screen"; done
+shot rest-thanks -sample freshMorning -open rest
+shot rest-done -sample freshMorning -open restDone
+shot rest-gold -sample tiredMorning -open gold
 shot lesson -sample tiredMorning -open lesson
 # The largest everyday text size, to check that nothing is cut off.
 xcrun simctl ui "$phone" content_size accessibility-large

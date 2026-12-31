@@ -9,8 +9,10 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
     public var run: PlannedRun?
     public var stamps: Int
     public var isDone: Bool
+    /// Optional, so a snapshot saved by an earlier version still opens.
+    public var gold: Set<Int>?
 
-    public init(day: Day, title: String, detail: String, kind: Activity.Kind, run: PlannedRun? = nil, stamps: Int, isDone: Bool) {
+    public init(day: Day, title: String, detail: String, kind: Activity.Kind, run: PlannedRun? = nil, stamps: Int, isDone: Bool, gold: Set<Int>? = nil) {
         self.day = day
         self.title = title
         self.detail = detail
@@ -18,12 +20,14 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
         self.run = run
         self.stamps = stamps
         self.isDone = isDone
+        self.gold = gold
     }
 
     /// Yesterday's advice must never be shown as today's.
     public func current(on today: Day) -> TodaySnapshot {
         guard day != today else { return self }
-        return TodaySnapshot(day: today, title: "See today's plan", detail: "Open the iPhone app", kind: .rest, stamps: stamps % RunnerProfile.stampsPerPostcard, isDone: false)
+        return TodaySnapshot(day: today, title: "See today's plan", detail: "Open the iPhone app", kind: .rest, stamps: stamps % RunnerProfile.stampsPerPostcard, isDone: false,
+                             gold: stamps == RunnerProfile.stampsPerPostcard ? nil : gold)
     }
 
     public var stampLine: String {

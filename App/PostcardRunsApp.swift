@@ -95,6 +95,11 @@ final class AppSetup {
             case "planSent":
                 await app.answer(.great)
                 await app.sendToWatch()
+            case "rest": app.restToday()
+            case "restDone", "gold":
+                app.restToday()
+                app.dismissReward()
+                if name == "gold" { app.finishLesson("rest-day") }
             case "feedback", "stamp":
                 sample?.recordRun(minutes: 30)
                 await app.refresh()

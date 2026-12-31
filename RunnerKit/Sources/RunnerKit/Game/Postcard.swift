@@ -79,6 +79,8 @@ public enum PostcardCatalog {
 
 public enum Reward: Equatable, Sendable {
     case stamp(filled: Int, source: Stamp.Source)
+    /// A lesson turned today's rest stamp gold.
+    case goldEdge(filled: Int)
     case postcard(Postcard)
     case newStage(Stage)
 }
@@ -90,6 +92,13 @@ extension RunnerProfile {
     public var stampsOnCard: Int { stamps.count % Self.stampsPerPostcard }
     public var cardInProgress: Postcard { PostcardCatalog.stampCard(set: stamps.count / Self.stampsPerPostcard) }
     public func hasStamp(on day: Day) -> Bool { stamps.contains { $0.day == day } }
+
+    public func stamp(on day: Day) -> Stamp? { stamps.first { $0.day == day } }
+
+    /// Which places on the postcard shown today are gold, counted from 1.
+    public func goldPlaces(filled: Int) -> Set<Int> {
+        Set(stamps.suffix(filled).enumerated().filter { $1.isGold }.map { $0.offset + 1 })
+    }
 
     /// Adds at most one stamp a day, and the postcard when the fifth lands.
     mutating func addStamp(_ source: Stamp.Source, on day: Day) -> [Reward] {

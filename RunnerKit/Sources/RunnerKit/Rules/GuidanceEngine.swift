@@ -94,7 +94,7 @@ public struct GuidanceEngine: Sendable {
         }
         // 4. Several signs
         if count >= settings.signsForRest || (count >= settings.signsForRestAfterRun && runIsOff) {
-            var result = answer(.manySigns, .rest, "\(describe(signs)) Learn something small and still earn your stamp.")
+            var result = answer(.manySigns, .rest, "\(describe(signs)) Rest is how you get stronger.")
             result.suggestsDoctor = isLowSpell(day)
             return result
         }

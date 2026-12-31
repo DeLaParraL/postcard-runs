@@ -28,6 +28,7 @@ extension Font {
 /// The five stamps toward a postcard.
 struct StampRow: View {
     let filled: Int
+    var gold: Set<Int> = []
     var width: CGFloat = 52
     var spacing: CGFloat = 10
 
@@ -36,7 +37,7 @@ struct StampRow: View {
             ForEach(1...5, id: \.self) { number in
                 Group {
                     if number <= filled {
-                        Image("stamp-\(number)").resizable().scaledToFit()
+                        Image(gold.contains(number) ? "stamp-gold-\(number)" : "stamp-\(number)").resizable().scaledToFit()
                             .rotationEffect(.degrees([-3, 2, -2, 3, -2][number - 1]))
                     } else {
                         RoundedRectangle(cornerRadius: width * 0.12)
@@ -48,6 +49,6 @@ struct StampRow: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(filled) of 5 stamps")
+        .accessibilityLabel("\(filled) of 5 stamps" + (gold.isEmpty ? "" : ", \(gold.count) with a gold edge"))
     }
 }

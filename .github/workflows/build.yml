@@ -34,7 +34,7 @@ jobs:
     # Mac minutes cost more than Linux ones, so this waits for the tests to pass.
     needs: core
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Build

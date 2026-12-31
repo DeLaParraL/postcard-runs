@@ -35,9 +35,10 @@ import SwiftData
         }
         // One stamp a day, even if two devices each saved one.
         var days = Set<Int>()
-        profile.stamps = fetch(SavedStamp.self).sorted { ($0.day, $0.source) < ($1.day, $1.source) }
+        let saved = fetch(SavedStamp.self), gold = Set(saved.filter(\.isGold).map(\.day))
+        profile.stamps = saved.sorted { ($0.day, $0.source) < ($1.day, $1.source) }
             .filter { days.insert($0.day).inserted }
-            .map { Stamp(day: Day(number: $0.day), source: Stamp.Source(rawValue: $0.source) ?? .run) }
+            .map { Stamp(day: Day(number: $0.day), source: Stamp.Source(rawValue: $0.source) ?? .run, isGold: gold.contains($0.day)) }
         var cards = Set<String>()
         profile.postcards = fetch(SavedPostcard.self).sorted { $0.day < $1.day }
             .filter { cards.insert($0.cardID).inserted }
@@ -69,7 +70,13 @@ import SwiftData
         settings.changed = Date()
 
         for stamp in profile.stamps where !old.stamps.contains(stamp) {
-            context.insert(SavedStamp(day: stamp.day.number, source: stamp.source.rawValue))
+            // A stamp that turned gold is already saved, so update it instead of adding a second one.
+            let same = fetch(SavedStamp.self).filter { $0.day == stamp.day.number }
+            if same.isEmpty {
+                context.insert(SavedStamp(day: stamp.day.number, source: stamp.source.rawValue, isGold: stamp.isGold))
+            } else {
+                for old in same { old.isGold = stamp.isGold }
+            }
         }
         for card in profile.postcards where !old.postcards.contains(card) {
             context.insert(SavedPostcard(cardID: card.id, day: card.day.number))

@@ -5,7 +5,7 @@ import Observation
 @MainActor @Observable
 public final class TodayViewModel {
     public enum Scene: String, Sendable { case run = "scene-run", rest = "scene-rest", morning = "scene-morning" }
-    public enum MainAction: Equatable, Sendable { case sendToWatch, startLesson, confirmDoctor, none }
+    public enum MainAction: Equatable, Sendable { case sendToWatch, rest, startLesson, confirmDoctor, none }
 
     public struct Number: Identifiable, Equatable, Sendable {
         public var id: String { name }
@@ -31,12 +31,13 @@ public final class TodayViewModel {
 
     public var isLoading: Bool { app.guidance == nil }
     public var isDone: Bool { state.profile.hasStamp(on: app.today) || activity == .done }
-    public var kicker: String { Wording.kicker(activity) }
-    public var title: String { Wording.title(activity) }
-    public var reason: String { app.guidance?.reason ?? "" }
+    public var kicker: String { isResting ? "Good call" : Wording.kicker(activity) }
+    public var title: String { isResting ? "Resting today" : Wording.title(activity) }
+    public var reason: String { isResting ? "Your plan will be here when you're ready." : app.guidance?.reason ?? "" }
 
     public var scene: Scene {
-        switch activity {
+        if isResting { return .rest }
+        return switch activity {
         case .rest, .getHelp, .seeDoctor: .rest
         case .walk, .strength: .morning
         case .run, .done: .run
@@ -55,11 +56,23 @@ public final class TodayViewModel {
     public var mainAction: MainAction {
         switch activity {
         case .seeDoctor: return .confirmDoctor
-        case .getHelp, .done: return state.lessonEarnsStamp(today: app.today) ? .startLesson : .none
+        case .getHelp, .done: return .none
         case .run: return isDone ? .none : .sendToWatch
-        case .rest, .walk, .strength: return isDone ? .none : .startLesson
+        case .rest: return isDone ? .none : .rest
+        case .walk, .strength: return isDone ? .none : .startLesson
         }
     }
+
+    /// On any other day the runner can still ask for rest, without giving a reason.
+    public var canAskForRest: Bool { !isPaused && mainAction != .rest && state.canRest(today: app.today) }
+    /// A rest day's lesson is an extra: it adds the gold edge.
+    public var offersGoldLesson: Bool { !isPaused && (mainAction == .rest || state.lessonPrize(today: app.today) == .goldEdge) }
+    /// A health concern reported after resting must still be what the runner sees.
+    public var isResting: Bool { !isPaused && state.profile.stamp(on: app.today)?.source == .rest }
+    private var isPaused: Bool { [.getHelp, .seeDoctor].contains(activity.kind) }
+    public var showsDone: Bool { isDone && !isPaused }
+    /// Several rest days in a row can mean illness, pain or low spirits, so the app asks. It takes nothing away.
+    public var asksAboutRest: Bool { isResting && state.restDaysInARow(today: app.today) >= 3 }
 
     /// Without Apple Health the app can't see that a run happened, so the runner can say so.
     public var canReportRun: Bool {
@@ -89,6 +102,7 @@ public final class TodayViewModel {
 
     public var doneText: String {
         switch state.profile.stamps.last?.source {
+        case .rest where isResting: "Thank you for listening to your body. See you tomorrow!"
         case .run where state.profile.hasStamp(on: app.today): "Your run earned a stamp. Recovery is when your body adapts."
         case .lesson where state.profile.hasStamp(on: app.today): "Your lesson earned a stamp. Rest well."
         case .walk where state.profile.hasStamp(on: app.today): "Your walk earned a stamp. Easy days count."
@@ -103,6 +117,7 @@ public final class TodayViewModel {
         let onCard = state.profile.stampsOnCard
         return onCard == 0 && state.profile.hasStamp(on: app.today) ? RunnerProfile.stampsPerPostcard : onCard
     }
+    public var goldStamps: Set<Int> { state.profile.goldPlaces(filled: stampsFilled) }
     public var stampLabel: String { "\(stampsFilled) of \(RunnerProfile.stampsPerPostcard) stamps" }
     public var postcardName: String {
         stampsFilled == RunnerProfile.stampsPerPostcard

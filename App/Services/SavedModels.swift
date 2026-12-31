@@ -25,9 +25,11 @@ import SwiftData
 @Model final class SavedStamp {
     var day: Int = 0
     var source: String = "run"
-    init(day: Int, source: String) {
+    var isGold: Bool = false
+    init(day: Int, source: String, isGold: Bool) {
         self.day = day
         self.source = source
+        self.isGold = isGold
     }
 }
 

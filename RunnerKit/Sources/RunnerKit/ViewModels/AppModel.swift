@@ -218,6 +218,13 @@ public final class AppModel {
         recalculate()
     }
 
+    /// "I'm resting today", or "I need a rest day" when the app suggested something else.
+    public func restToday() {
+        sheet = nil
+        rewards += state.rest(today: today)
+        recalculate()
+    }
+
     public func finishLesson(_ id: String) {
         sheet = nil
         rewards += state.finishLesson(id, today: today)

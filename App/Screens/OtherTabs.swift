@@ -115,7 +115,7 @@ struct LearnView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Headline("Learn")
-                Text(model.suggestedEarnsStamp ? "Today's lesson earns your stamp." : "A short lesson for today.").foregroundStyle(Theme.textSoft)
+                Text(model.suggestedNote).foregroundStyle(Theme.textSoft)
                 row(model.suggested, height: 210)
                 Text("Saved lessons").font(.headline).padding(.top, 8)
                 if model.saved.isEmpty { Text("Lessons you finish stay here.").foregroundStyle(Theme.textSoft) }

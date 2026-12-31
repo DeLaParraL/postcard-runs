@@ -36,13 +36,16 @@ enum Wording {
         case .run(let planned): (title, detail, run) = (verb(planned), "\(planned.totalMinutes) minutes", planned)
         case .walk(let minutes): (title, detail) = ("Easy walk", "\(minutes.lowerBound) minutes, or a lesson")
         case .strength(let minutes): (title, detail) = ("Strength", "\(minutes.lowerBound) minutes, or a lesson")
-        case .rest: (title, detail) = ("Rest and learn", "Your lesson is on your iPhone")
+        case .rest: (title, detail) = ("Rest today", "Tap to collect your stamp")
         case .done: (title, detail) = ("Done for today", "Recovery is part of it")
         // A widget can be seen by anyone, so it doesn't mention a health concern.
         case .getHelp, .seeDoctor: (title, detail) = ("Your plan is paused", "Open the iPhone app")
         }
-        if stamped { (title, detail, run) = ("Done for today", "Recovery is part of it", nil) }
-        return TodaySnapshot(day: today, title: title, detail: detail, kind: guidance.activity.kind, run: run, stamps: filled, isDone: stamped)
+        let isPaused = [.getHelp, .seeDoctor].contains(guidance.activity.kind)
+        let isResting = !isPaused && state.profile.stamp(on: today)?.source == .rest
+        if stamped, !isPaused { (title, detail, run) = ("Done for today", "Recovery is part of it", nil) }
+        if isResting { (title, detail) = ("Resting today", "See you tomorrow") }
+        return TodaySnapshot(day: today, title: title, detail: detail, kind: isResting ? .rest : guidance.activity.kind, run: run, stamps: filled, isDone: stamped, gold: state.profile.goldPlaces(filled: filled))
     }
 
     private static func verb(_ run: PlannedRun) -> String {

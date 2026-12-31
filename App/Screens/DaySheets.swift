@@ -97,16 +97,16 @@ struct RewardView: View {
                 picture
                     .scaleEffect(hasLanded || reduceMotion ? 1 : 1.4)
                     .opacity(hasLanded || reduceMotion ? 1 : 0)
-                Headline(title, size: 58)
+                Headline(title, size: isRest ? 48 : 58)
                 Text(message).foregroundStyle(Theme.textSoft)
-                if case .stamp(let filled, _) = reward { Panel { StampRow(filled: filled) } }
+                if let filled { Panel { StampRow(filled: filled, gold: app.state.profile.goldPlaces(filled: filled)) } }
                 Button("Continue") { app.dismissReward() }.buttonStyle(.main).padding(.top, 12)
             }
             .multilineTextAlignment(.center)
             .padding(24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background { SceneBackground(name: "scene-run").overlay(Theme.night.opacity(0.55).ignoresSafeArea()) }
+        .background { SceneBackground(name: isRest ? "scene-rest" : "scene-run").overlay(Theme.night.opacity(0.55).ignoresSafeArea()) }
         .onAppear { withAnimation(.spring(duration: 0.55, bounce: 0.4)) { hasLanded = true } }
         .sensoryFeedback(.success, trigger: hasLanded)
         .accessibilityAddTraits(.isModal)
@@ -114,8 +114,8 @@ struct RewardView: View {
 
     @ViewBuilder private var picture: some View {
         switch reward {
-        case .stamp(let filled, _):
-            Image("stamp-\(filled)").resizable().scaledToFit().frame(width: 176).rotationEffect(.degrees(-6)).shadow(radius: 18, y: 14).accessibilityHidden(true)
+        case .stamp(let filled, _), .goldEdge(let filled):
+            Image(app.state.profile.goldPlaces(filled: filled).contains(filled) ? "stamp-gold-\(filled)" : "stamp-\(filled)").resizable().scaledToFit().frame(width: 176).rotationEffect(.degrees(-6)).shadow(radius: 18, y: 14).accessibilityHidden(true)
         case .postcard(let card):
             VStack(alignment: .leading, spacing: 12) {
                 PostcardImage(art: card.art, description: card.artDescription, height: 200)
@@ -128,8 +128,16 @@ struct RewardView: View {
         }
     }
 
+    private var filled: Int? {
+        switch reward { case .stamp(let filled, _), .goldEdge(let filled): filled; default: nil }
+    }
+
+    private var isRest: Bool { if case .stamp(_, .rest) = reward { true } else { false } }
+
     private var title: String {
         switch reward {
+        case .stamp(_, .rest): "Thank you for listening to your body"
+        case .goldEdge: "Your stamp turned gold"
         case .stamp: "Stamp earned"
         case .postcard: "New postcard"
         case .newStage(let stage): "You've reached \(stage.name)"
@@ -138,6 +146,8 @@ struct RewardView: View {
 
     private var message: String {
         switch reward {
+        case .stamp(_, .rest): "See you tomorrow! Your plan will wait for you."
+        case .goldEdge: "You rested and learned something too."
         case .stamp(_, .run): "You did the run your body was ready for."
         case .stamp(_, .lesson): "You learned something and gave your body time to recover."
         case .stamp(_, .walk): "An easy walk keeps the habit going."

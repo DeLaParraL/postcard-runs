@@ -76,18 +76,65 @@ public struct RunnerState: Sendable {
         return rewards
     }
 
-    /// True when finishing a lesson today would add a stamp.
-    public func lessonEarnsStamp(today: Day) -> Bool {
-        guard !profile.hasStamp(on: today), let suggested = log.entries[today]?.suggested else { return false }
-        return [.rest, .walk, .strength, .seeDoctor].contains(suggested)
+    /// Resting is allowed on any day without a stamp or a run, whatever the app suggested.
+    public func canRest(today: Day) -> Bool {
+        guard !profile.hasStamp(on: today), !ranToday(today), let suggested = log.entries[today]?.suggested else { return false }
+        return ![.done, .getHelp].contains(suggested)
+    }
+
+    private func ranToday(_ today: Day) -> Bool {
+        log.results.contains { $0.day == today } || runWaitingForFeedback(today: today) != nil
+    }
+
+    /// Resting is enough for the stamp. The plan keeps its place, so nothing is missed.
+    public mutating func rest(today: Day) -> [Reward] {
+        guard canRest(today: today) else { return [] }
+        log.restDays = (log.restDays ?? []) + [today]
+        log.entries[today]?.run = nil
+        log.entries[today]?.movesPlanForward = false
+        return profile.addStamp(.rest, on: today)
+    }
+
+    /// Rest days in a row up to today.
+    public func restDaysInARow(today: Day) -> Int {
+        let days = Set(log.restDays ?? [])
+        var count = 0
+        while days.contains(today.adding(-count)) { count += 1 }
+        return count
+    }
+
+    public enum LessonPrize: Sendable { case stamp, goldEdge, none }
+
+    /// What finishing a lesson would add today.
+    public func lessonPrize(today: Day) -> LessonPrize {
+        if let stamp = profile.stamp(on: today) { return stamp.source == .rest && !stamp.isGold ? .goldEdge : .none }
+        guard let suggested = log.entries[today]?.suggested else { return .none }
+        return [.rest, .walk, .strength, .seeDoctor].contains(suggested) ? .stamp : .none
     }
 
     public mutating func finishLesson(_ id: String, today: Day) -> [Reward] {
-        let rewards = lessonEarnsStamp(today: today) ? profile.addStamp(.lesson, on: today) : []
+        var rewards: [Reward] = []
+        switch lessonPrize(today: today) {
+        case .stamp where log.entries[today]?.suggested == .rest && canRest(today: today):
+            // Learning on a rest day counts as resting too, so it earns the stamp and the edge at once.
+            rewards = rest(today: today)
+            makeGold(today)
+        case .stamp:
+            rewards = profile.addStamp(.lesson, on: today)
+        case .goldEdge:
+            makeGold(today)
+            rewards = [.goldEdge(filled: profile.stampsOnCard == 0 ? RunnerProfile.stampsPerPostcard : profile.stampsOnCard)]
+        case .none: break
+        }
         // Move it to the end, so the lesson read longest ago comes first when all are read.
         profile.lessonsRead.removeAll { $0 == id }
         profile.lessonsRead.append(id)
         return rewards
+    }
+
+    private mutating func makeGold(_ day: Day) {
+        guard let index = profile.stamps.firstIndex(where: { $0.day == day }) else { return }
+        profile.stamps[index].isGold = true
     }
 
     /// Runs anyway on a walk, strength or rest day. It repeats a known run and never moves the plan on.

@@ -64,7 +64,7 @@ struct TodayView: View {
         .buttonStyle(.plain)
         if let note = model.doctorNote { Panel { Text(note) } }
         if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
-        if model.isDone {
+        if model.showsDone {
             Panel {
                 Label("Done for today", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Theme.teal)
                 Text(model.doneText).foregroundStyle(Theme.textSoft)
@@ -73,12 +73,25 @@ struct TodayView: View {
         switch model.mainAction {
         case .sendToWatch:
             Button { Task { await app.sendToWatch() } } label: { Label("Send to Watch", systemImage: "applewatch") }.buttonStyle(.main)
+        case .rest:
+            Button("I'm resting today") { app.restToday() }.buttonStyle(.main)
         case .startLesson:
             Button("Start today's lesson") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.main)
         case .confirmDoctor:
             Button("A doctor says I can exercise") { app.confirmDoctorCleared() }.buttonStyle(.main)
         case .none:
             EmptyView()
+        }
+        if model.offersGoldLesson {
+            Button("Learn something for a gold edge") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.second)
+        }
+        if model.canAskForRest { Button("I need a rest day") { app.restToday() }.buttonStyle(.second) }
+        if model.asksAboutRest {
+            Panel(spacing: 12) {
+                Text("That's three rest days or more in a row").font(.headline)
+                Text("That's okay. If you're in pain or feel unwell, tell the app and your plan will adjust.").foregroundStyle(Theme.textSoft)
+                Button("Something's wrong") { app.sheet = .checkIn }.frame(minHeight: 44)
+            }
         }
         if model.canReportRun { Button("I finished a run") { app.sheet = .runFeedback }.frame(minHeight: 44) }
         if let hint = model.stampHint { Text(hint).font(.subheadline).foregroundStyle(Theme.textSoft) }
@@ -167,7 +180,7 @@ struct TodayView: View {
                 HStack { Text(model.postcardName).font(.headline); Spacer(); Text(model.stampLabel).font(.subheadline).foregroundStyle(Theme.textSoft) }
                 VStack(alignment: .leading) { Text(model.postcardName).font(.headline); Text(model.stampLabel).font(.subheadline) }
             }
-            StampRow(filled: model.stampsFilled)
+            StampRow(filled: model.stampsFilled, gold: model.goldStamps)
         }
     }
 

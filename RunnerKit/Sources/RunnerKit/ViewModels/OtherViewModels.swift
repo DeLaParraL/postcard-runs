@@ -61,7 +61,13 @@ public final class LearnViewModel {
     public init(app: AppModel) { self.app = app }
 
     public var suggested: Lesson { app.todaysLesson }
-    public var suggestedEarnsStamp: Bool { app.state.lessonEarnsStamp(today: app.today) }
+    public var suggestedNote: String {
+        switch app.state.lessonPrize(today: app.today) {
+        case .stamp: "Today's lesson earns your stamp."
+        case .goldEdge: "Today's lesson gives your stamp a gold edge."
+        case .none: "A short lesson for today."
+        }
+    }
     /// Newest first.
     public var saved: [Lesson] { app.state.profile.lessonsRead.reversed().compactMap(LessonLibrary.lesson(id:)) }
 }
@@ -83,7 +89,13 @@ public final class LessonViewModel {
 
     public var isCorrect: Bool { chosen == lesson.question.correct }
     public var feedback: String? { chosen == nil ? nil : (isCorrect ? lesson.question.ifRight : lesson.question.ifWrong) }
-    public var finishTitle: String { app.state.lessonEarnsStamp(today: app.today) ? "Collect your stamp" : "Save this lesson" }
+    public var finishTitle: String {
+        switch app.state.lessonPrize(today: app.today) {
+        case .stamp: "Collect your stamp"
+        case .goldEdge: "Add the gold edge"
+        case .none: "Save this lesson"
+        }
+    }
 
     public func showQuestion() { step = .question }
     public func backToReading() { step = .reading }

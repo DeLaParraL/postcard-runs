@@ -14,6 +14,24 @@ struct MainButtonStyle: ButtonStyle {
     }
 }
 
+/// A clear second choice beside the main one.
+struct SecondButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(Theme.teal)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(Theme.night.opacity(0.5), in: .capsule)
+            .overlay { Capsule().strokeBorder(Theme.teal, lineWidth: 1.5) }
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+extension ButtonStyle where Self == SecondButtonStyle {
+    static var second: SecondButtonStyle { SecondButtonStyle() }
+}
+
 extension ButtonStyle where Self == MainButtonStyle {
     static var main: MainButtonStyle { MainButtonStyle() }
 }

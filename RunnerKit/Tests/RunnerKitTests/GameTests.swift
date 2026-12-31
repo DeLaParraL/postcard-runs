@@ -42,7 +42,7 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         let rewards = s.finishRun(finishedEveryPart: true, feeling: .good, today: today)
         #expect(!rewards.contains { if case .stamp = $0 { true } else { false } })
         #expect(s.profile.planPosition == 0)
-        #expect(s.lessonEarnsStamp(today: today))
+        #expect(!s.canRest(today: today) && s.lessonPrize(today: today) == .stamp)
         #expect(s.finishLesson("rest-day", today: today) == [.stamp(filled: 1, source: .lesson)])
     }
     @Test func aLessonOnARunDayIsSavedWithoutAStamp() {
@@ -76,7 +76,7 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         var s = state()
         s.answer(.emergency, today: today)
         _ = s.refresh(today: today)
-        #expect(!s.lessonEarnsStamp(today: today) && s.chooseRun(today: today) == nil)
+        #expect(s.lessonPrize(today: today) == .none && s.chooseRun(today: today) == nil)
         #expect(s.log.needsDoctor)
     }
     @Test func laterAdviceCannotChangeAnEarnedDay() {
@@ -131,6 +131,86 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         #expect(Set(read).count == LessonLibrary.all.count - 1)
         #expect(!read.contains("coming-back"))
         for lesson in LessonLibrary.all { #expect(lesson.question.answers.indices.contains(lesson.question.correct)) }
+    }
+}
+
+@Suite struct RestDays {
+    /// Resting is enough on every kind of day, and the plan keeps its place.
+    @Test func restEarnsAStampAndKeepsThePlan() {
+        for history in [normalHistory(), normalHistory(runsDaysAgo: [1]), normalHistory(runsDaysAgo: [2, 4, 6]), normalHistory(sleep: 5, restingYesterday: 72)] {
+            var s = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: history)
+            s.profile.planPosition = 5
+            _ = s.refresh(today: today)
+            let run = s.engine.planner.next(s.profile, log: s.log, history: s.history, today: today)
+            #expect(s.canRest(today: today))
+            #expect(s.rest(today: today) == [.stamp(filled: 1, source: .rest)])
+            #expect(s.rest(today: today).isEmpty && s.profile.stamps.count == 1, "one stamp a day")
+            #expect(s.profile.planPosition == 5)
+            #expect(s.engine.planner.next(s.profile, log: s.log, history: s.history, today: today.adding(1)) == run)
+        }
+    }
+    @Test func aLessonTurnsTheStampGoldOnce() {
+        var s = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory())
+        _ = s.refresh(today: today)
+        _ = s.rest(today: today)
+        #expect(s.lessonPrize(today: today) == .goldEdge)
+        #expect(s.finishLesson("sleep", today: today) == [.goldEdge(filled: 1)])
+        #expect(s.finishLesson("strength", today: today).isEmpty && s.profile.stamps.count == 1)
+    }
+    @Test func aLessonFirstOnARestDayEarnsBothAtOnce() {
+        var s = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory(runsDaysAgo: [1], sleep: 4, restingYesterday: 75))
+        #expect(s.refresh(today: today).guidance.activity == .rest)
+        #expect(s.finishLesson("rest-day", today: today) == [.stamp(filled: 1, source: .rest)])
+        #expect(s.profile.goldPlaces(filled: 1) == [1] && s.restDaysInARow(today: today) == 1)
+    }
+    @Test func goldKeepsItsPlaceOnTheCard() {
+        var profile = RunnerProfile()
+        profile.stamps = (0..<7).map { Stamp(day: today.adding($0), source: .rest, isGold: $0 == 1 || $0 == 6) }
+        #expect(profile.goldPlaces(filled: 2) == [2])
+        profile.stamps.removeLast(2)
+        #expect(profile.goldPlaces(filled: 5) == [2])
+    }
+    @Test func noRestStampAfterARunOrInAnEmergency() {
+        var ran = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory(runsDaysAgo: [0]))
+        _ = ran.refresh(today: today)
+        #expect(ran.rest(today: today).isEmpty)
+        var ill = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory())
+        ill.answer(.emergency, today: today)
+        _ = ill.refresh(today: today)
+        #expect(!ill.canRest(today: today))
+    }
+}
+
+@MainActor @Suite struct RestScreens {
+    @Test func askingForRestOnARunDay() async {
+        let services = SampleServices(.freshMorning), app = services.makeApp()
+        await app.refresh()
+        let page = TodayViewModel(app: app)
+        #expect(page.mainAction == .sendToWatch && page.canAskForRest && !page.offersGoldLesson)
+        app.restToday()
+        #expect(app.rewards.first == .stamp(filled: page.stampsFilled, source: .rest))
+        #expect(page.isResting && page.scene == .rest && page.doneText.contains("listening to your body") && page.offersGoldLesson)
+        #expect(!page.canAskForRest && !page.canReportRun && page.plan.isEmpty && !page.asksAboutRest)
+        #expect(services.snapshot?.title == "Resting today" && services.snapshot?.run == nil)
+        app.finishLesson("sleep")
+        #expect(!page.offersGoldLesson && page.goldStamps == [page.stampsFilled])
+    }
+    @Test func anEmergencyAfterRestingIsNotHidden() async {
+        let services = SampleServices(.freshMorning), app = services.makeApp()
+        await app.refresh()
+        app.restToday()
+        await app.answer(.emergency)
+        let page = TodayViewModel(app: app)
+        #expect(page.title == "Stop and get medical help" && !page.isResting && !page.showsDone && !page.offersGoldLesson)
+        #expect(services.snapshot?.title == "Your plan is paused")
+    }
+    @Test func threeRestDaysInARowBringAGentleQuestion() async {
+        let services = SampleServices(.freshMorning)
+        services.log.restDays = [1, 2].map { Day(Date()).adding(-$0) }
+        let app = services.makeApp()
+        await app.refresh()
+        app.restToday()
+        #expect(TodayViewModel(app: app).asksAboutRest)
     }
 }
 

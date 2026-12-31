@@ -87,7 +87,7 @@ import Testing
     @Test func aRestDayIsEarnedByLearning() async {
         let (app, services) = await open(.tiredMorning)
         let today = TodayViewModel(app: app)
-        #expect(today.title == "Rest today" && today.mainAction == .startLesson)
+        #expect(today.title == "Rest today" && today.mainAction == .rest && today.offersGoldLesson)
         #expect(today.factors.filter(\.isWarning).count == 2)
         let lesson = LessonViewModel(id: app.todaysLesson.id, app: app)!
         #expect(lesson.finishTitle == "Collect your stamp")
@@ -98,7 +98,7 @@ import Testing
         lesson.choose(lesson.lesson.question.correct)
         lesson.finish()
         #expect(today.isDone && LearnViewModel(app: app).saved.first?.id == lesson.lesson.id)
-        #expect(services.snapshot?.title == "Done for today")
+        #expect(services.snapshot?.title == "Resting today")
     }
     @Test func detailGrowsAtThirtyMinutes() async {
         let (app, _) = await open(.weekNine)

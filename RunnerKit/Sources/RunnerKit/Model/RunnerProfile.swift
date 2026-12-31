@@ -1,12 +1,15 @@
 import Foundation
 
 public struct Stamp: Codable, Hashable, Sendable {
-    public enum Source: String, Codable, Sendable { case run, walk, strength, lesson }
+    public enum Source: String, Codable, Sendable { case run, walk, strength, lesson, rest }
     public var day: Day
     public var source: Source
-    public init(day: Day, source: Source) {
+    /// A rest day's stamp gets a gold edge when the runner also finishes a lesson.
+    public var isGold: Bool
+    public init(day: Day, source: Source, isGold: Bool = false) {
         self.day = day
         self.source = source
+        self.isGold = isGold
     }
 }
 
