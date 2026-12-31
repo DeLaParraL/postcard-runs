@@ -24,6 +24,7 @@ import SwiftData
         let settings = fetch(SavedSettings.self).max { $0.changed < $1.changed }
         if let settings {
             profile.goal = Goal(rawValue: settings.goal)
+            profile.goalSince = settings.goalSince.map(Day.init(number:))
             profile.stage = Stage(rawValue: settings.stage) ?? .runWalk
             profile.planPosition = settings.planPosition
             profile.stageStarted = settings.stageStarted.map(Day.init(number:))
@@ -61,6 +62,7 @@ import SwiftData
             return new
         }()
         settings.goal = profile.goal?.rawValue ?? ""
+        settings.goalSince = profile.goalSince?.number
         settings.stage = profile.stage.rawValue
         settings.planPosition = profile.planPosition
         settings.stageStarted = profile.stageStarted?.number

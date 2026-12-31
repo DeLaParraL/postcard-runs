@@ -23,11 +23,11 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
     public var stamps: Int
     public var isDone: Bool
     /// Optional, so a snapshot saved by an earlier version still opens.
-    public var art: [String]?
+    public var earned: [Stamp]?
     /// Nil when the runner uses the app without Apple Health, because recording a run needs it.
     public var watch: WatchGuide?
 
-    public init(day: Day, title: String, detail: String, kind: Activity.Kind, run: PlannedRun? = nil, stamps: Int, isDone: Bool, art: [String]? = nil) {
+    public init(day: Day, title: String, detail: String, kind: Activity.Kind, run: PlannedRun? = nil, stamps: Int, isDone: Bool, earned: [Stamp]? = nil) {
         self.day = day
         self.title = title
         self.detail = detail
@@ -35,7 +35,7 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
         self.run = run
         self.stamps = stamps
         self.isDone = isDone
-        self.art = art
+        self.earned = earned
     }
 
     /// Anyone can see a Home Screen, so heart rate numbers stay out of the widget's file.
@@ -49,11 +49,11 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
     public func current(on today: Day) -> TodaySnapshot {
         guard day != today else { return self }
         return TodaySnapshot(day: today, title: "See today's plan", detail: "Open the iPhone app", kind: .rest, stamps: stamps % RunnerProfile.stampsPerPostcard, isDone: false,
-                             art: stamps == RunnerProfile.stampsPerPostcard ? [] : art)
+                             earned: stamps == RunnerProfile.stampsPerPostcard ? [] : earned)
     }
 
-    /// The stamp pictures, or plain ones for a snapshot from before they were saved.
-    public var stampArt: [String] { art ?? (0..<stamps).map { "stamp-run-\($0 % Stamp.Source.run.pictures + 1)" } }
+    /// The stamps to draw, or stand-ins for a snapshot from before they were saved.
+    public var newestStamps: [Stamp] { earned ?? (0..<stamps).map { Stamp(day: day.adding($0 - stamps), source: .run) } }
 
     public var stampLine: String {
         let left = RunnerProfile.stampsPerPostcard - stamps

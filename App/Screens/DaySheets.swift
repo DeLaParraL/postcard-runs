@@ -114,7 +114,7 @@ struct RewardView: View {
                     .opacity(hasLanded || reduceMotion ? 1 : 0)
                 Headline(title, size: isRest ? 48 : 58)
                 Text(message).foregroundStyle(Theme.textSoft)
-                if let filled { Panel { StampRow(art: app.state.profile.stampArt(filled: filled)) } }
+                if let filled { Panel { StampRow(stamps: app.state.profile.newestStamps(filled)) } }
                 Button("Continue") { app.dismissReward() }.buttonStyle(.main).padding(.top, 12)
             }
             .multilineTextAlignment(.center)
@@ -130,7 +130,11 @@ struct RewardView: View {
     @ViewBuilder private var picture: some View {
         switch reward {
         case .stamp, .goldEdge:
-            Image(app.state.profile.stampArt.last ?? "stamp-run-1").resizable().scaledToFit().frame(width: 176).rotationEffect(.degrees(-6)).shadow(radius: 18, y: 14).accessibilityHidden(true)
+            let stamp = app.state.profile.stamps.last ?? Stamp(day: app.today, source: .run)
+            VStack(spacing: 14) {
+                StampFace(stamp: stamp).frame(width: 176).rotationEffect(.degrees(-6)).shadow(radius: 18, y: 14)
+                Text(stamp.picture.name).font(.headline).foregroundStyle(Theme.gold)
+            }
         case .postcard(let card):
             VStack(alignment: .leading, spacing: 12) {
                 PostcardImage(art: card.art, description: card.artDescription, height: 200)

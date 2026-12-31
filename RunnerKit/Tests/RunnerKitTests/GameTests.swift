@@ -161,14 +161,14 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         var s = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory(runsDaysAgo: [1], sleep: 4, restingYesterday: 75))
         #expect(s.refresh(today: today).guidance.activity == .rest)
         #expect(s.finishLesson("rest-day", today: today) == [.stamp(filled: 1, source: .rest)])
-        #expect(s.profile.stampArt(filled: 1) == ["stamp-gold-rest-1"] && s.restDaysInARow(today: today) == 1)
+        #expect(s.profile.newestStamps(1) == [Stamp(day: today, source: .rest, isGold: true)] && s.restDaysInARow(today: today) == 1)
     }
     @Test func goldKeepsItsPlaceOnTheCard() {
         var profile = RunnerProfile()
         profile.stamps = (0..<7).map { Stamp(day: today.adding($0), source: .rest, isGold: $0 == 1 || $0 == 6) }
-        #expect(profile.stampArt(filled: 2) == ["stamp-rest-2", "stamp-gold-rest-1"])
+        #expect(profile.newestStamps(2).map(\.isGold) == [false, true])
         profile.stamps.removeLast(2)
-        #expect(profile.stampArt(filled: 5)[1] == "stamp-gold-rest-2")
+        #expect(profile.newestStamps(5).map(\.isGold) == [false, true, false, false, false])
     }
     @Test func noRestStampAfterARunOrInAnEmergency() {
         var ran = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory(runsDaysAgo: [0]))
@@ -388,7 +388,7 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         #expect(!page.canAskForRest && !page.canReportRun && page.plan.isEmpty && !page.asksAboutRest)
         #expect(services.snapshot?.title == "Resting today" && services.snapshot?.run == nil)
         app.finishLesson("sleep")
-        #expect(!page.offersGoldLesson && page.stampArt.last?.hasPrefix("stamp-gold-rest") == true)
+        #expect(!page.offersGoldLesson && page.stamps.last?.source == .rest && page.stamps.last?.isGold == true)
     }
     @Test func anEmergencyAfterRestingIsNotHidden() async {
         let services = SampleServices(.freshMorning), app = services.makeApp()
@@ -439,11 +439,6 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         return PostcardsViewModel(app: services.makeApp())
     }
 
-    @Test func stampsShowHowTheyWereEarnedAndTakeTurns() {
-        var profile = RunnerProfile()
-        for (i, source) in [Stamp.Source.run, .rest, .run, .run, .run, .lesson].enumerated() { _ = profile.addStamp(source, on: today.adding(i)) }
-        #expect(profile.stampArt == ["stamp-run-1", "stamp-rest-1", "stamp-run-2", "stamp-run-3", "stamp-run-1", "stamp-lesson-1"])
-    }
     @Test func aStampCardRemembersItsFiveStamps() {
         let end = Day(Date())
         let page = model { p in for ago in stride(from: 24, through: 0, by: -4) { _ = p.addStamp(.run, on: end.adding(-ago)) } }
@@ -459,7 +454,7 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
         func day(_ y: Int, _ m: Int, _ d: Int) -> Day { Day(calendar.date(from: DateComponents(year: y, month: m, day: d, hour: 12))!, calendar: calendar) }
-        let stamp = DatedStamp(stamp: Stamp(day: day(2026, 12, 31), source: .run), art: "a")
+        let stamp = DatedStamp(stamp: Stamp(day: day(2026, 12, 31), source: .run))
         let january = StampMonth(monthsBack: 0, from: day(2027, 1, 20), stamps: [stamp])
         // January 1, 2027 is a Friday.
         #expect(january.days.count == 31 && january.stamps.isEmpty && january.leadingBlanks(firstWeekday: 1) == 5 && january.leadingBlanks(firstWeekday: 2) == 4)

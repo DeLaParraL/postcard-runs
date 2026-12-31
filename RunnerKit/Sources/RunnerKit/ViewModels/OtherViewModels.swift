@@ -73,12 +73,28 @@ public final class PostcardsViewModel {
         stampCard.how = "\(profile.stampsOnCard) of \(RunnerProfile.stampsPerPostcard) stamps"
         let have = Set(profile.postcards.map(\.id))
         let running = Array(PostcardCatalog.runningFirsts.filter { !have.contains($0.id) }.prefix(3))
-        return [stampCard] + running + PostcardCatalog.careFirsts.filter { !have.contains($0.id) }
+        // Of the cards that count runs or stamps, only the next one, so the list never looks endless.
+        let steady = PostcardCatalog.steadyFirsts.filter { !have.contains($0.id) }
+        let next = ["runs-", "stamps-"].compactMap { kind in steady.first { $0.id.hasPrefix(kind) } }
+        let rest = steady.filter { !$0.id.hasPrefix("runs-") && !$0.id.hasPrefix("stamps-") }
+        return [stampCard] + running + rest + next + PostcardCatalog.careFirsts.filter { !have.contains($0.id) }
+    }
+
+    /// Secret postcards not found yet. Only how many, so no screen can give one away.
+    public var secretsLeft: Int {
+        let have = Set(profile.postcards.map(\.id))
+        return PostcardCatalog.secrets.filter { !have.contains($0.id) }.count
+    }
+
+    /// "12 of 57 postcards found". Later editions of a card don't count twice.
+    public var progressLine: String {
+        let all = Set((PostcardCatalog.milestones + PostcardCatalog.stampCards).map(\.id))
+        return "\(all.intersection(profile.postcards.map(\.id)).count) of \(all.count) postcards found"
     }
 
     // MARK: Stamp calendar
 
-    private var datedStamps: [DatedStamp] { zip(profile.stamps, profile.stampArt).map { DatedStamp(stamp: $0, art: $1) } }
+    private var datedStamps: [DatedStamp] { profile.stamps.map(DatedStamp.init) }
 
     /// The month on show, counted back from this one.
     public private(set) var monthsBack = 0
@@ -140,7 +156,7 @@ public struct Keepsake: Identifiable, Equatable, Sendable {
 
 public struct DatedStamp: Identifiable, Equatable, Sendable {
     public var stamp: Stamp
-    public var art: String
+    public var picture: DayPicture { stamp.picture }
     public var day: Day { stamp.day }
     public var source: Stamp.Source { stamp.source }
     public var isGold: Bool { stamp.isGold }

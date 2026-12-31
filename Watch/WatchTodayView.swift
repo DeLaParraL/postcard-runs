@@ -23,7 +23,7 @@ struct WatchTodayView: View {
                         Text("Today").font(.footnote.bold()).foregroundStyle(Theme.gold)
                         Text(today.title).font(.headline(32)).fixedSize(horizontal: false, vertical: true)
                         Text(today.detail).font(.footnote).foregroundStyle(Theme.textSoft)
-                        StampRow(art: today.stampArt, width: 27, spacing: 5).padding(.vertical, 4)
+                        StampRow(stamps: today.newestStamps, width: 27, spacing: 5).padding(.vertical, 4)
                         if today.run != nil { buttons(today.watch) }
                     } else {
                         Text("Open the iPhone app once to get today's plan.")

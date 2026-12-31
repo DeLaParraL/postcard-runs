@@ -231,7 +231,7 @@ struct TodayView: View {
                 HStack { Text(model.postcardName).font(.headline); Spacer(); Text(model.stampLabel).font(.subheadline).foregroundStyle(Theme.textSoft) }
                 VStack(alignment: .leading) { Text(model.postcardName).font(.headline); Text(model.stampLabel).font(.subheadline) }
             }
-            StampRow(art: model.stampArt)
+            StampRow(stamps: model.stamps)
         }
     }
 
