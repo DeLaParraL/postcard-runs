@@ -20,6 +20,7 @@ struct LessonView: View {
                     .padding(20)
                 }
             }
+            .pageBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     if model?.step == .question { Button("Back") { model?.backToReading() } } else { Button("Close") { dismiss() } }

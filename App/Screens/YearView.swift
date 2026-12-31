@@ -39,7 +39,8 @@ struct YearView: View {
                     YearPrint(model: model)
                         .frame(width: YearPrint.size.width, height: YearPrint.size.height)
                         .scaleEffect(0.8).frame(width: YearPrint.size.width * 0.8, height: YearPrint.size.height * 0.8)
-                        .shadow(color: .black.opacity(0.45), radius: 18, y: 12)
+                        .compositingGroup()
+                        .shadow(color: .black.opacity(0.35), radius: 12, y: 8)
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore).accessibilityLabel("The picture to share. \(model.spoken)")
                     Panel(spacing: 10) {

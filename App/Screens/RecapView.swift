@@ -60,6 +60,7 @@ struct RecapView: View {
             #if DEBUG
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
             #endif
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { app.sheet = nil } } }
         }
         .task { await model.load() }

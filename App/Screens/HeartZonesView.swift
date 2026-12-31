@@ -10,6 +10,7 @@ struct HeartZonesView: View {
     var body: some View {
         NavigationStack {
             HeartZonesPage(app: app, run: run)
+                .pageBackground()
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }

@@ -30,6 +30,7 @@ struct RaceView: View {
             .defaultScrollAnchor(["middle": .center, "bottom": .bottom][UserDefaults.standard.string(forKey: "scroll") ?? ""] ?? .top)
             #endif
             .scrollDismissesKeyboard(.interactively)
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .sheet(isPresented: $isEditing) {

@@ -63,7 +63,7 @@ struct StampPlace: View {
             StampFace(stamp: stamp).frame(width: 84)
                 .shadow(color: .black.opacity(0.28), radius: 1.5, y: 1)
                 .rotationEffect(.degrees(2))
-                .overlay(alignment: .bottomLeading) { Postmark(day: day, hasWaves: true).scaleEffect(0.8).offset(x: -34, y: 8) }
+                .overlay(alignment: .bottomLeading) { Postmark(day: day, hasWaves: true).scaleEffect(0.7).offset(x: -30, y: 22) }
         } else {
             Text("Today's stamp goes here").font(.custom("BarlowCondensed-Bold", fixedSize: 14)).multilineTextAlignment(.center).foregroundStyle(Theme.textSoft)
                 .padding(8)

@@ -90,6 +90,7 @@ struct VO2MaxView: View {
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
             #endif
             .sheet(item: $lesson) { LessonView(id: $0.id, app: app).presentationBackground { Theme.background } }
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }

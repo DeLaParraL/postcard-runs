@@ -27,6 +27,7 @@ struct SupportView: View {
                 .padding(20)
             }
             .background { Theme.background.ignoresSafeArea() }
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { app.sheet = nil } } }
             .navigationDestination(for: SupportViewModel.Topic.self, destination: page)
         }

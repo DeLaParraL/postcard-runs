@@ -32,7 +32,8 @@ struct PostcardShareView: View {
                     PostcardPrint(model: model)
                         .frame(width: PostcardPrint.size.width, height: PostcardPrint.size.height)
                         .scaleEffect(0.86).frame(width: PostcardPrint.size.width * 0.86, height: PostcardPrint.size.height * 0.86)
-                        .shadow(color: .black.opacity(0.45), radius: 18, y: 12)
+                        .compositingGroup()
+                        .shadow(color: .black.opacity(0.35), radius: 12, y: 8)
                         .frame(maxWidth: .infinity)
                         .accessibilityElement(children: .ignore).accessibilityLabel("Your postcard. \(model.spoken)")
                     Panel(spacing: 12) {

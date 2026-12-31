@@ -62,6 +62,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .sheet(isPresented: $showsPath) { RacePathView(app: app) { showsPath = false }.presentationBackground { Theme.background } }
             .sheet(isPresented: $showsHealth) {

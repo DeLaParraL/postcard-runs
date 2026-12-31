@@ -459,6 +459,7 @@ struct WhyView: View {
                 }
                 .padding(20)
             }
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }

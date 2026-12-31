@@ -56,6 +56,7 @@ struct ShoesView: View {
             }
             .background { Theme.background.ignoresSafeArea() }
             .navigationDestination(for: UUID.self) { ShoeDetailView(id: $0, model: model) }
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { app.sheet = nil } } }
             .sheet(isPresented: $isAdding) { AddShoeView(model: model).presentationBackground { Theme.background } }
             .sheet(isPresented: $showsLesson) { LessonView(id: "shoes", app: app).presentationBackground { Theme.background } }
@@ -239,6 +240,7 @@ private struct AddShoeView: View {
                 .padding(20)
             }
             .scrollDismissesKeyboard(.interactively)
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
     }
@@ -283,6 +285,7 @@ private struct EditShoeView: View {
                 .padding(20)
             }
             .scrollDismissesKeyboard(.interactively)
+            .pageBackground()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
     }
