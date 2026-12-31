@@ -101,7 +101,11 @@ public struct GuidanceSettings: Sendable {
     public var trendMinimumGain = 2.0              // guess
     public var trendVariationMultiple = 1.5        // guess
 
-    // Numbers on the Today screen appear at this milestone
+    // Changing today's run, and stepping up
+    public var easyRunsForStepUp = 3               // guess
+    public var shortestHalf = 10.0                 // most studies of split sessions used 10 minutes or more
+
+    // Numbers on the Today screen and new kinds of runs appear at this milestone
     public var numbersAppearAtMinutes = 30.0
 
     public func runsPerWeek(in stage: Stage) -> Int { stage == .build ? 4 : 3 }

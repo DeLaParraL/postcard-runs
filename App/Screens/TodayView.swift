@@ -93,8 +93,26 @@ struct TodayView: View {
         if let note = model.doctorNote { Panel { Text(note) } }
         HeatNote(app: app)
         if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
+        if let row = model.changeRow {
+            TapRow(symbol: "slider.horizontal.3", tint: Theme.softPink, text: row.text, link: row.link) { app.sheet = .changeRun }
+        }
+        if let step = model.stepUp {
+            Panel(spacing: 12) {
+                Label("Ready for a bit more?", systemImage: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(Theme.gold)
+                Text(step.text)
+                Text("It's your choice, and staying where you are is good training too.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                PillPair {
+                    Button("Yes, step up") { app.answerStepUp(true) }
+                    Button("Stay where I am") { app.answerStepUp(false) }
+                }
+            }
+        }
         if let run = model.run, let line = HeartZonesViewModel(app: app, run: run).todayLine {
             TapRow(symbol: "heart.fill", tint: Theme.pink, text: line, link: "How it should feel") { showsFeel = true }
+        }
+        if model.run != nil, !model.isBetweenHalves {
+            TapRow(symbol: model.hasStretched ? "checkmark.circle.fill" : "figure.flexibility", tint: Theme.teal, text: model.hasStretched ? "You've stretched for today's run" : "Stretch before you run",
+                   link: model.hasStretched ? "See the moves again" : "\(MoveSession.stretches.minutes) minutes, optional") { app.sheet = .stretch }
         }
         if let fuel = model.fuel {
             TapRow(symbol: "fork.knife", text: fuel.line, link: "Fuel guide") { showsFuel = true }
@@ -136,6 +154,9 @@ struct TodayView: View {
             Button("I'm resting today") { app.restToday() }.buttonStyle(.main)
         case .startLesson:
             Button("Start today's lesson") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.main)
+        case .startStrength:
+            Button { app.sheet = .strength } label: { Label("Start strength", systemImage: "figure.strengthtraining.functional") }.buttonStyle(.main)
+            Button("Do a lesson instead") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.second)
         case .confirmDoctor:
             Button("A doctor says I can exercise") { app.confirmDoctorCleared() }.buttonStyle(.main)
         case .none:
@@ -162,7 +183,7 @@ struct TodayView: View {
                 }
             }
         }
-        if model.canReportRun { Button("I finished a run") { app.sheet = .runFeedback }.buttonStyle(.second) }
+        if model.canReportRun { Button(model.isBetweenHalves ? "That's enough for today" : "I finished a run") { app.sheet = .runFeedback }.buttonStyle(.second) }
         if let hint = model.stampHint { Text(hint).font(.subheadline).foregroundStyle(Theme.textSoft) }
         if model.canRunAnyway {
             Button("Run anyway") { Task { await app.runAnyway() } }.buttonStyle(.pill)

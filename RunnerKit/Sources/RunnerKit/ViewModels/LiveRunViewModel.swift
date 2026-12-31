@@ -10,10 +10,12 @@ public final class LiveRunViewModel {
     public private(set) var move: GuidedMove?
     private var moveLeft = 0.0
     private let feel: RunFeel
+    private let skipsMoves: Bool
 
     public init(run: PlannedRun, edges: [Int]?) {
         coach = RunCoach(run: run, edges: edges)
         feel = RunFeel(run)
+        skipsMoves = run.skipsMoves == true
     }
 
     public func update(elapsed: Double, rate: Double?, age: Double = 0) -> RunCoach.Cue? {
@@ -28,7 +30,7 @@ public final class LiveRunViewModel {
     /// The moves take the last part of the walk, so the run isn't longer than planned and muscles are warm first.
     private var guidedMove: (move: GuidedMove, left: Double)? {
         let needed = Double(GuidedMove.warmUp.count) * GuidedMove.seconds
-        guard let step = coach.step, step.part == .warmup, step.end - step.start >= needed * 2 else { return nil }
+        guard !skipsMoves, let step = coach.step, step.part == .warmup, step.end - step.start >= needed * 2 else { return nil }
         return GuidedMove.at(coach.elapsed - (step.end - needed), in: GuidedMove.warmUp)
     }
 

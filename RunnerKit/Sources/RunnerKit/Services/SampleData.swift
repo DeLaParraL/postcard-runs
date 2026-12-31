@@ -3,7 +3,7 @@ import Foundation
 /// Made-up runners for previews and the iPhone Simulator, which has no Watch data.
 /// The app only uses these in debug builds, never in one from the App Store.
 public enum SampleData: String, CaseIterable, Identifiable, Sendable {
-    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector, vo2Plan, raceWeek, raceDay
+    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector, vo2Plan, raceWeek, raceDay, easyRuns, strengthDay
 
     public var id: String { rawValue }
     public var name: String {
@@ -20,6 +20,8 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         case .vo2Plan: "VO2 max plan, week 6"
         case .raceWeek: "Race in 5 days"
         case .raceDay: "Race day"
+        case .easyRuns: "Three easy runs in a row"
+        case .strengthDay: "Strength day"
         }
     }
 
@@ -64,17 +66,17 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             return state
         }
 
-        let sessions = [.weekNine, .collector].contains(self) ? 27 : 8
+        let sessions = [.weekNine, .collector, .easyRuns, .strengthDay].contains(self) ? 27 : 8
         // Runs every two or three days, ending yesterday for the tired runner and three days ago for the others.
-        let lastRun = self == .tiredMorning ? 1 : 3
+        let lastRun = self == .tiredMorning ? 1 : self == .strengthDay ? 2 : 3
         for index in 0..<sessions {
             let fromEnd = sessions - 1 - index
-            let day = today.adding(-(lastRun + fromEnd * 7 / 3))
+            let day = today.adding(-(lastRun + (self == .strengthDay ? fromEnd * 2 : fromEnd * 7 / 3)))
             let run = RunPlanner.runWalkPlan[index]
             state.log.entries[day] = DayEntry(suggested: .run, run: run, movesPlanForward: true)
             state.history.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(run.totalMinutes), kilometers: Double(run.totalMinutes) / 8.5,
                                                         averageHeartRate: 142 + Double(fromEnd) * 0.6 + Double(index % 3)))
-            _ = state.finishRun(finishedEveryPart: true, feeling: self == .toughWeek && fromEnd < 3 ? .veryHard : .good, today: day)
+            _ = state.finishRun(finishedEveryPart: true, feeling: fromEnd < 3 && self == .toughWeek ? .veryHard : fromEnd < 3 && self == .easyRuns ? .easy : .good, today: day)
             if self == .collector { Self.fillGap(after: day, index: index, in: &state) }
         }
         if self == .weekNine {

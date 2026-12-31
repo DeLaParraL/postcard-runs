@@ -138,6 +138,19 @@ final class AppSetup {
             case "support": app.openSupport()
             case "shoes": app.sheet = .shoes
             case "race": app.sheet = .race
+            case "changeRun": app.sheet = .changeRun
+            case "stretch": app.sheet = .stretch
+            case "strength": app.sheet = .strength
+            case "runsLesson": app.sheet = .lesson(id: "kinds-of-runs")
+            case "short": app.changeRun(.shorter(20))
+            case "pickups", "play", "hills":
+                app.changeRun(RunVariety(rawValue: name).map(RunChange.new))
+                await app.answer(.great)
+                await app.sendToWatch()
+            case "secondHalf":
+                app.changeRun(.split)
+                sample?.recordRun(minutes: 25)
+                await app.refresh()
             case "raceFinish":
                 app.finishRun(finishedEveryPart: true, feeling: .good)
                 // Skip ahead to the race postcard.

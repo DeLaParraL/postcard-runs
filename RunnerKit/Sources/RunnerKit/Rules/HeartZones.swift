@@ -88,6 +88,26 @@ public struct RunFeel: Equatable, Sendable {
             talk = race.plan == .marathon ? "You should be able to talk in sentences for the first half." : "Start at a pace where you can say short sentences. Save the hard work for the end."
             zones = race.plan == .marathon ? 2...3 : race.plan == .tenK ? 3...4 : 3...3
             note = "Race day nerves push heart rate up, so trust how you feel over the number."
+        } else if case .new(let variety) = run.change {
+            switch variety {
+            case .pickups:
+                title = "Easy, with a little zip"
+                talk = "You can talk in sentences for most of it. The bursts are quick and smooth, and you should finish wanting one more."
+                effort = "3 to 5, and 6 to 7 in the bursts"
+                zones = 1...2
+                easyLimit = 3
+                note = "The bursts end before your heart rate catches up, so don't chase a number in them."
+            case .play:
+                title = "Playful, not a race"
+                talk = "Between landmarks, jog until you can talk in sentences again. Then choose the next one."
+                effort = "3 to 5, and 6 to 7 to each landmark"
+                note = "Your heart rate goes up and down on this one, so there's no zone to watch. Go by feel."
+            case .hills:
+                title = "Strong up, relaxed down"
+                talk = "On the climbs you can say a few words. By the bottom, you can talk again. If you can't, wait a little longer."
+                effort = "6 to 7 on the climbs"
+                note = "Climbing is hard work even when you move slowly, so there's no zone to watch. Go by feel."
+            }
         } else if run.style == .faster {
             title = "Strong, not all out"
             talk = "In the strong parts you can say a few words, but not a sentence. You should feel able to do one more."

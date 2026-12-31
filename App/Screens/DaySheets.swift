@@ -30,7 +30,7 @@ struct PlanSentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Headline("It's on your Watch", size: 46).padding(.top, 12)
-                Text("Open the Workout app on your Watch and tap this plan\(run.isRealRace ? " as you cross the start line" : ""). \(run.isRealRace && !run.hasWalkBreaks ? "It tells you when each part of your pacing plan begins." : run.hasWalkBreaks ? "It buzzes when it's time to run or walk." : "It keeps time for you.")")
+                Text("Open the Workout app on your Watch and tap this plan\(run.isRealRace ? " as you cross the start line" : ""). \(run.isRealRace && !run.hasWalkBreaks ? "It tells you when each part of your pacing plan begins." : run.segments.contains { $0.kind == .quick } ? "It buzzes when it's time to speed up or ease off." : run.hasWalkBreaks ? "It buzzes when it's time to run or walk." : "It keeps time for you.")")
                 // The pacing plan for a race is only in Apple's Workout app.
                 if app.usesHealth, !run.isRealRace {
                     Text("Want to see your heart rate zone as a color, and feel a tap when you're going too fast? Open this app on your Watch instead and tap Start run.").foregroundStyle(Theme.textSoft)
@@ -38,6 +38,12 @@ struct PlanSentView: View {
                 Panel(spacing: 10) {
                     Text(run.name).font(.headline(30, relativeTo: .title2))
                     PlanStrip(segments: run.segments, steps: run.stepsWithWalks)
+                }
+                if case .new(let variety) = run.change {
+                    Panel(spacing: 6) {
+                        Label(variety.name, systemImage: variety.symbol).font(.subheadline.bold()).foregroundStyle(Theme.gold)
+                        Text(variety.summary).foregroundStyle(Theme.textSoft)
+                    }
                 }
                 if let why = CoolDown.why(run) {
                     Panel(spacing: 6) {
@@ -104,7 +110,7 @@ struct RunFeedbackView: View {
                     .pickerStyle(.segmented)
                     Toggle(isRace ? "I crossed the finish line" : "I finished every part of the plan", isOn: $finishedEveryPart)
                 }
-                Text(isRace ? "Walking counts. Stopping early can be the right call too, and today still earns a stamp if a run was planned." : "Stopping early is fine. You'll get another go at the same run.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                Text(isRace ? "Walking counts. Stopping early can be the right call too, and today still earns a stamp if a run was planned." : app.state.log.changes?[app.today] == nil ? "Stopping early is fine. You'll get another go at the same run." : "You changed today's run, so go by what you chose. It earns a full stamp.").font(.subheadline).foregroundStyle(Theme.textSoft)
                 Button(isRace ? "Save my race" : "Save my run") { app.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling) }.buttonStyle(.main)
                 if isRace { Button("Not finished yet") { app.sheet = nil }.buttonStyle(.second) }
             }

@@ -25,6 +25,29 @@ extension Source {
         Source(claim: "Warm up and cool down with 5 to 10 minutes of walking", name: "Mayo Clinic", url: "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/exercise/art-20045517"),
     ]
 
+    static let shortRuns = [
+        Source(claim: "How little exercise keeps endurance", name: "Spiering and others, Journal of Strength and Conditioning Research, 2021", url: "https://pubmed.ncbi.nlm.nih.gov/33629972"),
+        Source(claim: "Several short sessions or one long one", name: "Murphy and others, Sports Medicine, 2019", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6745307"),
+    ]
+
+    static let kindsOfRuns = [
+        Source(claim: "Short bursts and 5K times in 160 recreational runners", name: "Gliemann and others, 2015", url: "https://pubmed.ncbi.nlm.nih.gov/25439558/"),
+        Source(claim: "How to do a play run, with 3 to 5 landmarks", name: "Cleveland Clinic", url: "https://health.clevelandclinic.org/fartlek-run"),
+        Source(claim: "Downhill running lands harder", name: "Gottschall and Kram, 2005", url: "https://pubmed.ncbi.nlm.nih.gov/15652542/"),
+    ]
+
+    static let stretching = [
+        Source(claim: "Moves to do before a run", name: "Yale Medicine", url: "https://www.yalemedicine.org/news/how-to-stretch-before-run"),
+        Source(claim: "Stretching and leg injuries in runners", name: "Cochrane review", url: "https://www.cochrane.org/evidence/CD001256_interventions-preventing-lower-limb-soft-tissue-injuries-runners"),
+        Source(claim: "How long a held stretch can be before it weakens muscles", name: "Review in PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7857312"),
+    ]
+
+    static let strength = [
+        Source(claim: "Slow, controlled strength work at least twice a week", name: "Hospital for Special Surgery", url: "https://www.hss.edu/health-library/move-better/strength-training-for-runners"),
+        Source(claim: "Exercises for runners, and stopping with one or two left in you", name: "UNC Health", url: "https://healthtalk.unchealthcare.org/?p=15240"),
+        Source(claim: "Strength work and running injuries: no clear benefit so far", name: "Review of 9 trials", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11127851"),
+    ]
+
     static let coolDown = [
         Source(claim: "What cooling down does and doesn't do", name: "Van Hooren and Peake, Sports Medicine, 2018", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5999142"),
         Source(claim: "5 to 10 minutes, and more important after intense exercise", name: "Houston Methodist Hospital", url: "https://www.houstonmethodist.org/blog/articles/2025/sep/if-youre-not-cooling-down-after-a-workout-you-should-be-heres-how-to-get-it-done/"),

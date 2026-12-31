@@ -47,6 +47,7 @@ enum Wording {
         let isResting = !isPaused && state.profile.stamp(on: today)?.source == .rest
         if stamped, !isPaused { (title, detail, run) = ("Done for today", "Recovery is part of it", nil) }
         if isResting { (title, detail) = ("Resting today", "See you tomorrow") }
+        if state.log.stretched == today { run?.skipsMoves = true }
         var snapshot = TodaySnapshot(day: today, title: title, detail: detail, kind: isResting ? .rest : guidance.activity.kind, run: run, stamps: filled, isDone: stamped, earned: state.profile.newestStamps(filled),
                                      onTreadmill: run.map { state.log.onTreadmill($0) } == true ? true : nil)
         if run != nil { snapshot.watch = watchGuide(state.zoneStatus(today: today)) }
@@ -66,6 +67,7 @@ enum Wording {
 
     private static func verb(_ run: PlannedRun) -> String {
         if run.race?.isRace == true { return "Race day" }
+        if case .new(let variety) = run.change { return variety.name }
         if run.style == .faster { return "Strong repeats" }
         if run.hasWalkBreaks { return "Run and walk" }
         return switch run.style { case .easy: "Run easy"; case .faster: "Strong repeats"; case .longer: run.race == nil && run.fitness == nil ? "Run a little longer" : "Run long" }

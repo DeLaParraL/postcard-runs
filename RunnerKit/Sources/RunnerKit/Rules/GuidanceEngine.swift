@@ -36,10 +36,13 @@ public struct Guidance: Equatable, Sendable {
     public var reason: String
     public var signs: [WarningSign]
     public var suggestsDoctor = false
+    /// Set when the runner changed today's run.
+    public var change: RunChange?
 
     /// The runner can always choose to run instead, except when a doctor is needed.
     public var canChooseRun: Bool {
-        switch activity {
+        if change != nil { return false }
+        return switch activity {
         case .rest, .walk, .strength: true
         case .getHelp, .seeDoctor, .done, .run: false
         }
@@ -121,7 +124,8 @@ public struct GuidanceEngine: Sendable {
         // 6. The week's runs are done
         let weekStart = day.today.adding(-settings.weekLookbackDays)
         if day.runDays.filter({ $0 >= weekStart && $0 < day.today }).count >= planner.runsPerWeek(day.profile, log: day.log, history: day.history, today: day.today) {
-            let strengthDays = Set(day.history.workouts(.strength, from: weekStart, through: day.today.adding(-1)).map(\.day)).count
+            let strengthDays = Set(day.history.workouts(.strength, from: weekStart, through: day.today.adding(-1)).map(\.day)
+                + (day.log.strengthDays ?? []).filter { $0 >= weekStart && $0 < day.today }).count
             let needsBalance = (day.log.about?.age(on: day.today) ?? 0) >= settings.balanceWorkAge
             return strengthDays >= (needsBalance ? settings.strengthDaysFrom65 : settings.strengthDaysPerWeek)
                 ? answer(.weekIsFull, .walk(minutes: 20...30), "Your runs and strength work are done. An easy walk is plenty.")

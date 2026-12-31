@@ -68,6 +68,18 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     public var usesWeather: Bool?
     /// The last choice between a treadmill and outdoors. Nil means outdoors.
     public var usesTreadmill: Bool?
+    /// What the runner changed about each day's run.
+    public var changes: [Day: RunChange]?
+    /// When the runner last answered an offer to step up. The next one needs new easy runs.
+    public var stepUpAnswered: Day?
+    /// Finish the current run and walk session once, then move on.
+    public var skipsRepeats: Bool?
+    /// The length of an easy run after stepping up.
+    public var easyTarget: Double?
+    /// The last day the runner did the stretches on the iPhone.
+    public var stretched: Day?
+    /// Days with a guided strength routine.
+    public var strengthDays: [Day]?
 
     public init() {}
 

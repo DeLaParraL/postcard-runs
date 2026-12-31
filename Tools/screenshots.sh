@@ -86,6 +86,22 @@ shot cool-long -sample longRunDay
 shot cool-long-sent -sample longRunDay -open planSent
 shot cool-race-sent -sample raceDay -open planSent
 shot cool-lesson -sample freshMorning -open coolDownLesson
+shot work-change -sample weekNine -open changeRun
+shot work-change-bottom -sample weekNine -open changeRun -scroll bottom
+shot work-change-new -sample freshMorning -open changeRun -scroll bottom
+shot work-short -sample weekNine -open short
+shot work-half -sample weekNine -open secondHalf
+shot work-play -sample weekNine -open play
+shot work-hills -sample weekNine -open hills
+shot work-pickups -sample weekNine -open pickups
+shot work-step -sample easyRuns -scroll middle
+shot work-stretch -sample freshMorning -open stretch
+shot work-stretch-move -sample freshMorning -open stretch -move 4
+shot work-strength-day -sample strengthDay
+shot work-strength -sample strengthDay -open strength
+for move in 1 2 3 4; do shot "work-move-$move" -sample strengthDay -open strength -move $move; done
+shot work-easier -sample strengthDay -open strength -move 1 -easier YES
+shot work-lesson -sample weekNine -open runsLesson
 shot zones-lesson -sample freshMorning -open zonesLesson
 shot then-now -sample weekNine -tab progress -scroll middle
 shot routes-offer -sample weekNine -tab postcards -scroll middle

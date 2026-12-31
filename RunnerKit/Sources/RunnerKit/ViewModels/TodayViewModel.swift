@@ -4,7 +4,7 @@ import Observation
 /// Turns the runner's state into exactly what the Today screen shows. It makes no health decisions.
 @MainActor @Observable
 public final class TodayViewModel {
-    public enum MainAction: Equatable, Sendable { case sendToWatch, rest, startLesson, confirmDoctor, none }
+    public enum MainAction: Equatable, Sendable { case sendToWatch, rest, startLesson, startStrength, confirmDoctor, none }
 
     public struct Number: Identifiable, Equatable, Sendable {
         public var id: String { name }
@@ -33,6 +33,11 @@ public final class TodayViewModel {
     public var kicker: String { isResting ? "Good call" : stepLabel ?? Wording.kicker(activity) }
     /// Names the shorter plan on its own run days, such as "10K plan, toward your marathon".
     private var stepLabel: String? {
+        if !isDone, let change = app.guidance?.change {
+            if change == .split { return state.isBetweenHalves(today: app.today) ? "Part 2 of 2" : "Part 1 of 2" }
+            if case .new = change { return "Something new" }
+            return "Changed to fit today"
+        }
         if case .run(let run) = activity, !isDone, state.profile.goal == .getFitter {
             guard let step = run.fitness else { return "Building your VO2 max" }
             return step.week < VO2MaxPlan.weeks.count ? "VO2 max plan, week \(step.week + 1) of \(VO2MaxPlan.weeks.count)" : "Keeping your VO2 max up"
@@ -61,7 +66,8 @@ public final class TodayViewModel {
         case .getHelp, .done: return .none
         case .run: return isDone ? .none : .sendToWatch
         case .rest: return isDone ? .none : .rest
-        case .walk, .strength: return isDone ? .none : .startLesson
+        case .walk: return isDone ? .none : .startLesson
+        case .strength: return isDone ? .none : .startStrength
         }
     }
 
@@ -83,6 +89,18 @@ public final class TodayViewModel {
         guard case .run(let run) = activity, !isDone else { return nil }
         return run
     }
+
+    /// The row that opens the page for changing today's run.
+    public var changeRow: (text: String, link: String)? {
+        guard !isDone, !isPaused, state.changeableRun(today: app.today) != nil else { return nil }
+        if app.guidance?.change != nil { return ("You changed today's run", "Change it again or go back") }
+        return state.varieties(today: app.today).isEmpty ? ("Short on time, or heavy legs?", "Change today's run")
+                                                        : ("Want something different today?", "Make it shorter, easier or new")
+    }
+
+    public var stepUp: StepUp? { isDone || isPaused ? nil : state.stepUpOffer(today: app.today) }
+    public var isBetweenHalves: Bool { !isDone && state.isBetweenHalves(today: app.today) }
+    public var hasStretched: Bool { state.log.stretched == app.today }
 
     /// Before and during advice, only while a run is still to come.
     public var fuel: FuelGuide? {
@@ -122,7 +140,8 @@ public final class TodayViewModel {
     public var stampHint: String? {
         guard !isDone else { return nil }
         return switch activity {
-        case .walk, .strength: "Do it with your Watch or finish a short lesson. Either one earns today's stamp."
+        case .strength: "Do the routine, record strength on your Watch or finish a short lesson. Any of them earns today's stamp."
+        case .walk: "Do it with your Watch or finish a short lesson. Either one earns today's stamp."
         default: nil
         }
     }

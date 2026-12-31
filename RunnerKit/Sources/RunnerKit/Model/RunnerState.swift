@@ -24,12 +24,12 @@ public struct RunnerState: Sendable {
         dropOldRace(today: today)
         var rewards = moveToBuildIfReady(today: today)
         profile = engine.planner.coach(profile, log: log, history: history, today: today).updatedProfile()
-        let guidance = engine.guidance(for: DayContext(today: today, profile: profile, log: log, history: history))
+        let guidance = applyingChange(to: engine.guidance(for: DayContext(today: today, profile: profile, log: log, history: history)), today: today)
 
         if guidance.rule != .alreadyDone, !profile.hasStamp(on: today) {
             var entry = DayEntry(suggested: guidance.activity.kind)
             if case .run(let run) = guidance.activity { entry.run = run }
-            entry.movesPlanForward = guidance.rule == .nextRun
+            entry.movesPlanForward = guidance.rule == .nextRun && guidance.change == nil
             entry.heldBackBySigns = [.manySigns, .someSigns].contains(guidance.rule) && guidance.signs.count >= engine.settings.signsForWalk
             // Keep a run the runner chose over the advice.
             if entry.run == nil, guidance.canChooseRun { entry.run = log.entries[today]?.run }
@@ -48,7 +48,7 @@ public struct RunnerState: Sendable {
 
     /// Today's run from Health, if the runner hasn't said how it went yet.
     public func runWaitingForFeedback(today: Day) -> WorkoutRecord? {
-        guard !log.results.contains(where: { $0.day == today }) else { return nil }
+        guard !log.results.contains(where: { $0.day == today }), !isBetweenHalves(today: today) else { return nil }
         return history.workouts(.run, from: today, through: today).filter { run in
             guard let race = profile.race, race.day == today else { return run.minutes >= 5 }
             return couldBeRace(run, race)
@@ -69,6 +69,7 @@ public struct RunnerState: Sendable {
         let result = RunResult(day: today, run: raceRun ?? entry?.run ?? unplanned, finishedEveryPart: finishedEveryPart && (race != nil || entry?.run != nil),
                                feeling: feeling, kilometers: workout?.kilometers)
         log.results.append(result)
+        if feeling == .veryHard { (log.easyTarget, log.skipsRepeats) = (nil, nil) }
 
         // Only a day that suggested a run gives a stamp for running, so the game never argues with the advice.
         var rewards = entry?.suggested == .run ? profile.addStamp(.run, on: today) : []
@@ -91,7 +92,8 @@ public struct RunnerState: Sendable {
             profile.lastHardRun = feeling == .veryHard ? profile.lastHardRun : today
         }
         if entry?.movesPlanForward == true, result.finishedEveryPart, profile.stage == .runWalk {
-            profile.planPosition += 1
+            profile.planPosition = nextPosition(feeling: feeling)
+            log.skipsRepeats = nil
             if profile.planPosition >= RunPlanner.runWalkPlan.count {
                 profile.stage = .steady
                 profile.stageStarted = today
@@ -108,7 +110,7 @@ public struct RunnerState: Sendable {
     }
 
     private func ranToday(_ today: Day) -> Bool {
-        log.results.contains { $0.day == today } || runWaitingForFeedback(today: today) != nil
+        log.results.contains { $0.day == today } || runWaitingForFeedback(today: today) != nil || isBetweenHalves(today: today)
     }
 
     /// Resting is enough for the stamp. The plan keeps its place, so nothing is missed.
@@ -206,6 +208,13 @@ public struct RunnerState: Sendable {
         profile.lessonsRead.removeAll { $0 == id }
         profile.lessonsRead.append(id)
         return rewards + addCarePostcards(today: today)
+    }
+
+    /// A guided strength routine. It earns the stamp on a day that suggested strength.
+    public mutating func finishStrength(today: Day) -> [Reward] {
+        if log.strengthDays?.contains(today) != true { log.strengthDays = (log.strengthDays ?? []) + [today] }
+        guard log.entries[today]?.suggested == .strength else { return [] }
+        return profile.addStamp(.strength, on: today) + addCarePostcards(today: today)
     }
 
     private mutating func makeGold(_ day: Day) {

@@ -106,15 +106,21 @@ public struct RunPlanner: Sendable {
     }
 
     /// No run may be more than 10% longer than the longest in the past 30 days.
-    private func limit(log: TrainingLog, history: HealthHistory, today: Day) -> Double {
+    func limit(log: TrainingLog, history: HealthHistory, today: Day) -> Double {
         let longest = RunningRecord(log: log, history: history).longestNonstop(from: today.adding(-30), through: today.adding(-1))
         return ((longest > 0 ? longest : 25) * settings.longestRunIncrease + 0.0001).rounded(.down)
+    }
+
+    /// How long a plain easy run is today, whichever plan it belongs to.
+    func easyLength(_ day: DayContext) -> Double {
+        let limit = limit(log: day.log, history: day.history, today: day.today)
+        return fitness(day).isActive ? min(max(settings.planEasyMinutes, day.log.easyTarget ?? 0), limit) : easyMinutes(log: day.log, history: day.history, today: day.today)
     }
 
     /// Thirty minutes, or this runner's usual length if they already run longer.
     private func easyMinutes(log: TrainingLog, history: HealthHistory, today: Day) -> Double {
         let typical = RunningRecord(log: log, history: history).typicalMinutes(today: today, days: settings.steadyDays) ?? 30
-        return min(min(max(typical.rounded(.down), 30), settings.longestEasyRun), limit(log: log, history: history, today: today))
+        return min(min(max(typical.rounded(.down), 30, log.easyTarget ?? 0), settings.longestEasyRun), limit(log: log, history: history, today: today))
     }
 }
 

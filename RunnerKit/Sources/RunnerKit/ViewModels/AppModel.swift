@@ -6,7 +6,7 @@ import Observation
 @MainActor @Observable
 public final class AppModel {
     public enum Sheet: Identifiable, Equatable, Sendable {
-        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, race, recap(Day), shoes
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, race, recap(Day), shoes, changeRun, stretch, strength
         public var id: String {
             switch self {
             case .checkIn: "checkIn"
@@ -16,6 +16,9 @@ public final class AppModel {
             case .racePath: "racePath"
             case .shoes: "shoes"
             case .race: "race"
+            case .changeRun: "changeRun"
+            case .stretch: "stretch"
+            case .strength: "strength"
             case .recap(let day): "recap-\(day.number)"
             case .lesson(let id): "lesson-\(id)"
             }
@@ -281,7 +284,8 @@ public final class AppModel {
     public var usesTreadmill: Bool { state.log.usesTreadmill == true }
     public func setUsesTreadmill(_ uses: Bool) {
         state.log.usesTreadmill = uses
-        save()
+        // Landmarks and hills are outdoors, so the planned run comes back.
+        if uses, case .new = state.log.changes?[today] { changeRun(nil) } else { save() }
     }
 
     public func setUsesRoutes(_ uses: Bool) async {
@@ -293,6 +297,35 @@ public final class AppModel {
     func routeArt(of run: WorkoutRecord) async -> RouteArt? {
         guard usesHealth, state.log.usesRoutes == true, let route = try? await health.route(of: run) else { return nil }
         return RouteArt(route)
+    }
+
+    /// Nil goes back to the planned run.
+    public func changeRun(_ change: RunChange?) {
+        sheet = nil
+        if state.changeRun(change, today: today) { recalculate() }
+    }
+
+    public func answerStepUp(_ accepts: Bool) {
+        state.answerStepUp(accepts, today: today)
+        recalculate()
+    }
+
+    public func finishStretching() {
+        sheet = nil
+        state.log.stretched = today
+        save()
+    }
+
+    public func finishStrength() {
+        sheet = nil
+        rewards += state.finishStrength(today: today)
+        recalculate()
+    }
+
+    /// The two routines take turns.
+    public var strengthRoutine: StrengthRoutine {
+        let age = state.log.about?.age(on: today) ?? 0
+        return .next(done: (state.log.strengthDays ?? []).filter { $0 < today }.count, balance: age >= state.engine.settings.balanceWorkAge)
     }
 
     /// "I'm resting today", or "I need a rest day" when the app suggested something else.

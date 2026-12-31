@@ -59,6 +59,10 @@ public struct PlannedRun: Codable, Hashable, Sendable {
     public var cooldown: Double
     public var race: RaceStep?
     public var fitness: FitnessStep?
+    /// Set when the runner changed today's run.
+    public var change: RunChange?
+    /// True when the runner already stretched on the iPhone, so the Watch leaves its moves out.
+    public var skipsMoves: Bool?
 
     /// Without a cool-down of its own, a run gets one that fits its length and effort.
     public init(name: String, style: Style = .easy, warmup: Double = 5, blocks: [Block], cooldown: Double? = nil) {
@@ -99,7 +103,12 @@ public struct PlannedRun: Codable, Hashable, Sendable {
 
     /// A short description, such as "8 times: run 1 min, walk 90 sec".
     public var steps: [String] {
-        blocks.map { block in
+        switch change {
+        case .new(.play): return ["Run \(Segment.time(mainMinutes))", "In the middle, 3 to 5 times: run faster to a landmark, then jog"]
+        case .new(.hills): return ["Run 10 min to a gentle hill", "5 times: climb 30 sec, walk back down", "Run 5 min"]
+        default: break
+        }
+        return blocks.map { block in
             let parts = block.segments.map { $0.label.lowercased() }.joined(separator: ", ")
             return block.times == 1 ? parts.prefix(1).uppercased() + parts.dropFirst() : "\(block.times) times: \(parts)"
         }

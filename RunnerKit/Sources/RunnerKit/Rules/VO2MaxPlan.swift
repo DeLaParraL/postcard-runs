@@ -90,7 +90,7 @@ public struct FitnessCoach: Sendable {
 
     /// `limit` is the longest run allowed today, and `usual` is this runner's normal easy run.
     func next(limit: Double, usual: Double) -> PlannedRun {
-        let easy = RunPlanner.easy(min(settings.planEasyMinutes, limit))
+        let easy = RunPlanner.easy(min(max(settings.planEasyMinutes, day.log.easyTarget ?? 0), limit))
         if isEasingBack { return easy }
         // A missed hard session simply waits, so there are never two to catch up.
         if lastHard.map({ day.today - $0 >= settings.daysBetweenHardRuns }) ?? true {
