@@ -50,7 +50,9 @@ public struct HeartZones: Equatable, Sendable {
         return recent.count.isMultiple(of: 2) ? (recent[middle - 1] + recent[middle]) / 2 : recent[middle]
     }
 
-    public func zone(of rate: Double) -> Int { 1 + edges.count { Int(rate.rounded()) >= $0 } }
+    public func zone(of rate: Double) -> Int { Self.zone(of: rate, edges: edges) }
+    /// The Watch is only told the edges, so it can't use a whole `HeartZones`.
+    static func zone(of rate: Double, edges: [Int]) -> Int { 1 + edges.count { Int(rate.rounded()) >= $0 } }
 
     /// The beats covered by one zone or several next to each other, such as "145 to 156 bpm".
     public func range(_ zones: ClosedRange<Int>) -> String {
@@ -76,6 +78,8 @@ public struct RunFeel: Equatable, Sendable {
     public var note: String
     /// The highest zone that still counts as easy going. Nil for runs that are meant to be hard.
     public var easyLimit: Int?
+    /// The zone to stay at or under. Nil when heart rate can't guide this run.
+    public var limit: Int? { easyLimit ?? zones?.upperBound }
 
     public init(_ run: PlannedRun) {
         let strong = run.segments.filter { $0.kind == .quick }.map(\.minutes).max() ?? 0

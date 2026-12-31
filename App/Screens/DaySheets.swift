@@ -31,6 +31,9 @@ struct PlanSentView: View {
             VStack(alignment: .leading, spacing: 18) {
                 Headline("It's on your Watch", size: 46).padding(.top, 12)
                 Text("Open the Workout app on your Watch and tap this plan. \(run.hasWalkBreaks ? "It buzzes when it's time to run or walk." : "It keeps time for you.")")
+                if app.usesHealth {
+                    Text("Want to see your heart rate zone as a color, and feel a tap when you're going too fast? Open this app on your Watch instead and tap Start run.").foregroundStyle(Theme.textSoft)
+                }
                 Panel(spacing: 10) {
                     Text(run.name).font(.headline(30, relativeTo: .title2))
                     PlanStrip(segments: run.segments, steps: ["Warm up with a \(Int(run.warmup)) minute walk"] + run.steps + ["Cool down with a \(Int(run.cooldown)) minute walk"])

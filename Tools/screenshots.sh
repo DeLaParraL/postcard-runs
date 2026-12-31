@@ -93,9 +93,17 @@ if [ -n "$watch" ] && [ -n "$watchapp" ]; then
   xcrun simctl boot "$watch" || true
   xcrun simctl bootstatus "$watch" -b > /dev/null
   xcrun simctl install "$watch" "$watchapp"
-  xcrun simctl launch "$watch" "$(plutil -extract CFBundleIdentifier raw "$watchapp/Info.plist")" > /dev/null
-  sleep 10
-  xcrun simctl io "$watch" screenshot screenshots/watch.png
+  watchid=$(plutil -extract CFBundleIdentifier raw "$watchapp/Info.plist")
+  watchshot() {
+    name=$1; shift
+    xcrun simctl launch --terminate-running-process "$watch" "$watchid" "$@" > /dev/null
+    sleep 8
+    xcrun simctl io "$watch" screenshot "screenshots/$name.png"
+  }
+  watchshot watch
+  watchshot watch-again
+  for zone in easy easeOff walk feel; do watchshot "watch-$zone" -zone "$zone"; done
+  watchshot watch-alerts -alerts YES
 else
   echo "No Watch simulator here, so there is no Watch picture."
 fi

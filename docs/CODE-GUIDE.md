@@ -48,10 +48,15 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How does the widget update?** A widget isn't a running app. It gives iOS a timeline of entries. Ours has one for now and one for midnight, so yesterday's plan never shows as today's.
 
-**What would you do next?** Support runners without a Watch, record the run in our own Watch app for mid-run coaching, and check the guessed limits against real runners' data.
+**Why build your own run screen when Apple has one?** Apple's zone page is something you have to read, and I run too fast because I don't look long enough. Ours fills the whole screen with the zone's color. `RunRecorder` runs an `HKWorkoutSession`, which keeps the app alive with the wrist down and records at a high heart rate frequency. Once a second it hands the time and heart rate to `RunCoach`, a struct with no clock or sensor of its own, so a test can run a 30-minute workout in an instant. Apple's Workout app stays one tap away.
+
+**How do you stop the alerts from being annoying or confusing?** There are only two, and they differ in rhythm: one tap pattern for "run or walk now", three in a row for "ease off". Rhythm works on silent, and a sound doesn't. "Ease off" waits for 15 seconds above the limit, comes at most every two minutes, and never plays during a walk or right after a change. Apple pauses heart rate readings while the Watch taps, which is another reason to keep taps rare. The color also needs heart rate to fall two beats below an edge before it changes back, so it doesn't flicker.
+
+**What would you do next?** Support runners without a Watch, record routes in our own run screen, and check the guessed limits against real runners' data.
 
 ## Things to be honest about
 
+- The 15 seconds, two minutes and two beats in `RunCoach.swift` are guesses. Tune them on real runs.
 - The limits marked "guess" in `GuidanceSettings.swift` have no direct study behind them.
 - "Longest run without stopping" trusts the runner's answer that they finished the plan.
 - Lessons and rules need a professional review before release.
