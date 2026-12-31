@@ -79,7 +79,14 @@ struct RunnerFigure {
             let wave = sin(flutter + Double(index) * 1.3) * 0.022
             var tail = Path()
             tail.move(to: place(knot))
-            tail.addQuadCurve(to: place(spot(-0.2, drop + wave)), control: place(spot(-0.13, 0.02 + bend - wave)))
+            let start = place(knot), end = place(spot(-0.2, drop + wave))
+            if end.y < start.y - 0.08 * height {
+                // Face down, the tails lie along the back instead of standing up.
+                let back: Double = place(joints.hip).x < start.x ? -1 : 1, spread = Double(index) * 0.03
+                tail.addQuadCurve(to: CGPoint(x: start.x + back * 0.13 * height, y: start.y + (spread - 0.01) * height), control: CGPoint(x: start.x + back * 0.06 * height, y: start.y - 0.035 * height))
+            } else {
+                tail.addQuadCurve(to: end, control: place(spot(-0.13, 0.02 + bend - wave)))
+            }
             context.stroke(tail, with: .color(Self.band), style: StrokeStyle(lineWidth: 0.02 * height, lineCap: .round))
         }
     }

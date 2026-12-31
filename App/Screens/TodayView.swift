@@ -37,6 +37,7 @@ struct TodayView: View {
                     postcard
                     warnings
                     actions
+                    HeatNote(app: app, part: .offer)
                     followUps
                     questions
                     stamps
@@ -111,13 +112,14 @@ struct TodayView: View {
         }
         .padding(10)
         .onPaper(corner: 3)
+        .compositingGroup()
         .shadow(color: .black.opacity(0.3), radius: 8, y: 6)
     }
 
     /// Anything about health comes before the buttons.
     @ViewBuilder private var warnings: some View {
         if let note = model.doctorNote { Panel { Text(note) } }
-        HeatNote(app: app)
+        HeatNote(app: app, part: .advice)
         if race.isClose { raceRow }
     }
 

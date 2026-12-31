@@ -91,9 +91,9 @@ function scene(time, act) {
   s += `<rect width="${S}" height="${H}" fill="${c.sky[0]}"/>`;
   [74, 122, 164].forEach((y, i) => { s += `<path fill="${c.sky[i + 1]}" d="M0 ${y}C70 ${y - 13 + i * 5} 130 ${y + 13 - i * 3} 200 ${y}S330 ${y - 11} 390 ${y + 3}V${H}H0Z"/>`; });
   if (night) for (let i = 0; i < 26; i++) s += `<circle cx="${(i * 97 + 31) % 390}" cy="${(i * 53 + 11) % 120}" r="${i % 4 ? 1 : 1.9}" fill="#fff1d6"/>`;
-  const sun = act === 'rest' ? [195, 132, 46] : night ? [218, 104, 54] : time === 'day' ? [300, 78, 38] : [262, 150, 66];
+  const sun = act === 'rest' ? [195, 132, 46] : night ? [232, 124, 54] : time === 'day' ? [300, 78, 38] : [262, 150, 66];
   s += `<circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2] * 1.32}" fill="${c.ring}"/><circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}" fill="${c.sun}"/>`;
-  if (night) s += `<circle cx="${sun[0] - 12}" cy="${sun[1] - 8}" r="7" fill="${c.ring}" opacity=".35"/><circle cx="${sun[0] + 13}" cy="${sun[1] + 9}" r="4.5" fill="${c.ring}" opacity=".35"/>`;
+  if (night) s += `<circle cx="${sun[0] - 12}" cy="${sun[1] - 8}" r="7" fill="${c.ring}" opacity=".35"/><circle cx="${sun[0] + 24}" cy="${sun[1] - 22}" r="4.5" fill="${c.ring}" opacity=".35"/>`;
   if (time === 'day') for (const [x, y, k] of [[52, 112, 1], [214, 60, .7]]) s += `<path fill="#fff6e4" transform="translate(${x} ${y}) scale(${k})" d="M0 0h74a12 12 0 0 0-10-19 20 20 0 0 0-36-7A15 15 0 0 0 9-14 8 8 0 0 0 0 0Z"/>`;
   if (time === 'sunrise') for (const [x, y] of [[176, 76], [196, 88], [160, 92]]) s += `<path d="M${x - 7} ${y - 3}q4-3 7 2q3-5 7-2" fill="none" stroke="${c.palm}" stroke-width="2" stroke-linecap="round"/>`;
   s += `<path fill="${c.far}" d="M0 186Q50 158 104 180T210 178T320 172T390 184V${H}H0Z"/><path fill="${c.hill}" d="M0 200Q70 176 140 198T280 194T390 200V${H}H0Z"/>`;

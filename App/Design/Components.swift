@@ -234,5 +234,10 @@ extension View {
     /// A scrolling page on one flat color.
     func pageBackground(_ color: Color = Theme.background) -> some View {
         background { color.ignoresSafeArea() }
+            // Paper scrolls under the clock, so a strip of the page's color keeps the clock readable.
+            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(color, ignoresSafeAreaEdges: .top).allowsHitTesting(false) }
+            .toolbarBackground(color, for: .tabBar)
+            .toolbarBackgroundVisibility(.visible, for: .tabBar)
+            .toolbarColorScheme(.dark, for: .tabBar)
     }
 }

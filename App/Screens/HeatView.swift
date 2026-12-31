@@ -3,12 +3,16 @@ import SwiftUI
 
 /// The heat note on Today, or a one-time offer to turn it on.
 struct HeatNote: View {
+    /// Advice comes before the buttons. The offer to turn it on can wait until after them.
+    enum Part { case advice, offer }
     let app: AppModel
+    let part: Part
     @State private var model: HeatViewModel
     @State private var showsHeat = UserDefaults.standard.string(forKey: "page") == "heat"
 
-    init(app: AppModel) {
+    init(app: AppModel, part: Part) {
         self.app = app
+        self.part = part
         _model = State(initialValue: HeatViewModel(app: app, now: Self.now))
     }
 
@@ -22,11 +26,11 @@ struct HeatNote: View {
     }
 
     var body: some View {
-        if let line = model.line {
+        if part == .advice, let line = model.line {
             TapRow(symbol: model.advice?.level.symbol, tint: model.advice?.level.color ?? Theme.gold, text: line, link: "Running in the heat") { showsHeat = true }
                 .sheet(isPresented: $showsHeat) { HeatView(model: model).presentationBackground { Theme.background } }
             if let credit = model.credit { WeatherCreditView(credit: credit) }
-        } else if model.canOffer {
+        } else if part == .offer, model.line == nil, model.canOffer {
             Panel(spacing: 12) {
                 Label("Want a heads-up on hot days?", systemImage: "sun.max.fill").font(.headline)
                 Text("The app can tell you when to slow down or wait for a cooler hour. It uses your approximate location to get the forecast from Apple, and doesn't save it.")

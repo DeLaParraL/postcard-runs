@@ -170,9 +170,10 @@ struct RewardView: View {
                             .shadow(color: .black.opacity(0.3), radius: hasLanded ? 2 : 24, y: hasLanded ? 1 : 26)
                             .rotationEffect(.degrees(3))
                             .modifier(Landing(hasLanded: hasLanded || reduceMotion))
+                            .offset(x: 38)
                     }
                     .overlay(alignment: .bottomLeading) {
-                        Postmark(day: stamp.day, hasWaves: true).scaleEffect(isMarked ? 1.5 : 2, anchor: .leading).opacity(isMarked ? 1 : 0).offset(x: 16, y: -36)
+                        Postmark(day: stamp.day, hasWaves: true).scaleEffect(isMarked ? 1.5 : 2, anchor: .leading).opacity(isMarked ? 1 : 0).offset(x: 10, y: -44)
                     }
                     .rotationEffect(.degrees(-4))
                 Text(stamp.picture.name).font(.headline(26, relativeTo: .title2)).foregroundStyle(Theme.paper)

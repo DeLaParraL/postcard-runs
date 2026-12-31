@@ -34,13 +34,8 @@ struct RecapView: View {
                         }
                     }
                     if let run = routes.run(on: model.day) {
-                        Button { sending = run } label: {
-                            VStack(alignment: .leading, spacing: 8) {
-                                RunPicture(art: run.art, day: run.day).frame(height: 200).postcardEdge(10)
-                                Label("Send this run as a postcard", systemImage: "paperplane.fill").font(.subheadline.bold()).foregroundStyle(Theme.teal)
-                            }
-                        }
-                        .buttonStyle(.plain)
+                        RunPicture(art: run.art, day: run.day).frame(height: 200).postcardEdge(10)
+                        Button { sending = run } label: { Label("Send this run as a postcard", systemImage: "paperplane.fill") }.buttonStyle(.second)
                     } else if routes.canOffer, !routes.isOn {
                         RouteOffer(model: routes)
                     }
