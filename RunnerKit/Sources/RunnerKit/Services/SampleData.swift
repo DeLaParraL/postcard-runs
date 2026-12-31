@@ -3,7 +3,7 @@ import Foundation
 /// Made-up runners for previews and the iPhone Simulator, which has no Watch data.
 /// The app only uses these in debug builds, never in one from the App Store.
 public enum SampleData: String, CaseIterable, Identifiable, Sendable {
-    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine
+    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek
 
     public var id: String { rawValue }
     public var name: String {
@@ -14,6 +14,7 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         case .freshMorning: "Rested, week 3"
         case .tiredMorning: "Tired, day after a run"
         case .weekNine: "30 minutes nonstop"
+        case .toughWeek: "Three hard runs in a row"
         }
     }
 
@@ -43,7 +44,7 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             let run = RunPlanner.runWalkPlan[index]
             state.log.entries[day] = DayEntry(suggested: .run, run: run, movesPlanForward: true)
             state.history.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(run.totalMinutes), kilometers: Double(run.totalMinutes) / 8.5))
-            _ = state.finishRun(finishedEveryPart: true, feeling: .good, today: day)
+            _ = state.finishRun(finishedEveryPart: true, feeling: self == .toughWeek && fromEnd < 3 ? .veryHard : .good, today: day)
         }
         state.profile.lessonsRead = ["walk-breaks", "easy-pace"]
         Self.addNormalDays(to: &state.history, today: today)

@@ -49,6 +49,10 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     public var about: AboutRunner?
     /// Days the runner tapped that they are resting.
     public var restDays: [Day]?
+    /// The last day of an easier week the runner asked for.
+    public var easierUntil: Day?
+    /// When the runner last answered a supportive message, so it stays rare.
+    public var supportAnswered: Day?
     /// One fewer run a week, and an easier week every third week.
     public var moreRecovery: Bool?
     /// False when the runner chose to use the app without Apple Health.

@@ -70,6 +70,12 @@ public final class TodayViewModel {
     /// A health concern reported after resting must still be what the runner sees.
     public var isResting: Bool { !isPaused && state.profile.stamp(on: app.today)?.source == .rest }
     private var isPaused: Bool { [.getHelp, .seeDoctor].contains(activity.kind) }
+    /// One gentle question at a time.
+    public var supportMessage: String? {
+        guard !isPaused, !asksAboutRest, let reason = state.supportReason(today: app.today) else { return nil }
+        return SupportViewModel(app: app).message(for: reason)
+    }
+
     /// Stays on the screen for the rest of the day, because people often eat later.
     public var refuelTip: RefuelTip? { isPaused ? nil : state.refuelTip(today: app.today) }
     public var showsDone: Bool { isDone && !isPaused }

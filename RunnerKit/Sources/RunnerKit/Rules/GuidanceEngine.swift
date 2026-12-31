@@ -27,7 +27,7 @@ public struct DayContext: Sendable {
 public struct Guidance: Equatable, Sendable {
     /// Which row of the daily list decided. The raw value is the row's place in the list.
     public enum Rule: Int, Sendable {
-        case getHelp = 1, unwell, alreadyDone, manySigns, someSigns, weekIsFull, repeatRun, nextRun, afterMarathon
+        case getHelp = 1, unwell, alreadyDone, manySigns, someSigns, weekIsFull, repeatRun, nextRun, afterMarathon, easierWeek
     }
 
     public var rule: Rule
@@ -130,6 +130,9 @@ public struct GuidanceEngine: Sendable {
             }
             if since >= settings.repeatAfterDaysOff {
                 return answer(.repeatRun, .run(run), "It has been \(since) days, so today repeats a run you know.")
+            }
+            if day.log.easierUntil.map({ day.today <= $0 }) == true {
+                return answer(.easierWeek, .run(planner.gentler(day.profile)), "This is your easier week. Your plan is keeping your place.")
             }
             if count > 0 {
                 return answer(.repeatRun, .run(run), "\(describe(signs)) Repeating a run you know is still progress.")

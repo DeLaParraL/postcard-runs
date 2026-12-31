@@ -16,6 +16,7 @@ extension Source {
         Source(claim: "Water is enough for up to an hour", name: "Ohio State University Extension", url: "https://livesmartohio.osu.edu/?p=6604"),
         Source(claim: "Drinking too much on very long runs", name: "Harvard Gazette, on a McLean Hospital study", url: "https://news.harvard.edu/gazette/story/2007/05/too-much-water-can-be-life-threatening-for-marathoners/"),
         Source(claim: "Signs of eating too little", name: "University of Rochester Medical Center", url: "https://www.urmc.rochester.edu/news/publications/health-matters/reds-underfueling-athletes"),
+        Source(claim: "Being kind to yourself after a setback", name: "University of Manitoba survey of 105 adults", url: "https://self-compassion.org/wp-content/uploads/2019/09/Semenchuk2018.pdf"),
         Source(claim: "Heart risk in long races", name: "Emory University", url: "https://news.emory.edu/stories/2025/03/preventable-cardiac-deaths-during-marathons-are-down-emory-study-finds"),
     ]
 }

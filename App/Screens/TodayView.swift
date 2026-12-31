@@ -99,6 +99,17 @@ struct TodayView: View {
                 Text("That's three rest days or more in a row").font(.headline)
                 Text("That's okay. If you're in pain or feel unwell, tell the app and your plan will adjust.").foregroundStyle(Theme.textSoft)
                 Button("Something's wrong") { app.sheet = .checkIn }.frame(minHeight: 44)
+                Button("I'm feeling discouraged") { app.openSupport() }.frame(minHeight: 44)
+            }
+        }
+        if let message = model.supportMessage {
+            Panel(spacing: 12) {
+                Text(message)
+                HStack(spacing: 20) {
+                    Button("Tell me more") { app.openSupport() }.bold()
+                    Button("Not now") { app.dismissSupport() }.foregroundStyle(Theme.textSoft)
+                }
+                .frame(minHeight: 44)
             }
         }
         if model.canReportRun { Button("I finished a run") { app.sheet = .runFeedback }.frame(minHeight: 44) }

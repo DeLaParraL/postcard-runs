@@ -49,6 +49,15 @@ public struct GuidanceSettings: Sendable {
     public var steadyDays = 42                     // guess
     public var steadyRunsNeeded = 12               // guess: two a week
 
+    // Noticing when progress may feel slow. All guesses, chosen to keep the message rare.
+    public var toughRunsInARow = 3
+    public var gapDays = 10
+    public var gapDaysAfterRace = 21
+    public var plateauDays = 28
+    public var plateauRuns = 6
+    public var supportQuietDays = 21
+    public var easierWeekMinutes = 25.0
+
     // Fitness score
     public var trendWindowDays = 28
     public var trendMinimumReadings = 4

@@ -58,6 +58,11 @@ public struct RunPlanner: Sendable {
         }
     }
 
+    /// A clearly gentler run, for a week the runner asked to ease off.
+    public func gentler(_ profile: RunnerProfile) -> PlannedRun {
+        profile.stage == .runWalk ? Self.runWalkPlan[max(0, profile.planPosition - settings.stepBackSessions)] : Self.easy(settings.easierWeekMinutes)
+    }
+
     /// The same run as last time, or an easier one after a long break.
     public func repeating(_ profile: RunnerProfile, log: TrainingLog, history: HealthHistory, daysSinceRun: Int?, today: Day) -> PlannedRun {
         if let days = daysSinceRun, days >= settings.stepBackAfterDaysOff {

@@ -36,6 +36,8 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **Why doesn't the app track food?** Most beginners' runs need only water and a normal meal, and counting can harm people with a history of disordered eating. So `RefuelTip` uses one input, the length of the run, and the app never asks what anyone ate.
 
+**How does the app handle mental health responsibly?** `supportReason` looks only at running: three tough runs, a long gap or a plateau. It never claims to know how someone feels, and it stays quiet for three weeks after an answer. The support page offers one practical step, an easier week, and always links to real people. Nothing picked there is saved, and the app doesn't diagnose or treat.
+
 **What is the hardest bug you designed around?** Health data changes during the day. If the app only looked at the latest guidance, a run could change the advice and cost the runner their stamp. So it saves the morning's suggestion and judges the stamp against that.
 
 **How do you handle missing data?** Every reading is a dictionary keyed by day, so a missing day is simply absent. It never counts as good or bad. Apple also doesn't tell apps when Health access is refused, so the app says "No data" instead of claiming that permission was denied.

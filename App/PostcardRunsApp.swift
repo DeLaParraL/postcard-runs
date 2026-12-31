@@ -105,6 +105,7 @@ final class AppSetup {
                 await app.refresh()
                 app.finishRun(finishedEveryPart: true, feeling: .good)
                 while !app.rewards.isEmpty { app.dismissReward() }
+            case "support": app.openSupport()
             case "refuelLesson": app.sheet = .lesson(id: "refuel")
             case "feedback", "stamp":
                 sample?.recordRun(minutes: 30)

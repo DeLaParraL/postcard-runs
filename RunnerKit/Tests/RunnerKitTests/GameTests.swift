@@ -181,6 +181,95 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
     }
 }
 
+@Suite struct Support {
+    private func state(_ results: [RunResult], history: HealthHistory = normalHistory(runsDaysAgo: [])) -> RunnerState {
+        var s = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: history)
+        s.log.results = results
+        s.profile.planPosition = 8
+        return s
+    }
+    private var tough: RunnerState { state([7, 5, 2].map { result(daysAgo: $0, feeling: .veryHard) }) }
+
+    @Test func threeToughRunsBringItOnce() {
+        var s = tough
+        #expect(s.supportReason(today: today) == .toughRuns)
+        s.log.supportAnswered = today
+        #expect(s.supportReason(today: today.adding(1)) == nil)
+        #expect(state([7, 5, 2].map { result(daysAgo: $0, feeling: $0 == 5 ? .good : .veryHard) }).supportReason(today: today) == nil)
+    }
+    @Test func aGapCountsOnlyAfterRunningWithTheApp() {
+        #expect(state([result(daysAgo: 10)]).supportReason(today: today) == .longGap)
+        #expect(state([result(daysAgo: 9)]).supportReason(today: today) == nil)
+        #expect(state([], history: normalHistory(runsDaysAgo: [30])).supportReason(today: today) == nil)
+    }
+    @Test func illnessPainAndRacesExplainAGap() {
+        var ill = state([result(daysAgo: 12)])
+        ill.log.checkIns[today.adding(-4)] = .illness
+        #expect(ill.supportReason(today: today) == nil)
+        var race = RunPlanner.easy(200)
+        race.race = RaceStep(plan: .marathon, week: 0, kilometers: 42.2, isLong: true, isFull: true, isRace: true)
+        #expect(state([result(daysAgo: 14, race)]).supportReason(today: today) == nil)
+    }
+    @Test func aPlateauNeedsSteadyRunning() {
+        let flat = (0..<16).map { result(daysAgo: 50 - $0 * 3) }
+        #expect(state(flat).supportReason(today: today) == .plateau)
+        #expect(state(flat.dropLast() + [result(daysAgo: 2, RunPlanner.easy(33))]).supportReason(today: today) == nil)
+    }
+    @Test func anEasierWeekIsGentlerAndKeepsThePlan() {
+        var s = tough
+        s.startEasierWeek(today: today)
+        let answer = s.refresh(today: today).guidance
+        #expect(answer.rule == .easierWeek && answer.activity == .run(RunPlanner.runWalkPlan[5]))
+        #expect(s.supportReason(today: today) == nil)
+        s.history.workouts.append(WorkoutRecord(day: today, kind: .run, minutes: 30))
+        #expect(s.finishRun(finishedEveryPart: true, feeling: .good, today: today).contains(.stamp(filled: 1, source: .run)))
+        #expect(s.profile.planPosition == 8)
+        #expect(s.isEasierWeek(today: today.adding(6)) && !s.isEasierWeek(today: today.adding(7)))
+    }
+    @Test func aWarningSignStillWinsInAnEasierWeek() {
+        var s = tough
+        s.startEasierWeek(today: today)
+        s.answer(.pain, today: today)
+        #expect(s.refresh(today: today).guidance.activity == .rest)
+    }
+    @Test func aRaceWeekStartsAgainAfterwards() {
+        var s = tough
+        (s.profile.stage, s.profile.racePlan, s.profile.raceWeek, s.profile.raceWeekStarted) = (.build, .tenK, 2, today.adding(-3))
+        s.startEasierWeek(today: today)
+        #expect(s.profile.raceWeek == 2 && s.profile.raceWeekStarted == today.adding(7))
+    }
+}
+
+@MainActor @Suite struct SupportScreens {
+    @Test func theMessageCanBeAnsweredEitherWay() async {
+        for opens in [true, false] {
+            let app = SampleServices(.toughWeek).makeApp()
+            await app.refresh()
+            let page = TodayViewModel(app: app)
+            #expect(page.supportMessage?.contains("tough") == true)
+            if opens { app.openSupport() } else { app.dismissSupport() }
+            #expect(page.supportMessage == nil && (app.sheet == .support) == opens)
+            app.startEasierWeek()
+            #expect(app.guidance?.rule == .easierWeek)
+        }
+    }
+    @Test func anEmergencyHidesIt() async {
+        let app = SampleServices(.toughWeek).makeApp()
+        await app.refresh()
+        await app.answer(.emergency)
+        #expect(TodayViewModel(app: app).supportMessage == nil)
+    }
+    @Test func everyTopicHasWordsAndHardTimesLeadToPeople() async {
+        for sample in [SampleData.toughWeek, .firstDay] {
+            let app = SampleServices(sample).makeApp()
+            await app.refresh()
+            let model = SupportViewModel(app: app)
+            for topic in SupportViewModel.Topic.allCases { #expect(!model.title(for: topic).isEmpty && model.paragraphs(for: topic).count == 2) }
+            #expect(!model.offersEasierWeek(for: .hardTime))
+        }
+    }
+}
+
 @Suite struct Refueling {
     @Test func tipsFollowTheLengthOfTheRun() {
         #expect((1...8).map { RefuelTip.after(minutes: 30, runsSoFar: $0) } == RefuelTip.short + RefuelTip.short)

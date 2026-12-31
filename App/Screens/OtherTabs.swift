@@ -3,8 +3,9 @@ import RunnerKit
 import SwiftUI
 
 struct ProgressScreen: View {
+    private let app: AppModel
     @State private var model: ProgressViewModel
-    init(app: AppModel) { _model = State(initialValue: ProgressViewModel(app: app)) }
+    init(app: AppModel) { self.app = app; _model = State(initialValue: ProgressViewModel(app: app)) }
 
     var body: some View {
         ScrollView {
@@ -34,6 +35,7 @@ struct ProgressScreen: View {
                     GoalBar(goal: model.goal)
                     Text("Runs finished: \(model.runsFinished)").foregroundStyle(Theme.textSoft)
                 }
+                Button("Feeling discouraged?") { app.openSupport() }.buttonStyle(.second)
             }
             .padding(20)
         }

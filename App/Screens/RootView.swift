@@ -24,6 +24,7 @@ struct RootView: View {
                 switch sheet {
                 case .checkIn: CheckInView(app: app)
                 case .runFeedback: RunFeedbackView(app: app)
+                case .support: SupportView(app: app, topic: UserDefaults.standard.string(forKey: "topic").flatMap(SupportViewModel.Topic.init))
                 case .planSent(let run): PlanSentView(app: app, run: run)
                 case .lesson(let id): LessonView(id: id, app: app)
                 }

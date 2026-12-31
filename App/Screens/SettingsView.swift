@@ -33,6 +33,7 @@ struct SettingsView: View {
                         }
                     }
                     row("About you", value: "Age, sex or gender, and recovery") { AboutEditor(app: app) }
+                    row("Talk to someone", value: "Helplines and everyday support") { TalkView() }
                     row("How this works") { HowItWorksView() }
                     row("Privacy policy") { PrivacyView() }
                 }
@@ -110,6 +111,7 @@ struct HowItWorksView: View {
                 TextSection(title: "Choosing today's plan", text: "The app compares last night's sleep, yesterday's resting heart rate and this week's heart rate variability with what is usual for you. One sign that you need rest makes the run easier. Two turn it into a walk. A missing number never counts against you.")
                 TextSection(title: "Rest days", text: "You can choose to rest on any day before you run, and you don't have to say why. Resting earns the day's stamp and your plan keeps its place. A short lesson gives that stamp a gold edge.")
                 TextSection(title: "Refueling tips", text: "After a run, the app shows a food and drink tip based on how long you ran. It doesn't count calories, use your weight or ask what you ate. The tips are general, so follow your doctor's advice if a condition affects what you eat or drink.")
+                TextSection(title: "When progress feels slow", text: "The app may offer support after three tough runs in a row, ten days without a run, or four weeks at the same longest run. It only looks at your running and can't tell how you feel. It stays quiet for three weeks after you answer. What you pick on the support page isn't saved.")
                 TextSection(title: "Race plans", text: "The 10K, half marathon and marathon plans follow beginner plans from universities and a Harvard teaching hospital system, adjusted so no training run grows more than 10 percent. Each starts only when you have the base for it. Some numbers, such as the base distances, are our best guess. Your plan page lists the sources.")
                 TextSection(title: "Your starting point", text: "The app looks at runs from the past year and finds the longest stretch without walking in each. Your best stretch in the past six weeks sets where you begin, and a break of two weeks or more starts you easier. Your sleep, heart rate and fitness score never decide it. Past firsts earn their postcards, but not daily stamps.")
                 TextSection(title: "Building up", text: "New runners start with short runs and walks, based on the NHS Couch to 5K plan, with a day between runs. Once you can run 30 minutes, no run is more than 10 percent longer than your longest in the past 30 days.")

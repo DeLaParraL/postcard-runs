@@ -6,12 +6,13 @@ import Observation
 @MainActor @Observable
 public final class AppModel {
     public enum Sheet: Identifiable, Equatable, Sendable {
-        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String)
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support
         public var id: String {
             switch self {
             case .checkIn: "checkIn"
             case .runFeedback: "runFeedback"
             case .planSent: "planSent"
+            case .support: "support"
             case .lesson(let id): "lesson-\(id)"
             }
         }
@@ -228,6 +229,23 @@ public final class AppModel {
     public func finishLesson(_ id: String) {
         sheet = nil
         rewards += state.finishLesson(id, today: today)
+        recalculate()
+    }
+
+    /// Opening the page or saying "not now" both keep the message away for a while.
+    public func openSupport() {
+        dismissSupport()
+        sheet = .support
+    }
+
+    public func dismissSupport() {
+        state.log.supportAnswered = today
+        save()
+    }
+
+    public func startEasierWeek() {
+        sheet = nil
+        state.startEasierWeek(today: today)
         recalculate()
     }
 

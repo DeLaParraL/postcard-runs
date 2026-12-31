@@ -39,6 +39,10 @@ shot rest-done -sample freshMorning -open restDone
 shot rest-gold -sample tiredMorning -open gold
 shot refuel -sample freshMorning -open refuel
 shot refuel-lesson -sample freshMorning -open refuelLesson
+shot support-message -sample toughWeek -scroll bottom
+shot support -sample toughWeek -open support
+shot support-slow -sample toughWeek -open support -topic slow
+shot support-talk -sample toughWeek -open support -topic hardTime
 shot lesson -sample tiredMorning -open lesson
 # The largest everyday text size, to check that nothing is cut off.
 xcrun simctl ui "$phone" content_size accessibility-large
