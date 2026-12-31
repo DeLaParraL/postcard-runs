@@ -103,6 +103,7 @@ shot stamps-bottom -sample collector -tab postcards -collection stamps -scroll b
 shot treadmill-sent -sample freshMorning -treadmill YES -open planSent
 shot treadmill-recap -sample freshMorning -treadmill YES -open recap -scroll middle
 shot treadmill-today -sample freshMorning -treadmill YES -open none -scroll bottom
+shot recap-route -sample collector -open recap -scroll middle
 # These two only open in December and January.
 shot year -sample collector -tab postcards -year YES
 shot year-share -sample collector -tab postcards -year YES -scroll bottom

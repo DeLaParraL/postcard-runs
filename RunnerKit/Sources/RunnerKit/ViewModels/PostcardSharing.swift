@@ -63,6 +63,9 @@ public final class RoutePostcardsViewModel {
     public var canOffer: Bool { app.usesHealth }
     public var isOn: Bool { app.usesHealth && app.state.log.usesRoutes == true }
 
+    /// Changes when Health brings in runs, which can be after the screen opens. Screens load again when it does.
+    public var runCount: Int { app.state.history.workouts.filter { $0.kind == .run }.count }
+
     public func turnOn() async {
         await app.setUsesRoutes(true)
         await load()
