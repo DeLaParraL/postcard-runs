@@ -11,6 +11,10 @@ on:
         description: Take screenshots of the main screens
         type: boolean
         default: false
+      only:
+        description: Only pictures whose names match, such as stamps|year. Empty takes all of them.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -46,6 +50,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E '(error|warning): |BUILD' || { tail -60 build.log; exit 1; }
       - name: Take screenshots
         if: inputs.screenshots
+        env:
+          ONLY: ${{ inputs.only }}
         run: bash Tools/screenshots.sh
       - uses: actions/upload-artifact@v4
         if: inputs.screenshots

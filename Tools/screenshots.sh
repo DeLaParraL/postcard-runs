@@ -11,6 +11,8 @@ xcrun simctl install "$phone" "$app"
 mkdir -p screenshots
 shot() {
   name=$1; shift
+  # ONLY="stamps|year" takes just the pictures whose names match, which is much faster.
+  [[ "$name" =~ ${ONLY:-.} ]] || return 0
   xcrun simctl launch --terminate-running-process "$phone" "$id" "$@" > /dev/null
   sleep 6
   xcrun simctl io "$phone" screenshot "screenshots/$name.png"
@@ -86,11 +88,6 @@ shot cards-front -sample collector -tab postcards -card front
 shot cards-back -sample collector -tab postcards -card back
 shot stamps -sample collector -tab postcards -collection stamps
 shot stamps-new -sample firstDay -open today -tab postcards -collection stamps
-# The largest everyday text size, to check that nothing is cut off.
-xcrun simctl ui "$phone" content_size accessibility-large
-shot large-text-start -sample experiencedRunner -open start
-shot large-text-today -sample freshMorning
-shot large-text-numbers -sample weekNine
 shot secrets -sample collector -tab postcards -scroll bottom
 shot stamps-bottom -sample collector -tab postcards -collection stamps -scroll bottom
 shot treadmill-sent -sample freshMorning -treadmill YES -open planSent
@@ -100,6 +97,11 @@ shot recap-route -sample collector -open recap -scroll middle
 # These two only open in December and January.
 shot year -sample collector -tab postcards -year YES
 shot year-share -sample collector -tab postcards -year YES -scroll bottom
+# The largest everyday text size, to check that nothing is cut off.
+xcrun simctl ui "$phone" content_size accessibility-large
+shot large-text-start -sample experiencedRunner -open start
+shot large-text-today -sample freshMorning
+shot large-text-numbers -sample weekNine
 xcrun simctl ui "$phone" content_size large
 
 # The Watch app shows its sample plan in the simulator.

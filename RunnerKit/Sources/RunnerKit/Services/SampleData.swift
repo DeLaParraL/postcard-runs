@@ -75,6 +75,8 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             state.history.sleepHours[today] = 5.2
             state.history.restingHeartRate[today.adding(-1)] = 71
         }
+        // Postcards this collection has already earned, so it doesn't open with a pile of rewards.
+        if self == .collector { _ = state.refresh(today: today) }
         return state
     }
 
