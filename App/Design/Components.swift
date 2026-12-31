@@ -99,7 +99,9 @@ struct Headline: View {
         Text(text)
             .font(.headline(size))
             .foregroundStyle(.white)
-            .lineSpacing(-4)
+            .tightLines()
+            // Headlines start large, so they stop growing before one word fills the screen.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -122,6 +124,11 @@ struct PostcardImage: View {
 }
 
 extension View {
+    /// Pulls headline lines together. Earlier versions of iOS keep the typeface's own spacing.
+    @ViewBuilder func tightLines() -> some View {
+        if #available(iOS 26, *) { lineHeight(.multiple(factor: 0.95)) } else { self }
+    }
+
     /// A scrolling tab page on the shared background.
     func pageBackground() -> some View {
         background { Theme.background.ignoresSafeArea() }

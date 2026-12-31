@@ -30,10 +30,15 @@ struct TodayView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        #if DEBUG
+        // The launch argument "-scroll bottom" shows the end of the page, for screenshots.
+        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
+        #endif
         .background { SceneBackground(name: model.scene.rawValue) }
         .overlay(alignment: .topTrailing) {
             Button("Settings", systemImage: "gearshape.fill") { showsSettings = true }
                 .labelStyle(.iconOnly).font(.title3).foregroundStyle(.white)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .frame(width: 44, height: 44).background(.ultraThinMaterial, in: .circle)
                 .padding(.trailing, 16)
         }

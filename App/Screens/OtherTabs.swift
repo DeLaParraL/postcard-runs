@@ -139,7 +139,7 @@ struct LearnView: View {
                     .multilineTextAlignment(.leading)
                     .padding(16).padding(.top, 40)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(LinearGradient(colors: [.clear, Theme.night.opacity(0.92)], startPoint: .top, endPoint: .bottom))
+                    .background(LinearGradient(colors: [.clear, Theme.night.opacity(0.8), Theme.night.opacity(0.95)], startPoint: .top, endPoint: .bottom))
                     .clipShape(.rect(cornerRadius: 16))
                 }
         }

@@ -18,7 +18,8 @@ const write = (cat, name, png, extra) => {
     await page.close();
     return png;
   };
-  const x3 = { idiom: 'universal', scale: '3x' };
+  // One size for every screen. Marking it 3x would leave it out on the Watch and on smaller iPhones.
+  const x3 = { idiom: 'universal' };
   for (const s of ['run', 'rest', 'morning']) write('App.xcassets', `scene-${s}.imageset`, await shot(s, 390, 560, 3), x3);
   const cards = { 'card-city': ['c-city'], 'card-morning': ['c-morning'], 'card-beach': ['c-beach'], 'card-pier': ['c-pier'],
     'card-city-teal': ['c-city', 'hue-rotate(-95deg)'], 'card-pier-night': ['c-pier', 'hue-rotate(-60deg) brightness(.72)'],

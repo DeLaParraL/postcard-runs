@@ -37,6 +37,7 @@ final class AppSetup {
         let services = SampleServices(SampleData(rawValue: name) ?? .firstDay)
         sample = services
         app = services.makeApp()
+        openForScreenshot(UserDefaults.standard.string(forKey: "open"))
         #else
         sample = nil
         let health = HealthKitReader()
@@ -54,6 +55,28 @@ final class AppSetup {
         }
         #endif
     }
+
+    #if DEBUG && targetEnvironment(simulator)
+    /// The launch argument "-open lesson" goes straight to one screen, for screenshots.
+    private func openForScreenshot(_ name: String?) {
+        guard let name else { return }
+        Task {
+            await app.refresh()
+            switch name {
+            case "checkIn": app.sheet = .checkIn
+            case "lesson": app.sheet = .lesson(id: app.todaysLesson.id)
+            case "planSent":
+                await app.answer(.great)
+                await app.sendToWatch()
+            case "feedback", "stamp":
+                sample?.recordRun(minutes: 30)
+                await app.refresh()
+                if name == "stamp" { app.finishRun(finishedEveryPart: true, feeling: .good) }
+            default: break
+            }
+        }
+    }
+    #endif
 
     @ObservationIgnored private var syncTask: Task<Void, Never>?
 }
