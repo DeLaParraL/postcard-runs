@@ -38,6 +38,10 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How does the app handle mental health responsibly?** `supportReason` looks only at running: three tough runs, a long gap or a plateau. It never claims to know how someone feels, and it stays quiet for three weeks after an answer. The support page offers one practical step, an easier week, and always links to real people. Nothing picked there is saved, and the app doesn't diagnose or treat.
 
+**How does the weather feature work, and why doesn't it change the plan?** `WeatherReader` gets an hourly forecast from Apple's WeatherKit, `Conditions` turns temperature and humidity into a heat index, and `HeatAdvisor` compares the hours the run would cover. The result is a note next to a run the rules already chose. Keeping it out of `GuidanceEngine` means a failed forecast can never block guidance, and the rules stay testable without weather. The app asks for approximate location only, because a forecast doesn't need a street.
+
+**How can the app say why a run felt hard?** `hardRunReasons` checks a short list: the weather the Watch saved with the workout, sleep, the days before and resting heart rate. It gives at most three likely reasons, says what data was missing, and puts the medical warning first. It explains nothing while a health warning is active. A correlation isn't a cause, so the wording is "may have".
+
 **What is the hardest bug you designed around?** Health data changes during the day. If the app only looked at the latest guidance, a run could change the advice and cost the runner their stamp. So it saves the morning's suggestion and judges the stamp against that.
 
 **How do you handle missing data?** Every reading is a dictionary keyed by day, so a missing day is simply absent. It never counts as good or bad. Apple also doesn't tell apps when Health access is refused, so the app says "No data" instead of claiming that permission was denied.

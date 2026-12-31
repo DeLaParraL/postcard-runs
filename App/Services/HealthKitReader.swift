@@ -180,8 +180,15 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
                 .map { RunDetail.Beat(minute: minute, rate: $0.doubleValue(for: bpm)) }
         }
         let whole = workout.statistics(for: heartRate)
-        return RunDetail(heartRate: beats, averageHeartRate: whole?.averageQuantity()?.doubleValue(for: bpm),
+        var detail = RunDetail(heartRate: beats, averageHeartRate: whole?.averageQuantity()?.doubleValue(for: bpm),
                          highestHeartRate: whole?.maximumQuantity()?.doubleValue(for: bpm))
+        let saved = workout.metadata ?? [:]
+        detail.isIndoor = saved[HKMetadataKeyIndoorWorkout] as? Bool ?? false
+        detail.middle = start.addingTimeInterval(end.timeIntervalSince(start) / 2)
+        if let warmth = saved[HKMetadataKeyWeatherTemperature] as? HKQuantity, let humidity = saved[HKMetadataKeyWeatherHumidity] as? HKQuantity {
+            detail.conditions = Conditions(celsius: warmth.doubleValue(for: .degreeCelsius()), savedHumidity: humidity.doubleValue(for: .percent()))
+        }
+        return detail
     }
 
     /// Asked for on its own, when the runner turns on route postcards.

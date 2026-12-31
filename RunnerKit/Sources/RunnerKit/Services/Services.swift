@@ -13,6 +13,14 @@ public protocol HealthReading: Sendable {
     func route(of run: WorkoutRecord) async throws -> [RoutePoint]
 }
 
+/// Gets the weather where the runner is, after they turn it on.
+public protocol WeatherReading: Sendable {
+    /// Asks for approximate location the first time.
+    func today(_ now: Date) async throws -> DayForecast
+}
+
+public enum WeatherProblem: Error, Equatable { case notAllowed, unavailable }
+
 public protocol PlanSending: Sendable {
     func send(_ run: PlannedRun) async throws
 }

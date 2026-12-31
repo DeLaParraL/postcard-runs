@@ -53,6 +53,13 @@ shot today-goal -sample experiencedRunner -open today -scroll bottom
 shot refuel -sample freshMorning -open refuel
 shot recap -sample freshMorning -open recap
 shot recap-bottom -sample freshMorning -open recap -scroll bottom
+shot heat-offer -sample freshMorning -scroll bottom
+shot heat-hot -sample freshMorning -heat 86 -hour 15
+shot heat-too-hot -sample freshMorning -heat 100 -hour 12
+shot heat-page -sample freshMorning -heat 92 -hour 11 -page heat
+shot heat-page-bottom -sample freshMorning -heat 92 -hour 11 -page heat -scroll bottom
+shot hard-run -sample freshMorning -heat 88 -open hardRun
+shot hard-run-middle -sample freshMorning -heat 88 -open hardRun -scroll middle
 shot feel -sample freshMorning -page feel
 shot feel-bottom -sample freshMorning -page feel -scroll bottom
 shot feel-hard -sample vo2Plan -page feel

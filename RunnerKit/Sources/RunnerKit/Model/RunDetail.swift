@@ -17,6 +17,11 @@ public struct RunDetail: Equatable, Sendable {
     public var heartRate: [Beat]
     public var averageHeartRate: Double?
     public var highestHeartRate: Double?
+    /// The weather the Watch saved with an outdoor run.
+    public var conditions: Conditions?
+    public var isIndoor = false
+    /// Halfway through the run, to find its hour in today's forecast.
+    public var middle: Date?
 
     public init(heartRate: [Beat] = [], averageHeartRate: Double? = nil, highestHeartRate: Double? = nil) {
         self.heartRate = heartRate

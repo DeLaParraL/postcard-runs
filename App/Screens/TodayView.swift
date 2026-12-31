@@ -82,6 +82,7 @@ struct TodayView: View {
         Headline(model.title, size: 60)
         TapRow(text: model.reason, link: "See why") { showsWhy = true }
         if let note = model.doctorNote { Panel { Text(note) } }
+        HeatNote(app: app)
         if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
         if let run = model.run, let line = HeartZonesViewModel(app: app, run: run).todayLine {
             TapRow(symbol: "heart.fill", tint: Theme.pink, text: line, link: "How it should feel") { showsFeel = true }

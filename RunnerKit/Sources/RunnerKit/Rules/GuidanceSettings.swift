@@ -64,6 +64,19 @@ public struct GuidanceSettings: Sendable {
     public var supportQuietDays = 21
     public var easierWeekMinutes = 25.0
 
+    // Heat, as the heat index in Fahrenheit. The National Weather Service says fatigue is possible from 80 and
+    // heat stroke is possible from 90, both in the shade. Using them as limits for a runner in the sun is a guess.
+    public var warmFeelsLike = 75.0                // guess
+    public var hotFeelsLike = 80.0
+    public var tooHotFeelsLike = 90.0
+    public var runHours = 5...20                   // guess: hours of the day worth suggesting
+    public var forecastMinutes = 30.0              // how long a forecast is used before asking again
+
+    // Why a run felt hard. All guesses.
+    public var activeDayMinutes = 45.0
+    public var activeDayIncrease = 1.75
+    public var bigWeekIncrease = 1.3
+
     // Fitness score
     public var trendWindowDays = 28
     public var trendMinimumReadings = 4
