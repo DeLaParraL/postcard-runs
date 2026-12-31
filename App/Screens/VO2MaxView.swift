@@ -7,7 +7,7 @@ struct VO2MaxCard: View {
     let model: VO2MaxViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        Panel(spacing: 10) {
             Label("VO2 max", systemImage: "lungs.fill").font(.headline).foregroundStyle(Theme.teal)
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 14) { number }
@@ -16,35 +16,31 @@ struct VO2MaxCard: View {
             Text(model.explanation).font(.subheadline).foregroundStyle(Theme.textSoft)
             if model.readings.count > 1 { chart }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Theme.teal.opacity(0.26), Theme.plum.opacity(0.9), Theme.pink.opacity(0.24)], startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 26))
-        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(LinearGradient(colors: [Theme.teal.opacity(0.7), .white.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing)) }
     }
 
     @ViewBuilder private var number: some View {
-        Text(model.score).font(.headline(model.hasScore ? 84 : 44)).foregroundStyle(.white)
+        Text(model.score).font(.headline(model.hasScore ? 84 : 44)).foregroundStyle(Theme.text)
         Label(model.status, systemImage: model.isImproving ? "arrow.up.right" : "waveform.path.ecg")
-            .font(.subheadline.bold()).foregroundStyle(model.isImproving ? Theme.ink : .white)
+            .font(.subheadline.bold()).foregroundStyle(model.isImproving ? Theme.ink : Theme.text)
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(model.isImproving ? AnyShapeStyle(Theme.teal) : AnyShapeStyle(.white.opacity(0.16)), in: .capsule)
+            .background(model.isImproving ? AnyShapeStyle(Theme.leaf) : AnyShapeStyle(Theme.text.opacity(0.12)), in: .rect(cornerRadius: 4))
     }
 
     private var chart: some View {
         Chart {
             ForEach(model.readings) { point in
                 PointMark(x: .value("Day", point.day.date), y: .value("Estimate", point.value))
-                    .foregroundStyle(.white.opacity(0.35)).symbolSize(26)
+                    .foregroundStyle(Theme.text.opacity(0.35)).symbolSize(26)
             }
             ForEach(model.line) { point in
                 LineMark(x: .value("Day", point.day.date), y: .value("Four-week middle", point.value))
                     .interpolationMethod(.monotone)
-                    .foregroundStyle(Theme.teal).lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .foregroundStyle(Theme.teal).lineStyle(StrokeStyle(lineWidth: 4))
             }
         }
         .chartYScale(domain: model.chartRange)
         .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel(format: .dateTime.month(.abbreviated)) } }
-        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisGridLine().foregroundStyle(.white.opacity(0.12)); AxisValueLabel() } }
+        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisGridLine().foregroundStyle(Theme.text.opacity(0.12)); AxisValueLabel() } }
         .environment(\.timeZone, TimeZone(secondsFromGMT: 0)!)
         .frame(height: 170)
         .accessibilityElement(children: .ignore)
@@ -104,7 +100,7 @@ struct VO2MaxView: View {
                 WeekList(weeks: model.weeks)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("The 12-week plan").font(.headline).foregroundStyle(.white)
+                    Text("The 12-week plan").font(.headline).foregroundStyle(Theme.text)
                     Text("From 6 x 1 minute up to 4 x 4 minutes").font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
             }

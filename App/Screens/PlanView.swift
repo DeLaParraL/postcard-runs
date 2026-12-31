@@ -51,7 +51,7 @@ struct PlanView: View {
             Text(model.needsTitle).font(.headline)
             ForEach(model.needs) { need in
                 Label(need.text, systemImage: need.isMet ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(need.isMet ? Theme.teal : .white)
+                    .foregroundStyle(need.isMet ? Theme.teal : Theme.text)
                     .accessibilityValue(need.isMet ? "Done" : "Not yet")
             }
         }
@@ -62,7 +62,7 @@ struct PlanView: View {
             DisclosureGroup(isExpanded: $showsWeeks) {
                 WeekList(weeks: model.weeks)
             } label: {
-                Text(model.weeksTitle).font(.headline).foregroundStyle(.white)
+                Text(model.weeksTitle).font(.headline).foregroundStyle(Theme.text)
             }
         }
     }
@@ -76,7 +76,7 @@ struct WeekList: View {
             ForEach(weeks) { week in
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Week \(week.id): \(week.title)" + (week.isNow ? ", you are here" : ""))
-                        .font(.subheadline.bold()).foregroundStyle(week.isNow ? Theme.gold : week.isDone ? Theme.teal : .white)
+                        .font(.subheadline.bold()).foregroundStyle(week.isNow ? Theme.gold : week.isDone ? Theme.teal : Theme.text)
                     Text(week.detail + (week.note.map { ". \($0)" } ?? "")).font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
                 .accessibilityElement(children: .combine)
@@ -98,7 +98,7 @@ struct SourceList: View {
                     Link(destination: url) {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(source.claim).font(.subheadline).foregroundStyle(.white)
+                                Text(source.claim).font(.subheadline).foregroundStyle(Theme.text)
                                 Text(source.name).font(.subheadline.bold()).foregroundStyle(Theme.teal)
                             }
                             .multilineTextAlignment(.leading)

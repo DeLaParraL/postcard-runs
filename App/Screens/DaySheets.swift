@@ -124,6 +124,7 @@ struct RewardView: View {
     let app: AppModel
     let reward: Reward
     @State private var hasLanded = false
+    @State private var isMarked = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -131,20 +132,28 @@ struct RewardView: View {
             VStack(spacing: 22) {
                 Spacer(minLength: 60)
                 picture
-                    .scaleEffect(hasLanded || reduceMotion ? 1 : 1.4)
-                    .opacity(hasLanded || reduceMotion ? 1 : 0)
                 Headline(title, size: isRest ? 48 : 58)
                 Text(message).foregroundStyle(Theme.textSoft)
-                if let filled { Panel { StampRow(stamps: app.state.profile.newestStamps(filled)) } }
+                if let filled { StampRow(stamps: app.state.profile.newestStamps(filled), width: 60) }
                 Button("Continue") { app.dismissReward() }.buttonStyle(.main).padding(.top, 12)
             }
             .multilineTextAlignment(.center)
             .padding(24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background { SceneBackground(name: isRest ? "scene-rest" : "scene-run").overlay(Theme.night.opacity(0.55).ignoresSafeArea()) }
-        .onAppear { withAnimation(.spring(duration: 0.55, bounce: 0.4)) { hasLanded = true } }
-        .sensoryFeedback(.success, trigger: hasLanded)
+        .background {
+            // Earning something is the only time the app glows.
+            RadialGradient(colors: [Theme.action, Theme.hex(0xb5287f), Theme.background], center: UnitPoint(x: 0.5, y: 0.27), startRadius: 0, endRadius: 430)
+                .opacity(hasLanded ? 1 : 0).background(Theme.background).ignoresSafeArea()
+        }
+        .task {
+            // The stamp drops onto the card, then the postmark is pressed over it.
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeIn(duration: 0.22)) { hasLanded = true }
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 100 : 520))
+            withAnimation(.easeIn(duration: 0.12)) { isMarked = true }
+        }
+        .sensoryFeedback(.impact(weight: .heavy), trigger: hasLanded)
+        .sensoryFeedback(.impact(weight: .medium), trigger: isMarked)
         .accessibilityAddTraits(.isModal)
     }
 
@@ -153,19 +162,40 @@ struct RewardView: View {
         case .stamp, .goldEdge:
             let stamp = app.state.profile.stamps.last ?? Stamp(day: app.today, source: .run)
             VStack(spacing: 14) {
-                StampFace(stamp: stamp).frame(width: 176).rotationEffect(.degrees(-6)).shadow(radius: 18, y: 14)
-                Text(stamp.picture.name).font(.headline).foregroundStyle(Theme.gold)
+                Color.clear.frame(width: 268, height: 232)
+                    .onPaper(corner: 3)
+                    .shadow(color: .black.opacity(0.35), radius: 14, y: 10)
+                    .overlay {
+                        StampFace(stamp: stamp).frame(width: 156)
+                            .shadow(color: .black.opacity(0.3), radius: hasLanded ? 2 : 24, y: hasLanded ? 1 : 26)
+                            .rotationEffect(.degrees(3))
+                            .modifier(Landing(hasLanded: hasLanded || reduceMotion))
+                    }
+                    .overlay(alignment: .bottomLeading) {
+                        Postmark(day: stamp.day, hasWaves: true).scaleEffect(isMarked ? 1.5 : 2, anchor: .leading).opacity(isMarked ? 1 : 0).offset(x: 16, y: -36)
+                    }
+                    .rotationEffect(.degrees(-4))
+                Text(stamp.picture.name).font(.headline(26, relativeTo: .title2)).foregroundStyle(Theme.paper)
             }
         case .postcard(let card):
-            VStack(alignment: .leading, spacing: 12) {
-                PostcardImage(card: card, height: 200)
-                Text(card.name).font(.headline(32, relativeTo: .title)).foregroundStyle(Theme.plum)
+            VStack(alignment: .leading, spacing: 10) {
+                PostcardImage(card: card, height: 210)
+                Text(card.name).font(.headline(32, relativeTo: .title)).padding(.horizontal, 4)
             }
-            .padding(12).background(Color(red: 1, green: 0.97, blue: 0.925), in: .rect(cornerRadius: 12))
-            .rotationEffect(.degrees(-4)).shadow(radius: 24, y: 18).padding(.horizontal, 12)
+            .padding(10).onPaper(corner: 3)
+            .rotationEffect(.degrees(-4)).shadow(color: .black.opacity(0.35), radius: 14, y: 10).padding(.horizontal, 12)
+            .modifier(Landing(hasLanded: hasLanded || reduceMotion))
         case .newStage:
-            Image(systemName: "figure.run").font(.system(size: 96)).foregroundStyle(Theme.action).accessibilityHidden(true)
+            PostcardImage(art: "today-sunrise-run", description: "", height: 210).postcardEdge(10)
+                .rotationEffect(.degrees(-3)).padding(.horizontal, 12).accessibilityHidden(true)
+                .modifier(Landing(hasLanded: hasLanded || reduceMotion))
         }
+    }
+
+    /// Falls from above the page and stops dead, the way a rubber stamp does.
+    private struct Landing: ViewModifier {
+        let hasLanded: Bool
+        func body(content: Content) -> some View { content.scaleEffect(hasLanded ? 1 : 2.4).opacity(hasLanded ? 1 : 0) }
     }
 
     private var filled: Int? {

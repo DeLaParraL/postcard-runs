@@ -36,7 +36,7 @@ struct RecapView: View {
                     if let run = routes.run(on: model.day) {
                         Button { sending = run } label: {
                             VStack(alignment: .leading, spacing: 8) {
-                                RunPicture(art: run.art, day: run.day).frame(height: 200).clipShape(.rect(cornerRadius: 22))
+                                RunPicture(art: run.art, day: run.day).frame(height: 200).postcardEdge(10)
                                 Label("Send this run as a postcard", systemImage: "paperplane.fill").font(.subheadline.bold()).foregroundStyle(Theme.teal)
                             }
                         }
@@ -73,20 +73,17 @@ struct RecapView: View {
     }
 
     private var stats: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12, alignment: .top)], spacing: 12) {
+        Panel { LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12, alignment: .top)], spacing: 18) {
             ForEach(model.stats) { stat in
                 VStack(alignment: .leading, spacing: 4) {
                     Image(systemName: stat.symbol).font(.headline).foregroundStyle(Theme.teal).accessibilityHidden(true)
-                    Text(stat.value).font(.headline(34, relativeTo: .title)).foregroundStyle(.white).minimumScaleFactor(0.7).lineLimit(1)
+                    Text(stat.value).font(.headline(34, relativeTo: .title)).foregroundStyle(Theme.text).minimumScaleFactor(0.7).lineLimit(1)
                     Text(stat.name).font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
-                .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-                .padding(16)
-                .background(Theme.plum.opacity(0.85), in: .rect(cornerRadius: 22))
-                .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(.white.opacity(0.14)) }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
                 .accessibilityElement(children: .combine)
             }
-        }
+        } }
     }
 
     @ViewBuilder private var heartRate: some View {
@@ -97,7 +94,7 @@ struct RecapView: View {
                 Text("Your heart rate").font(.headline)
                 Chart(model.heartRate) { beat in
                     AreaMark(x: .value("Minute", beat.minute), yStart: .value("Low", model.chartRange.lowerBound), yEnd: .value("Heart rate", beat.rate))
-                        .foregroundStyle(LinearGradient(colors: [Theme.pink.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom))
+                        .foregroundStyle(Theme.blush.opacity(0.6))
                     LineMark(x: .value("Minute", beat.minute), y: .value("Heart rate", beat.rate))
                         .foregroundStyle(Theme.pink).lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                 }
@@ -125,7 +122,7 @@ struct RecapView: View {
                         Spacer()
                         Text("\(time.minutes) min").font(.subheadline.bold())
                     }
-                    Capsule().fill(.white.opacity(0.14)).frame(height: 8)
+                    Capsule().fill(Theme.text.opacity(0.14)).frame(height: 8)
                         .overlay(alignment: .leading) {
                             GeometryReader { space in
                                 Capsule().fill(Theme.zone(time.zone.number)).frame(width: space.size.width * time.share)

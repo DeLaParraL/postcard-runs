@@ -8,15 +8,7 @@ struct OpeningScene: View {
     let scroll: Double
 
     private static let palm = Color(red: 0.208, green: 0.071, blue: 0.310)
-    private static let farLimb = Color(red: 0.173, green: 0.067, blue: 0.278)
-    private static let farShoe = Color(red: 0.761, green: 0.227, blue: 0.502)
-    private static let sky = Gradient(stops: [
-        .init(color: Color(red: 0.106, green: 0.059, blue: 0.302), location: 0),
-        .init(color: Color(red: 0.353, green: 0.122, blue: 0.525), location: 0.35),
-        .init(color: Color(red: 0.761, green: 0.184, blue: 0.553), location: 0.65),
-        .init(color: Color(red: 1, green: 0.416, blue: 0.369), location: 0.88),
-        .init(color: Color(red: 1, green: 0.753, blue: 0.443), location: 1),
-    ])
+    private static let sky = Gradient.printed([Color(red: 0.227, green: 0.102, blue: 0.471), Color(red: 0.541, green: 0.165, blue: 0.573), Color(red: 0.878, green: 0.208, blue: 0.498), Color(red: 1, green: 0.478, blue: 0.302)], bands: 7)
 
     var body: some View {
         Canvas { context, size in
@@ -32,8 +24,11 @@ struct OpeningScene: View {
                 drawPalms(context, size, ground)
                 drawRoad(context, size, ground)
                 let height = size.height * 0.27
-                Runner(context: context, pose: RunnerPose(stride: frame.stride), stride: frame.stride, height: height,
-                       feet: CGPoint(x: size.width / 2 + frame.place * (size.width / 2 + height * 0.55), y: ground + size.height * 0.035)).draw()
+                let pose = RunnerPose(stride: frame.stride), feet = CGPoint(x: size.width / 2 + frame.place * (size.width / 2 + height * 0.55), y: ground + size.height * 0.035)
+                // The shadow shrinks while both feet are in the air.
+                let spread = height * (0.26 - (pose.hip.y - 0.489) * 1.6)
+                context.fill(Path(ellipseIn: CGRect(x: feet.x - spread, y: feet.y + 2 - height * 0.022, width: spread * 2, height: height * 0.044)), with: .color(Theme.night.opacity(0.55)))
+                RunnerFigure(context: context, joints: .init(pose), height: height, flutter: frame.stride * 4 * .pi) { CGPoint(x: feet.x + $0.x * height, y: feet.y - $0.y * height) }.draw()
             }
         }
     }
@@ -51,8 +46,9 @@ struct OpeningScene: View {
     private func drawSun(_ context: GraphicsContext, _ size: CGSize, _ ground: Double) {
         let radius = size.width * 0.36, center = CGPoint(x: size.width / 2, y: ground - radius * 0.78)
         let above = CGRect(x: 0, y: 0, width: size.width, height: ground)
-        context.fill(Path(above), with: .radialGradient(Gradient(colors: [Theme.gold.opacity(0.45), Theme.gold.opacity(0)]),
-                                                        center: center, startRadius: radius * 0.9, endRadius: radius * 1.6))
+        var ring = context
+        ring.clip(to: Path(above))
+        ring.fill(Path(circle: center, radius: radius * 1.24), with: .color(Color(red: 1, green: 0.604, blue: 0.333)))
         context.drawLayer { layer in
             // Thin bands cut out of the sun, wider toward the bottom.
             var cut = Path(above)
@@ -61,10 +57,7 @@ struct OpeningScene: View {
                                    width: radius * 2, height: radius * (0.018 + 0.014 * Double(band))))
             }
             layer.clip(to: cut, style: FillStyle(eoFill: true))
-            let colors = Gradient(stops: [.init(color: Color(red: 1, green: 0.941, blue: 0.753), location: 0),
-                                          .init(color: Theme.gold, location: 0.55), .init(color: Theme.pink, location: 1)])
-            layer.fill(Path(circle: center, radius: radius), with: .linearGradient(colors, startPoint: CGPoint(x: 0, y: center.y - radius),
-                                                                                 endPoint: CGPoint(x: 0, y: center.y + radius)))
+            layer.fill(Path(circle: center, radius: radius), with: .color(Theme.sun))
         }
     }
 
@@ -111,101 +104,15 @@ struct OpeningScene: View {
 
     private func drawRoad(_ context: GraphicsContext, _ size: CGSize, _ ground: Double) {
         let road = CGRect(x: 0, y: ground, width: size.width, height: size.height - ground)
-        context.fill(Path(road), with: .linearGradient(Gradient(colors: [Self.palm, Theme.night]), startPoint: road.origin, endPoint: CGPoint(x: 0, y: size.height)))
+        context.fill(Path(road), with: .color(Theme.hex(0x220b3a)))
         context.fill(Path(CGRect(x: 0, y: ground, width: size.width, height: 2)), with: .color(Theme.pink))
         let gap = size.width * 0.2, shift = (scroll * size.width * 1.1).truncatingRemainder(dividingBy: gap)
         for index in 0..<7 {
             let line = CGRect(x: Double(index) * gap - shift, y: ground + size.height * 0.085, width: gap * 0.55, height: 4)
-            context.fill(Path(roundedRect: line, cornerRadius: 2), with: .color(Theme.gold.opacity(0.85)))
+            context.fill(Path(roundedRect: line, cornerRadius: 2), with: .color(Theme.sun))
         }
     }
 
-    /// Turns the joints of a `RunnerPose` into a silhouette. Every length is a share of the runner's height.
-    private struct Runner {
-        let context: GraphicsContext
-        let pose: RunnerPose
-        let stride: Double
-        let height: Double
-        let feet: CGPoint
-
-        func draw() {
-            // The shadow shrinks while both feet are in the air.
-            let spread = height * (0.26 - (pose.hip.y - 0.489) * 1.6)
-            context.fill(Path(ellipseIn: CGRect(x: feet.x - spread, y: feet.y + 2 - height * 0.022, width: spread * 2, height: height * 0.044)),
-                         with: .color(Theme.night.opacity(0.55)))
-            // From far to near, so the near arm and leg end up on top.
-            arm(pose.farArm, OpeningScene.farLimb)
-            leg(pose.farLeg, OpeningScene.farLimb, shoe: OpeningScene.farShoe)
-            leg(pose.nearLeg, Theme.night, shoe: Theme.pink)
-            limb(place(pose.hip), place(pose.chest), 0.062, 0.072, Theme.night)
-            limb(place(pose.chest), place(pose.neck), 0.066, 0.030, Theme.night)
-            limb(place(pose.neck), place(pose.head), 0.028, 0.030, Theme.night)
-            head()
-            arm(pose.nearArm, Theme.night)
-        }
-
-        private func place(_ point: RunnerPose.Point, _ dx: Double = 0, _ dy: Double = 0) -> CGPoint {
-            CGPoint(x: feet.x + (point.x + dx) * height, y: feet.y - (point.y + dy) * height)
-        }
-
-        private func leg(_ leg: RunnerPose.Leg, _ color: Color, shoe: Color) {
-            let hip = place(leg.hip), knee = place(leg.knee), ankle = place(leg.ankle), heel = place(leg.heel), toe = place(leg.toe)
-            // The calf bulges a little behind the straight line from knee to ankle.
-            let calf = CGPoint(x: knee.x + (ankle.x - knee.x) * 0.3 + (ankle.y - knee.y) * -0.045,
-                               y: knee.y + (ankle.y - knee.y) * 0.3 + (ankle.x - knee.x) * 0.045)
-            limb(hip, knee, 0.062, 0.041, color)
-            limb(knee, calf, 0.041, 0.042, color)
-            limb(calf, ankle, 0.042, 0.021, color)
-            limb(heel, toe, 0.027, 0.019, shoe)
-            limb(ankle, heel, 0.024, 0.027, shoe)
-            limb(ankle, toe, 0.022, 0.017, shoe)
-        }
-
-        private func arm(_ arm: RunnerPose.Arm, _ color: Color) {
-            limb(place(arm.shoulder), place(arm.elbow), 0.034, 0.026, color)
-            limb(place(arm.elbow), place(arm.hand), 0.026, 0.018, color)
-            limb(place(arm.hand), place(arm.hand, 0.012, 0.012), 0.024, 0.021, color)
-        }
-
-        private func head() {
-            let head = pose.head, center = place(head)
-            let skull = Path(ellipseIn: CGRect(x: -0.068 * height, y: -0.076 * height, width: 0.136 * height, height: 0.152 * height))
-            context.fill(skull.applying(CGAffineTransform(translationX: center.x, y: center.y).rotated(by: 0.12)), with: .color(Theme.night))
-            limb(place(head, 0.012, -0.030), place(head, 0.028, -0.048), 0.046, 0.032, Theme.night) // jaw
-            limb(place(head, 0.050, -0.004), place(head, 0.070, -0.013), 0.018, 0.008, Theme.night) // nose
-            // Hair bounces a moment after the body does.
-            let beat = stride * 4 * .pi, bob = sin(beat - 1) * 0.007
-            for (x, y, radius) in [(0.036, 0.070, 0.036), (-0.004, 0.086, 0.044), (-0.046, 0.066, 0.042), (-0.066, 0.028, 0.034), (-0.064, -0.010, 0.024)] {
-                context.fill(Path(circle: place(head, x, y + bob), radius: radius * height), with: .color(Theme.night))
-            }
-            // A headband, with two tails that flutter behind.
-            var band = Path()
-            band.move(to: place(head, 0.062, 0.036))
-            band.addLine(to: place(head, -0.088, 0.010))
-            context.stroke(band, with: .color(Theme.teal), style: StrokeStyle(lineWidth: 0.024 * height, lineCap: .round))
-            for tail in [0.0, 1.0] {
-                let wave = sin(beat + tail * 1.3) * 0.022
-                var ribbon = Path()
-                ribbon.move(to: place(head, -0.088, 0.010))
-                ribbon.addCurve(to: place(head, -0.243 + tail * 0.03, 0.020 + wave * 1.4 - tail * 0.045),
-                                control1: place(head, -0.138, 0.040 + wave - tail * 0.02),
-                                control2: place(head, -0.188, -0.010 - wave - tail * 0.03))
-                context.stroke(ribbon, with: .color(Theme.teal), style: StrokeStyle(lineWidth: 0.017 * height, lineCap: .round))
-            }
-        }
-
-        /// Two circles joined by their outer edges, which makes a rounded, tapered limb.
-        private func limb(_ a: CGPoint, _ b: CGPoint, _ startShare: Double, _ endShare: Double, _ color: Color) {
-            let start = startShare * height, end = endShare * height
-            let distance = max(hypot(b.x - a.x, b.y - a.y), 0.001)
-            let direction = atan2(b.y - a.y, b.x - a.x), lean = acos(min(max((start - end) / distance, -1), 1))
-            var path = Path()
-            path.addArc(center: a, radius: start, startAngle: .radians(direction + lean), endAngle: .radians(direction - lean + 2 * .pi), clockwise: false)
-            path.addArc(center: b, radius: end, startAngle: .radians(direction - lean), endAngle: .radians(direction + lean), clockwise: false)
-            path.closeSubpath()
-            context.fill(path, with: .color(color))
-        }
-    }
 }
 
 private extension Path {

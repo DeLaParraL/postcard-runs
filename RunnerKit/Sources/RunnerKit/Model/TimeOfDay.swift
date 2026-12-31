@@ -23,14 +23,4 @@ public enum TimeOfDay: String, CaseIterable, Sendable {
         case .sunset, .night: "Good evening"
         }
     }
-
-    /// The picture's name in the app's asset catalog.
-    public var scene: String {
-        switch self {
-        case .sunrise: "scene-sunrise"
-        case .day: "scene-day"
-        case .sunset: "scene-run"
-        case .night: "scene-rest"
-        }
-    }
 }

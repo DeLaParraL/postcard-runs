@@ -105,7 +105,7 @@ struct RaceView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Packing list").font(.headline).foregroundStyle(.white)
+                    Text("Packing list").font(.headline).foregroundStyle(Theme.text)
                     Text(model.packingLine).font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
             }
@@ -120,7 +120,7 @@ struct RaceView: View {
                 Image(systemName: isPacked ? "checkmark.circle.fill" : "circle").font(.title3)
                     .foregroundStyle(isPacked ? Theme.teal : Theme.textSoft)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(item.name).foregroundStyle(isPacked ? Theme.textSoft : .white)
+                    Text(item.name).foregroundStyle(isPacked ? Theme.textSoft : Theme.text)
                     if let note = item.note { Text(note).font(.subheadline).foregroundStyle(Theme.textSoft) }
                 }
                 .multilineTextAlignment(.leading)
@@ -182,7 +182,7 @@ struct RaceForm: View {
                 Text("What's it called?").font(.headline)
                 TextField("My \(distance.shortName)", text: $name)
                     .submitLabel(.done).textInputAutocapitalization(.words)
-                    .padding(12).background(.white.opacity(0.12), in: .rect(cornerRadius: 12))
+                    .padding(12).background(Theme.text.opacity(0.12), in: .rect(cornerRadius: 8))
                     .onChange(of: name) { if name.count > Race.longestName { name = String(name.prefix(Race.longestName)) } }
             }
             Text("How far?").font(.headline)

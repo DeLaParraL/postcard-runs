@@ -48,6 +48,45 @@ public final class TodayViewModel {
     public var title: String { isResting ? "Resting today" : Wording.title(activity) }
     public var reason: String { isResting ? "Your plan will be here when you're ready." : app.guidance?.reason ?? "" }
 
+    /// What the runner on today's postcard is doing.
+    public enum Scene: String, CaseIterable, Sendable { case run, walk, strength, rest }
+    public var scene: Scene {
+        if isPaused { return .rest }
+        if let stamp = todaysStamp {
+            return switch stamp.source { case .run: .run; case .walk: .walk; case .strength: .strength; case .rest, .lesson: .rest }
+        }
+        return switch activity { case .run: .run; case .walk: .walk; case .strength: .strength; default: .rest }
+    }
+    /// The picture's name in the app's asset catalog.
+    public func picture(_ time: TimeOfDay) -> String { "today-\(time.rawValue)-\(scene.rawValue)" }
+    public var today: Day { app.today }
+    public var todaysStamp: Stamp? { state.profile.stamp(on: app.today) }
+
+    /// Everything else a runner can do with today's plan, behind one button.
+    public enum Choice: String, Identifiable, Sendable {
+        case changeRun, rest, finishedRun, finishedForToday, runAnyway, lesson
+        public var id: String { rawValue }
+        public var name: String {
+            switch self {
+            case .changeRun: "Change today's run"
+            case .rest: "I need a rest day"
+            case .finishedRun: "I finished a run"
+            case .finishedForToday: "That's enough for today"
+            case .runAnyway: "Run anyway"
+            case .lesson: "Do a lesson instead"
+            }
+        }
+    }
+    public var choices: [Choice] {
+        var result: [Choice] = []
+        if changeRow != nil { result.append(.changeRun) }
+        if mainAction == .startStrength { result.append(.lesson) }
+        if canAskForRest { result.append(.rest) }
+        if canReportRun { result.append(isBetweenHalves ? .finishedForToday : .finishedRun) }
+        if canRunAnyway { result.append(.runAnyway) }
+        return result
+    }
+
     /// No cheerful greeting above a health warning.
     public func greeting(_ time: TimeOfDay) -> String? { isPaused || isLoading ? nil : time.greeting }
 

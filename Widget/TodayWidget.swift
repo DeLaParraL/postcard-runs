@@ -48,19 +48,24 @@ struct TodayWidgetView: View {
     let snapshot: TodaySnapshot
 
     var body: some View {
+        // A small postcard: the plan, a picture in the corner and the stamps so far.
         VStack(alignment: .leading, spacing: 4) {
-            Text(snapshot.title).font(.headline(28, relativeTo: .title2)).lineLimit(2).minimumScaleFactor(0.7)
-            Text(snapshot.detail).font(.caption.weight(.semibold)).lineLimit(2)
+            HStack(alignment: .top, spacing: 6) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(snapshot.title).font(.headline(25, relativeTo: .title2)).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(snapshot.detail).font(.caption.weight(.semibold)).foregroundStyle(Theme.textSoft).lineLimit(2).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
+                Image(snapshot.kind == .run ? "scene-run-small" : "scene-rest-small").resizable().scaledToFill().frame(width: 52, height: 62).clipped().accessibilityHidden(true)
+            }
             Spacer(minLength: 0)
             Text(snapshot.stampLine).font(.caption2.weight(.semibold))
             StampRow(stamps: snapshot.newestStamps, width: 24, spacing: 5)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.text)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .containerBackground(for: .widget) {
-            Image(snapshot.kind == .run ? "scene-run-small" : "scene-rest-small").resizable().scaledToFill()
-                .overlay(LinearGradient(colors: [Theme.night.opacity(0.35), Theme.night.opacity(0.92)], startPoint: .top, endPoint: .bottom))
-        }
+        .environment(\.colorScheme, .light)
+        .containerBackground(for: .widget) { Theme.paper }
     }
 }
 

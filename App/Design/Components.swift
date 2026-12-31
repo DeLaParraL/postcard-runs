@@ -8,8 +8,7 @@ struct MainButtonStyle: ButtonStyle {
             .font(.headline)
             .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 58)
-            .background(Theme.action, in: .capsule)
-            .shadow(color: Theme.pink.opacity(0.35), radius: 16, y: 8)
+            .background(Theme.action, in: .rect(cornerRadius: 14))
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
@@ -20,11 +19,12 @@ struct SecondButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(Theme.teal)
+            .foregroundStyle(Theme.text)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(Theme.night.opacity(0.5), in: .capsule)
-            .overlay { Capsule().strokeBorder(Theme.teal, lineWidth: 1.5) }
-            .contentShape(.capsule)
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.text, lineWidth: 1.6) }
+            .contentShape(.rect(cornerRadius: 14))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -34,13 +34,13 @@ struct PillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.bold())
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.text)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 18).padding(.vertical, 8)
+            .padding(.horizontal, 16).padding(.vertical, 8)
             .frame(minHeight: 44)
-            .background(.white.opacity(configuration.isPressed ? 0.28 : 0.16), in: .capsule)
-            .overlay { Capsule().strokeBorder(.white.opacity(0.28)) }
-            .contentShape(.capsule)
+            .background(Theme.text.opacity(configuration.isPressed ? 0.24 : 0.1), in: .rect(cornerRadius: 10))
+            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.text.opacity(0.5), lineWidth: 1.2) }
+            .contentShape(.rect(cornerRadius: 10))
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
     }
 }
@@ -61,7 +61,7 @@ struct PillPair<Content: View>: View {
     }
 }
 
-/// Text that opens a page, in a bubble with an arrow.
+/// Text that opens a page, printed on a ticket with an arrow on its stub.
 struct TapRow: View {
     var symbol: String?
     var tint: Color = Theme.gold
@@ -71,23 +71,35 @@ struct TapRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                if let symbol { Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true) }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(text).foregroundStyle(.white)
-                    Text(link).font(.subheadline.bold()).foregroundStyle(Theme.teal)
+            HStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    if let symbol { Image(systemName: symbol).foregroundStyle(tint).frame(width: 26).accessibilityHidden(true) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(text)
+                        Text(link).font(.subheadline.bold()).foregroundStyle(Theme.teal)
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
                 }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.subheadline.bold()).foregroundStyle(Theme.teal).accessibilityHidden(true)
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                Image(systemName: "arrow.right").font(.headline).foregroundStyle(Theme.ink)
+                    .frame(width: 46).frame(maxHeight: .infinity)
+                    // The stub keeps the bright version of the color.
+                    .background { tint.environment(\.colorScheme, .dark) }
+                    .overlay(alignment: .leading) { Line().stroke(Theme.ink.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [3, 4])).frame(width: 1).padding(.vertical, 9) }
+                    .accessibilityHidden(true)
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(Color(red: 0.227, green: 0.11, blue: 0.384).opacity(0.78), in: .rect(cornerRadius: 20))
-            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.18)) }
-            .contentShape(.rect(cornerRadius: 20))
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .fixedSize(horizontal: false, vertical: true)
+            .onPaper()
+            .clipShape(TicketShape())
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
+    }
+
+    private struct Line: Shape {
+        func path(in rect: CGRect) -> Path { Path { $0.move(to: CGPoint(x: rect.midX, y: rect.minY)); $0.addLine(to: CGPoint(x: rect.midX, y: rect.maxY)) } }
     }
 }
 
@@ -99,7 +111,7 @@ extension ButtonStyle where Self == MainButtonStyle {
     static var main: MainButtonStyle { MainButtonStyle() }
 }
 
-/// A translucent panel.
+/// A piece of card to write on.
 struct Panel<Content: View>: View {
     var spacing: CGFloat = 8
     @ViewBuilder var content: Content
@@ -108,8 +120,7 @@ struct Panel<Content: View>: View {
         VStack(alignment: .leading, spacing: spacing) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
-            .background(Color(red: 0.227, green: 0.11, blue: 0.384).opacity(0.78), in: .rect(cornerRadius: 22))
-            .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(.white.opacity(0.14)) }
+            .onPaper()
     }
 }
 
@@ -125,53 +136,22 @@ struct ChoiceButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                if let symbol {
-                    Image(systemName: symbol)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Theme.ink)
-                        .frame(width: 46, height: 46)
-                        .background(tint, in: .rect(cornerRadius: 15))
-                }
+                if let symbol { Image(systemName: symbol).font(.title2).foregroundStyle(isSelected ? Theme.text : tint).frame(width: 34).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline).foregroundStyle(.white)
-                    if let detail { Text(detail).font(.subheadline).foregroundStyle(Theme.textSoft) }
+                    Text(title).font(.headline)
+                    if let detail { Text(detail).font(.subheadline).foregroundStyle(isSelected ? Theme.text : Theme.textSoft) }
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "arrow.right").font(.headline).accessibilityHidden(true)
             }
-            .padding(12)
+            .padding(.horizontal, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 60)
-            .background(Color(red: 0.227, green: 0.11, blue: 0.384).opacity(0.85), in: .rect(cornerRadius: 22))
-            .overlay {
-                RoundedRectangle(cornerRadius: 22).strokeBorder(isSelected ? Theme.teal : .white.opacity(0.14), lineWidth: isSelected ? 2 : 1)
-            }
+            .onPaper(isSelected ? Theme.sun : Theme.paper)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-/// A scene behind the top of a screen that fades into the night color.
-struct SceneBackground: View {
-    let name: String
-    /// How strongly to darken the scene behind text, from 0 to 1.
-    var dimming = 0.0
-    var body: some View {
-        VStack(spacing: 0) {
-            Image(name).resizable().scaledToFit().frame(maxWidth: .infinity)
-                .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [Theme.night.opacity(0), Theme.night.opacity(0.92), Theme.night], startPoint: .top, endPoint: .bottom)
-                        .containerRelativeFrame(.vertical) { height, _ in height * 0.32 }
-                }
-            Spacer(minLength: 0)
-        }
-        .overlay {
-            LinearGradient(stops: [.init(color: Theme.night.opacity(0), location: 0.04), .init(color: Theme.night, location: 0.36)], startPoint: .top, endPoint: .bottom)
-                .opacity(dimming)
-        }
-        .background(Theme.night)
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
     }
 }
 
@@ -185,7 +165,7 @@ struct Headline: View {
     var body: some View {
         Text(text)
             .font(.headline(size))
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.text)
             .tightLines()
             .textRenderer(RoomForTails(space: size * 0.3))
             .padding(.bottom, size * 0.12)
@@ -214,7 +194,7 @@ struct PostcardBanner: View {
         Text(text).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.ink)
             .lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Theme.gold, in: .capsule)
+            .background(Theme.sun)
             .padding(8)
     }
 }
@@ -237,7 +217,8 @@ struct PostcardImage: View {
             .frame(maxWidth: .infinity).frame(height: height)
             .overlay { Image(art).resizable().scaledToFill() }
             .overlay(alignment: .bottomLeading) { if let banner { PostcardBanner(text: banner) } }
-            .clipShape(.rect(cornerRadius: 16))
+            .overlay { Image("paper-grain").resizable(resizingMode: .tile).opacity(0.5) }
+            .clipShape(.rect(cornerRadius: 2))
             .accessibilityElement()
             .accessibilityLabel([description, banner].compactMap { $0 }.joined(separator: ". "))
             .accessibilityAddTraits(.isImage)
@@ -250,8 +231,8 @@ extension View {
         if #available(iOS 26, *) { lineHeight(.multiple(factor: 0.95)) } else { self }
     }
 
-    /// A scrolling tab page on the shared background.
-    func pageBackground() -> some View {
-        background { Theme.background.ignoresSafeArea() }
+    /// A scrolling page on one flat color.
+    func pageBackground(_ color: Color = Theme.background) -> some View {
+        background { color.ignoresSafeArea() }
     }
 }

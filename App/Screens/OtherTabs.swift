@@ -60,7 +60,7 @@ struct ProgressScreen: View {
         #if DEBUG
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
         #endif
-        .pageBackground()
+        .pageBackground(Theme.progress)
         .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }
     }
 
@@ -71,12 +71,12 @@ struct ProgressScreen: View {
                 .annotation(position: .top, alignment: .leading) { Text("30 minutes: the first big milestone").font(.caption).foregroundStyle(Theme.gold) }
             ForEach(model.weeks) { week in
                 AreaMark(x: .value("Week", week.number), y: .value("Minutes", week.longestMinutes))
-                    .foregroundStyle(LinearGradient(colors: [Theme.teal.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(Theme.leaf.opacity(0.4))
                 LineMark(x: .value("Week", week.number), y: .value("Minutes", week.longestMinutes))
-                    .foregroundStyle(Theme.teal).lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .foregroundStyle(Theme.teal).lineStyle(StrokeStyle(lineWidth: 4))
             }
             if let last = model.weeks.last {
-                PointMark(x: .value("Week", last.number), y: .value("Minutes", last.longestMinutes)).foregroundStyle(.white).symbolSize(90)
+                PointMark(x: .value("Week", last.number), y: .value("Minutes", last.longestMinutes)).foregroundStyle(Theme.text).symbolSize(90)
             }
         }
         .chartXScale(domain: 1...max(9, model.weeks.count))
@@ -101,32 +101,33 @@ struct LearnView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Headline("Learn")
                 Text(model.suggestedNote).foregroundStyle(Theme.textSoft)
-                row(model.suggested, height: 210)
+                row(model.suggested, height: 190)
                 Text("Saved lessons").font(.headline).padding(.top, 8)
                 if model.saved.isEmpty { Text("Lessons you finish stay here.").foregroundStyle(Theme.textSoft) }
-                ForEach(model.saved) { row($0, height: 150) }
+                ForEach(model.saved) { row($0, height: 120) }
             }
             .padding(20)
         }
-        .pageBackground()
+        .pageBackground(Theme.learn)
     }
 
     private func row(_ lesson: Lesson, height: CGFloat) -> some View {
         Button { app.sheet = .lesson(id: lesson.id) } label: {
-            PostcardImage(art: lesson.art, description: "", height: height)
-                .accessibilityHidden(true)
-                .overlay(alignment: .bottomLeading) {
-                    VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 0) {
+                PostcardImage(art: lesson.art, description: "", height: height).accessibilityHidden(true)
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(lesson.title).font(.headline(27, relativeTo: .title2))
-                        Text(lesson.summary).font(.subheadline)
+                        Text(lesson.summary).font(.subheadline).foregroundStyle(Theme.textSoft)
                     }
-                    .foregroundStyle(.white)
                     .multilineTextAlignment(.leading)
-                    .padding(16).padding(.top, 40)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(LinearGradient(colors: [.clear, Theme.night.opacity(0.8), Theme.night.opacity(0.95)], startPoint: .top, endPoint: .bottom))
-                    .clipShape(.rect(cornerRadius: 16))
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.right").font(.headline).accessibilityHidden(true)
                 }
+                .padding(.horizontal, 8).padding(.vertical, 12)
+            }
+            .padding(8)
+            .onPaper(corner: 3)
         }
         .buttonStyle(.plain)
     }

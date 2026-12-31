@@ -36,7 +36,7 @@ struct PostcardsView: View {
         #if DEBUG
         .defaultScrollAnchor(["middle": .center, "bottom": .bottom][UserDefaults.standard.string(forKey: "scroll") ?? ""] ?? .top)
         #endif
-        .pageBackground()
+        .pageBackground(Theme.postcards)
         .sheet(item: $opened) { KeepsakeView(keepsake: $0) }
         .sheet(isPresented: $showsYear) { if let year = model.year { YearView(year: year) } }
         .onAppear {
@@ -72,8 +72,8 @@ struct PostcardsView: View {
         if let newest = earned.first {
             Button { opened = newest } label: {
                 VStack(alignment: .leading, spacing: 6) {
-                    PostcardImage(card: newest.card, height: 230)
-                    Text(newest.card.name).font(.headline(32, relativeTo: .title)).foregroundStyle(.white)
+                    PostcardImage(card: newest.card, height: 230).postcardEdge(10)
+                    Text(newest.card.name).font(.headline(32, relativeTo: .title)).foregroundStyle(Theme.text)
                     Text("Earned \(newest.day.dateText)").font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
                 .multilineTextAlignment(.leading)
@@ -108,18 +108,18 @@ struct PostcardsView: View {
     }
 
     private func mystery(number: Int) -> some View {
-        Text("???").font(.headline(46, relativeTo: .largeTitle)).foregroundStyle(.white.opacity(0.85))
+        Text("???").font(.headline(46, relativeTo: .largeTitle)).foregroundStyle(Theme.text.opacity(0.85))
             .frame(maxWidth: .infinity).frame(height: 112)
-            .background(LinearGradient(colors: [[Theme.plum, Theme.glow], [Theme.night, Theme.plum], [Theme.glow, Theme.plum]][number % 3], startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 16))
-            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.dash, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
+            .background([Theme.background, Theme.progress, Theme.learn][number % 3], in: .rect(cornerRadius: 3))
+            .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(Theme.dash, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
     }
 
     private func cell(_ card: Postcard, note: String, isEarned: Bool) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            PostcardImage(art: card.art, description: isEarned ? card.artDescription : "Not earned yet", height: 112, banner: card.banner)
+            PostcardImage(art: card.art, description: isEarned ? card.artDescription : "Not earned yet", height: 104, banner: card.banner).postcardEdge(5)
                 .saturation(isEarned ? 1 : 0.2).opacity(isEarned ? 1 : 0.3)
                 .overlay { if !isEarned { Image(systemName: "lock.fill").font(.title2).accessibilityHidden(true) } }
-            Text(card.name).font(.headline(22, relativeTo: .headline)).foregroundStyle(isEarned ? .white : Theme.gold)
+            Text(card.name).font(.headline(22, relativeTo: .headline)).foregroundStyle(isEarned ? Theme.text : Theme.gold)
             Text(note).font(.caption).foregroundStyle(Theme.textSoft)
         }
         .multilineTextAlignment(.leading)
@@ -159,7 +159,7 @@ struct KeepsakeView: View {
             .padding(24).padding(.top, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .pageBackground()
+        .pageBackground(Theme.postcards)
         .sensoryFeedback(.impact(weight: .light), trigger: isTurned)
         .sheet(isPresented: $isSending) { PostcardShareView(model: PostcardShareModel(card: keepsake.card)) }
     }
@@ -168,7 +168,7 @@ struct KeepsakeView: View {
 
     private var front: some View {
         PostcardImage(card: keepsake.card, height: 238)
-            .padding(10).background(Theme.paper, in: .rect(cornerRadius: 20))
+            .padding(10).onPaper(corner: 3)
     }
 
     private var back: some View {
@@ -179,7 +179,7 @@ struct KeepsakeView: View {
                     Text("Earned \(keepsake.day.dateText)").font(.subheadline)
                 }
                 Spacer(minLength: 8)
-                postmark
+                Postmark(day: keepsake.day)
             }
             if keepsake.stamps.isEmpty {
                 Text(keepsake.card.isRace ? "You trained for it, and you crossed the line." : keepsake.card.isSecret ? "You found a secret postcard." : "Your first time. It only happens once.").font(.headline(24, relativeTo: .title3)).padding(.top, 6)
@@ -199,21 +199,10 @@ struct KeepsakeView: View {
                 }
             }
         }
-        .foregroundStyle(Theme.plum)
         .multilineTextAlignment(.leading)
         .padding(18)
         .frame(maxWidth: .infinity, minHeight: 258, alignment: .topLeading)
-        .background(Theme.paper, in: .rect(cornerRadius: 20))
-    }
-
-    private var postmark: some View {
-        Image(systemName: "figure.run").font(.title3)
-            .frame(width: 50, height: 50)
-            .overlay { Circle().strokeBorder(lineWidth: 2) }
-            .overlay { Circle().inset(by: 4).strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [3, 2])) }
-            .foregroundStyle(Theme.glow.opacity(0.75))
-            .rotationEffect(.degrees(-14))
-            .accessibilityHidden(true)
+        .onPaper(corner: 3)
     }
 }
 
@@ -231,7 +220,7 @@ struct StampCalendarView: View {
             HStack {
                 arrow("chevron.left", label: "Earlier month", isOn: model.canGoBack) { model.goBack() }
                 VStack(spacing: 2) {
-                    Text(month.first.monthText).font(.headline(28, relativeTo: .title2)).foregroundStyle(.white)
+                    Text(month.first.monthText).font(.headline(28, relativeTo: .title2)).foregroundStyle(Theme.text)
                     Text(model.monthSummary).font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
                 .frame(maxWidth: .infinity)
@@ -269,7 +258,7 @@ struct StampCalendarView: View {
                 StampFace(stamp: stamp.stamp)
                     .scaleEffect(picked == stamp ? 1.12 : 1)
                     .shadow(color: picked == stamp ? Theme.gold.opacity(0.9) : .clear, radius: 6)
-                Text("\(number)").font(.caption2).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                Text("\(number)").font(.caption2).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.6)
             }
         }
         .buttonStyle(.plain)
@@ -282,7 +271,7 @@ struct StampCalendarView: View {
                 StampFace(stamp: stamp.stamp).frame(width: 74).rotationEffect(.degrees(-4)).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(stamp.picture.name).font(.headline(24, relativeTo: .headline)).foregroundStyle(Theme.gold)
-                    Text(stamp.day.longText).font(.subheadline.bold()).foregroundStyle(.white)
+                    Text(stamp.day.longText).font(.subheadline.bold()).foregroundStyle(Theme.text)
                     Text(model.story(of: stamp)).font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
             }
@@ -292,6 +281,6 @@ struct StampCalendarView: View {
 
     private func arrow(_ icon: String, label: String, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: icon).font(.headline).frame(width: 44, height: 44).contentShape(.rect) }
-            .foregroundStyle(.white).opacity(isOn ? 1 : 0.25).disabled(!isOn).accessibilityLabel(label)
+            .foregroundStyle(Theme.text).opacity(isOn ? 1 : 0.25).disabled(!isOn).accessibilityLabel(label)
     }
 }

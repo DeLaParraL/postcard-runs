@@ -6,7 +6,7 @@ import Observation
 @MainActor @Observable
 public final class AppModel {
     public enum Sheet: Identifiable, Equatable, Sendable {
-        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, race, recap(Day), shoes, changeRun, stretch, strength
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, race, recap(Day), shoes, changeRun, getReady, stretch, strength
         public var id: String {
             switch self {
             case .checkIn: "checkIn"
@@ -17,6 +17,7 @@ public final class AppModel {
             case .shoes: "shoes"
             case .race: "race"
             case .changeRun: "changeRun"
+            case .getReady: "getReady"
             case .stretch: "stretch"
             case .strength: "strength"
             case .recap(let day): "recap-\(day.number)"

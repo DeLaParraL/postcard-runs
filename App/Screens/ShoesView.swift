@@ -79,14 +79,14 @@ struct ShoeCard: View {
             if pair.isMain {
                 Label("New runs go to this pair", systemImage: "figure.run").font(.caption.bold()).foregroundStyle(Theme.teal)
             }
-            Text(pair.distance).font(.headline(44)).foregroundStyle(.white)
+            Text(pair.distance).font(.headline(44)).foregroundStyle(Theme.text)
             if !pair.isRetired {
-                Capsule().fill(.white.opacity(0.14)).frame(height: 10)
+                Capsule().fill(Theme.text.opacity(0.14)).frame(height: 10)
                     .overlay {
                         GeometryReader { space in
                             Capsule().fill(pair.isDue ? AnyShapeStyle(Theme.gold) : AnyShapeStyle(Theme.action))
                                 .frame(width: pair.fraction == 0 ? 0 : max(10, space.size.width * pair.fraction))
-                            Rectangle().fill(.white).frame(width: 2, height: 18).offset(x: space.size.width * checkAt, y: -4)
+                            Rectangle().fill(Theme.text).frame(width: 2, height: 18).offset(x: space.size.width * checkAt, y: -4)
                         }
                     }
                     .accessibilityHidden(true)
@@ -139,7 +139,7 @@ private struct ShoeDetailView: View {
 
     private func look(_ pair: ShoesViewModel.Pair) -> some View {
         Panel(spacing: 12) {
-            Text(pair.isDue ? "Time for a quick look" : "What to look for").font(.headline).foregroundStyle(pair.isDue ? Theme.gold : .white)
+            Text(pair.isDue ? "Time for a quick look" : "What to look for").font(.headline).foregroundStyle(pair.isDue ? Theme.gold : Theme.text)
             ForEach(ShoesViewModel.signs, id: \.self) { Label($0, systemImage: "circle.fill").labelStyle(BulletStyle()) }
             if pair.isDue {
                 Text("If you notice any of these, it's a good time for a new pair.").foregroundStyle(Theme.textSoft)
@@ -189,10 +189,10 @@ struct ShoeMenu: View {
                 if run.shoe == nil { Label("Another pair", systemImage: "checkmark") } else { Text("Another pair") }
             }
         } label: {
-            Text(title).font(.subheadline.bold()).foregroundStyle(.white)
+            Text(title).font(.subheadline.bold()).foregroundStyle(Theme.text)
                 .padding(.horizontal, 18).frame(minHeight: 44)
-                .background(.white.opacity(0.16), in: .capsule)
-                .overlay { Capsule().strokeBorder(.white.opacity(0.28)) }
+                .background(Theme.text.opacity(0.16), in: .capsule)
+                .overlay { Capsule().strokeBorder(Theme.text.opacity(0.28)) }
         }
         .accessibilityLabel("\(title), \(run.day.shortText), \(run.shoeName)")
     }
@@ -305,7 +305,7 @@ private struct ShoeField<Content: View>: View {
     var body: some View {
         content
             .padding(.horizontal, 14).frame(minHeight: 48)
-            .background(Theme.night.opacity(0.6), in: .rect(cornerRadius: 14))
-            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.28)) }
+            .background(Theme.text.opacity(0.08), in: .rect(cornerRadius: 8))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.text.opacity(0.28)) }
     }
 }

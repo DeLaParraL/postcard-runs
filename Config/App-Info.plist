@@ -5,6 +5,7 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>BarlowCondensed-Bold.ttf</string>
+		<string>Yellowtail-Regular.ttf</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>

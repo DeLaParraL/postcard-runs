@@ -164,6 +164,8 @@ struct HowItWorksView: View {
 /// The license of the pictures on the stamps, which has to come with the app.
 enum PictureCredits {
     static let text = """
+        The brush lettering is Yellowtail by Astigmatic, used under the Apache License 2.0.
+
         The pictures on the stamps, and some objects on the postcards, are from Fluent Emoji by Microsoft, used under the MIT License. Microsoft has no part in this app.
 
         Copyright (c) Microsoft Corporation.

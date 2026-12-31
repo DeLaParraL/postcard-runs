@@ -16,22 +16,19 @@ struct YearView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Headline("Your \(String(year.year)) in postcards", size: 50)
                     if !year.collage.isEmpty {
-                        YearCollage(tiles: year.collage).clipShape(.rect(cornerRadius: 22))
+                        YearCollage(tiles: year.collage).postcardEdge(10)
                     }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12, alignment: .top)], spacing: 12) {
+                    Panel { LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12, alignment: .top)], spacing: 18) {
                         ForEach(year.facts) { fact in
                             VStack(alignment: .leading, spacing: 4) {
                                 Image(systemName: fact.symbol).font(.headline).foregroundStyle(Theme.teal).accessibilityHidden(true)
-                                Text(fact.value).font(.headline(44, relativeTo: .largeTitle)).foregroundStyle(.white)
+                                Text(fact.value).font(.headline(44, relativeTo: .largeTitle)).foregroundStyle(Theme.text)
                                 Text(fact.name).font(.subheadline).foregroundStyle(Theme.textSoft)
                             }
-                            .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
-                            .padding(16)
-                            .background(Theme.plum.opacity(0.85), in: .rect(cornerRadius: 22))
-                            .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(.white.opacity(0.14)) }
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
                             .accessibilityElement(children: .combine)
                         }
-                    }
+                    } }
                     if year.brightestMonth != nil || !year.numbers.isEmpty {
                         Panel(spacing: 8) {
                             if let month = year.brightestMonth { Label("\(month) was your brightest month.", systemImage: "sun.max.fill").labelStyle(BulletStyle()) }
@@ -64,7 +61,7 @@ struct YearView: View {
             #if DEBUG
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
             #endif
-            .background { Theme.background.ignoresSafeArea() }
+            .pageBackground(Theme.postcards)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .task(id: model.addsNumbers) {
@@ -91,8 +88,8 @@ struct YearCollage: View {
                             if let card = tiles[index] {
                                 Image(card.art).resizable().scaledToFill()
                             } else {
-                                LinearGradient(colors: [Theme.plum, Theme.glow], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                Text("???").font(.headline(34)).foregroundStyle(.white)
+                                Theme.postcards
+                                Text("???").font(.headline(34)).foregroundStyle(Theme.paper)
                             }
                         }
                         .clipped()
@@ -112,7 +109,7 @@ struct YearPrint: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            YearCollage(tiles: model.tiles).frame(width: 328).clipShape(.rect(cornerRadius: 14))
+            YearCollage(tiles: model.tiles).frame(width: 328).clipShape(.rect(cornerRadius: 2))
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.year.title).font(.headline(32)).lineLimit(1).minimumScaleFactor(0.6)
                 Text(model.lines.joined(separator: " · ")).font(.system(size: 13, weight: .bold)).lineLimit(2).minimumScaleFactor(0.7)
@@ -124,7 +121,7 @@ struct YearPrint: View {
         .foregroundStyle(Theme.plum)
         .padding(16)
         .frame(width: Self.size.width, height: Self.size.height, alignment: .top)
-        .background(Theme.paper)
+        .background { Paper() }
         .dynamicTypeSize(.large)
     }
 

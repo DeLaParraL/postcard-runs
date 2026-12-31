@@ -42,6 +42,9 @@ public struct MovePose: Equatable, Sendable {
     var floor = 0.0
     public var prop: Prop?
 
+    /// Figures seen from the front, or lying on their side, look at the person holding the phone.
+    public var facesUs: Bool { width > 0 || lift > 0 }
+
     public var joints: Joints {
         func leg(_ hip: Point, _ leg: Leg) -> [Point] {
             let knee = hip.moved(0.245, leg.thigh), ankle = knee.moved(0.235, leg.shin)

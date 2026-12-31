@@ -49,7 +49,8 @@ struct StartingPointView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Headline(model.title).padding(.top, 150)
+                PostcardImage(art: "today-sunrise-run", description: "", height: 190).postcardEdge(10).accessibilityHidden(true)
+                Headline(model.title)
                 Text(model.explanation)
                 if !model.postcards.isEmpty { postcards }
                 if !model.facts.isEmpty { facts }
@@ -70,7 +71,7 @@ struct StartingPointView: View {
             .padding(20)
         }
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
-        .background { SceneBackground(name: "scene-sunrise", dimming: 0.8) }
+        .pageBackground()
         .sheet(isPresented: $picksGoal) {
             ScrollView {
                 GoalList(current: model.currentGoal) {
@@ -144,7 +145,7 @@ struct GoalBar: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(goal.line).font(.subheadline).foregroundStyle(Theme.textSoft)
             if let fraction = goal.fraction {
-                Capsule().fill(.white.opacity(0.14)).frame(height: 10)
+                Capsule().fill(Theme.text.opacity(0.14)).frame(height: 10)
                     .overlay(alignment: .leading) {
                         GeometryReader { space in
                             Capsule().fill(Theme.action).frame(width: fraction == 0 ? 0 : max(10, space.size.width * fraction))

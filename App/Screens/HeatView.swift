@@ -83,7 +83,7 @@ struct HeatView: View {
                 Text(hour.feelsLike).bold()
             }
             .font(.subheadline)
-            Capsule().fill(.white.opacity(0.14)).frame(height: 6)
+            Capsule().fill(Theme.text.opacity(0.14)).frame(height: 6)
                 .overlay(alignment: .leading) {
                     GeometryReader { space in Capsule().fill(hour.level.color).frame(width: space.size.width * hour.share) }
                 }

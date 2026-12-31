@@ -112,7 +112,7 @@ private struct MovesView: View {
         Panel { MoveFigure(poses: version.poses).frame(maxWidth: .infinity).frame(maxHeight: 220) }
         HStack(spacing: 16) {
             Text("\(session.secondsLeft)").font(.headline(58)).monospacedDigit().contentTransition(.numericText())
-                .foregroundStyle(session.isResting ? Theme.teal : .white).frame(minWidth: 76, alignment: .leading)
+                .foregroundStyle(session.isResting ? Theme.teal : Theme.text).frame(minWidth: 76, alignment: .leading)
                 .accessibilityLabel("\(session.secondsLeft) seconds left")
             ProgressView(value: min(max(session.fraction, 0), 1)).tint(session.isResting ? Theme.teal : Theme.pink)
             Button(session.isPaused ? "Go on" : "Pause", systemImage: session.isPaused ? "play.fill" : "pause.fill") { session.isPaused.toggle() }

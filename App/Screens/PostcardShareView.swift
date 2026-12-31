@@ -39,7 +39,7 @@ struct PostcardShareView: View {
                         Text("Your message").font(.headline)
                         TextField("Wish you were here", text: $model.message)
                             .focused($isWriting).submitLabel(.done).onSubmit { isWriting = false }
-                            .padding(12).background(.white.opacity(0.12), in: .rect(cornerRadius: 12))
+                            .padding(12).background(Theme.text.opacity(0.12), in: .rect(cornerRadius: 8))
                         if !model.numbers.isEmpty {
                             Toggle("Add distance and time", isOn: $model.addsNumbers).tint(Theme.pink)
                             Text("Off unless you choose it. Heart rate is never added.").font(.subheadline).foregroundStyle(Theme.textSoft)
@@ -58,7 +58,7 @@ struct PostcardShareView: View {
             .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
             #endif
             .scrollDismissesKeyboard(.interactively)
-            .background { Theme.background.ignoresSafeArea() }
+            .pageBackground(Theme.postcards)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         // Draws the picture again a moment after the last change.
@@ -119,7 +119,7 @@ struct PostcardPrint: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            picture.frame(width: 328, height: 300).clipShape(.rect(cornerRadius: 14))
+            picture.frame(width: 328, height: 300).clipShape(.rect(cornerRadius: 2))
             VStack(alignment: .leading, spacing: 4) {
                 Text(model.title).font(.headline(30)).lineLimit(1).minimumScaleFactor(0.6)
                 if !model.trimmedMessage.isEmpty { Text(model.trimmedMessage).font(.system(size: 17, weight: .medium, design: .serif)).italic().lineLimit(2).minimumScaleFactor(0.7) }
@@ -132,7 +132,7 @@ struct PostcardPrint: View {
         .foregroundStyle(Theme.plum)
         .padding(16)
         .frame(width: Self.size.width, height: Self.size.height, alignment: .top)
-        .background(Theme.paper)
+        .background { Paper() }
         // The picture must come out the same whatever text size the iPhone uses.
         .dynamicTypeSize(.large)
     }
@@ -178,8 +178,8 @@ struct RoutePostcards: View {
                             ForEach(model.runs) { run in
                                 Button { sending = run } label: {
                                     VStack(alignment: .leading, spacing: 5) {
-                                        RunPicture(art: run.art, day: run.day).frame(width: 164, height: 164).clipShape(.rect(cornerRadius: 16))
-                                        Text(run.title).font(.headline(22, relativeTo: .headline)).foregroundStyle(.white)
+                                        RunPicture(art: run.art, day: run.day).frame(width: 164, height: 164).postcardEdge(6)
+                                        Text(run.title).font(.headline(22, relativeTo: .headline)).foregroundStyle(Theme.text)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -219,7 +219,7 @@ struct ThenAndNowCard: View {
                 Text(comparison.title).font(.headline(34, relativeTo: .title))
                 HStack(alignment: .top, spacing: 12) {
                     column(comparison.thenLabel, rows: comparison.rows.map { ($0.name, $0.then, $0.symbol) }, tint: Theme.textSoft)
-                    column(comparison.nowLabel, rows: comparison.rows.map { ($0.name, $0.now, $0.symbol) }, tint: comparison.isBetter ? Theme.teal : .white)
+                    column(comparison.nowLabel, rows: comparison.rows.map { ($0.name, $0.now, $0.symbol) }, tint: comparison.isBetter ? Theme.teal : Theme.text)
                 }
                 Text(comparison.explanation).font(.subheadline).foregroundStyle(Theme.textSoft)
             } else {
@@ -241,6 +241,6 @@ struct ThenAndNowCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(.white.opacity(0.07), in: .rect(cornerRadius: 16))
+        .background(Theme.text.opacity(0.07), in: .rect(cornerRadius: 4))
     }
 }

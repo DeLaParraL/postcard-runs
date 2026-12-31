@@ -52,7 +52,7 @@ assets = ->(*names) { files['Assets'].select { |f| names.include?(f.path) } }
 privacy = ->(d) { files[d].select { |f| f.path.end_with?('.xcprivacy') } }
 
 app = make.(:application, 'PostcardRuns', :ios, '18.0', files['App'] + shared.('SharedStorage.swift', 'WorkoutPlanBuilder.swift', 'Theme.swift'),
-            assets.('App.xcassets', 'Shared.xcassets', 'BarlowCondensed-Bold.ttf') + privacy.('App'),
+            assets.('App.xcassets', 'Shared.xcassets', 'BarlowCondensed-Bold.ttf', 'Yellowtail-Regular.ttf') + privacy.('App'),
             'PRODUCT_BUNDLE_IDENTIFIER' => '$(APP_ID)', 'INFOPLIST_FILE' => 'Config/App-Info.plist', 'CODE_SIGN_ENTITLEMENTS' => '$(APP_ENTITLEMENTS)',
             'TARGETED_DEVICE_FAMILY' => '1', 'ASSETCATALOG_COMPILER_APPICON_NAME' => 'AppIcon', 'LD_RUNPATH_SEARCH_PATHS' => ['$(inherited)', '@executable_path/Frameworks'],
             'INFOPLIST_KEY_UISupportedInterfaceOrientations' => 'UIInterfaceOrientationPortrait',

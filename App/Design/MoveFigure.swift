@@ -30,11 +30,6 @@ struct MoveFigure: View {
         // Every picture has the same scale, so the start and the end can be compared.
         let scale = min(size.width / 1.2, size.height / 1.18), middle = (left + right) / 2, ground = size.height - 0.04 * scale
         func place(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: size.width / 2 + (x - middle) * scale, y: ground - y * scale) }
-        func limb(_ points: [MovePose.Point], _ color: Color, _ width: Double) {
-            var path = Path()
-            path.addLines(points.map { place($0.x, $0.y) })
-            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width * scale, lineCap: .round, lineJoin: .round))
-        }
         func block(_ from: Double, _ bottom: Double, _ to: Double, _ top: Double) {
             let a = place(from, top), b = place(to, bottom)
             context.fill(Path(roundedRect: CGRect(x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y), cornerRadius: 2), with: .color(Theme.dash.opacity(0.75)))
@@ -53,13 +48,6 @@ struct MoveFigure: View {
             block(x + 0.05, 0, x + 0.08, 0.23)
         case nil: break
         }
-        // The far side is darker, so left and right are easy to tell apart.
-        limb(joints.farArm, Color(red: 0.79, green: 0.54, blue: 0.36), 0.045)
-        limb(joints.farLeg, Color(red: 0.7, green: 0.28, blue: 0.49), 0.062)
-        limb(joints.torso, Theme.gold, 0.095)
-        limb(joints.nearLeg, Theme.pink, 0.066)
-        limb(joints.nearArm, Theme.orange, 0.05)
-        let head = place(joints.head.x, joints.head.y), radius = 0.0625 * scale
-        context.fill(Path(ellipseIn: CGRect(x: head.x - radius, y: head.y - radius, width: radius * 2, height: radius * 2)), with: .color(Theme.paper))
+        RunnerFigure(context: context, joints: .init(pose), height: scale) { place($0.x, $0.y) }.draw()
     }
 }

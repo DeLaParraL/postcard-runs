@@ -44,7 +44,8 @@ struct GoalView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Headline("What are you\nrunning toward?").padding(.top, 170)
+                PostcardImage(art: "today-sunset-run", description: "", height: 210).postcardEdge(10).accessibilityHidden(true)
+                Headline("What are you\nrunning toward?")
                 Text("Pick one. You can change it any time.").foregroundStyle(Theme.textSoft)
                 GoalList { app.choose($0) }
                 SamplePicker()
@@ -53,7 +54,7 @@ struct GoalView: View {
         }
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
         .scrollBounceBehavior(.basedOnSize)
-        .background { SceneBackground(name: "scene-run", dimming: 0.8) }
+        .pageBackground()
     }
 }
 

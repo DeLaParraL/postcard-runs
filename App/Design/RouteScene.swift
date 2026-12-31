@@ -16,7 +16,7 @@ struct RouteScene: View {
     var body: some View {
         Canvas { context, size in
             let sky = Self.skies[abs(day.number) % Self.skies.count], frame = CGRect(origin: .zero, size: size)
-            context.fill(Path(frame), with: .linearGradient(Gradient(colors: sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+            context.fill(Path(frame), with: .linearGradient(.printed(sky, bands: 7), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
 
             // The sun, cut by thin bands that widen toward the bottom.
             let sun = min(size.width, size.height) * 0.62, center = CGPoint(x: size.width / 2, y: size.height * 0.5)
@@ -29,7 +29,7 @@ struct RouteScene: View {
                 }
                 layer.clip(to: bands, style: FillStyle(eoFill: true))
                 layer.opacity = 0.5
-                layer.fill(Path(ellipseIn: disk), with: .linearGradient(Gradient(colors: [Theme.gold, Theme.pink]), startPoint: CGPoint(x: 0, y: disk.minY), endPoint: CGPoint(x: 0, y: disk.maxY)))
+                layer.fill(Path(ellipseIn: disk), with: .linearGradient(.printed([Theme.sun, Theme.hex(0xff4f9a)], bands: 5), startPoint: CGPoint(x: 0, y: disk.minY), endPoint: CGPoint(x: 0, y: disk.maxY)))
             }
             // A few stars in fixed places.
             for star in 0..<26 {
@@ -50,8 +50,8 @@ struct RouteScene: View {
                 context.stroke(road, with: .color(color), style: StrokeStyle(lineWidth: width * scale, lineCap: .round, lineJoin: .round))
             }
             stroke(Theme.night.opacity(0.55), 3.4)
-            stroke(Theme.teal.opacity(0.35), 2.5)
-            stroke(Theme.teal, 1.3)
+            stroke(Theme.leaf.opacity(0.35), 2.5)
+            stroke(Theme.leaf, 1.3)
             stroke(.white, 0.5)
         }
         .accessibilityElement()

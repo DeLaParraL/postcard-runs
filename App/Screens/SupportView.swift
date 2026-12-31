@@ -56,23 +56,22 @@ private struct TalkLink: View {
             HStack(spacing: 14) {
                 Image(systemName: "heart.fill")
                     .font(.title2)
-                    .foregroundStyle(Theme.ink)
+                    .foregroundStyle(Theme.paper)
                     .frame(width: 54, height: 54)
-                    .background(Theme.action, in: .circle)
+                    .background(Theme.hex(0xd4246f), in: .circle)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Talk to someone").font(.headline).foregroundStyle(.white)
-                    Text("Free helplines with real people who listen").font(.subheadline).foregroundStyle(Theme.textSoft)
+                    Text("Talk to someone").font(.headline)
+                    Text("Free helplines with real people who listen").font(.subheadline)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.subheadline.bold()).foregroundStyle(Theme.softPink).accessibilityHidden(true)
+                Image(systemName: "arrow.right").font(.headline).accessibilityHidden(true)
             }
             .padding(16)
             .frame(maxWidth: .infinity)
-            .background(LinearGradient(colors: [Theme.pink.opacity(0.32), Theme.orange.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 24))
-            .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.softPink.opacity(0.6)) }
-            .contentShape(.rect(cornerRadius: 24))
+            .onPaper(Theme.blush)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
     }

@@ -76,10 +76,10 @@ shot heat-page -sample freshMorning -heat 92 -hour 11 -page heat
 shot heat-page-bottom -sample freshMorning -heat 92 -hour 11 -page heat -scroll bottom
 shot hard-run -sample freshMorning -heat 88 -open hardRun
 shot hard-run-middle -sample freshMorning -heat 88 -open hardRun -scroll middle
-shot feel -sample freshMorning -page feel
-shot feel-bottom -sample freshMorning -page feel -scroll bottom
-shot feel-hard -sample vo2Plan -page feel
-shot feel-ask -sample experiencedRunner -open today -page feel
+shot feel -sample freshMorning -open getReady -page feel
+shot feel-bottom -sample freshMorning -open getReady -page feel -scroll bottom
+shot feel-hard -sample vo2Plan -open getReady -page feel
+shot feel-ask -sample experiencedRunner -open getReadyToday -page feel
 shot recap-middle -sample freshMorning -open recap -scroll middle
 shot plan-sent-hard -sample vo2Plan -open planSent
 shot cool-long -sample longRunDay
@@ -122,8 +122,10 @@ shot race-add -sample weekNine -open race
 shot race-day-today -sample raceDay
 shot race-day -sample raceDay -open race
 shot race-finish -sample raceDay -open raceFinish
-shot fuel-line -sample longRunDay
-shot fuel-guide -sample longRunDay -page fuel
+shot fuel-line -sample longRunDay -open getReady
+shot ready -sample freshMorning -open getReady
+shot today-sunset -sample freshMorning -time sunset -scroll bottom
+shot fuel-guide -sample longRunDay -open getReady -page fuel
 shot refuel-lesson -sample freshMorning -open refuelLesson
 shot support-message -sample toughWeek -scroll bottom
 shot support -sample toughWeek -open support
@@ -139,7 +141,7 @@ shot secrets -sample collector -tab postcards -scroll bottom
 shot stamps-bottom -sample collector -tab postcards -collection stamps -scroll bottom
 shot treadmill-sent -sample freshMorning -treadmill YES -open planSent
 shot treadmill-recap -sample freshMorning -treadmill YES -open recap -scroll middle
-shot treadmill-today -sample freshMorning -treadmill YES -open none -scroll bottom
+shot treadmill-today -sample freshMorning -treadmill YES -open getReady
 shot recap-route -sample collector -open recap -scroll middle
 # These two only open in December and January.
 shot year -sample collector -tab postcards -year YES

@@ -10,17 +10,15 @@ struct TodayView: View {
     @State private var race: RaceViewModel
     @State private var showsWhy = false
     @State private var showsSettings = false
-    @State private var dimming = 0.0
     @State private var time = TodayView.currentTime
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var textSize
     /// The launch argument "-time day" picks the time of day, for screenshots.
     private static var currentTime: TimeOfDay { TimeOfDay(rawValue: UserDefaults.standard.string(forKey: "time") ?? "") ?? TimeOfDay(.now) }
     /// The launch argument "-page plan" opens the plan, for screenshots.
     @State private var showsPlan = UserDefaults.standard.string(forKey: "page") == "plan"
     /// The launch argument "-page vo2" opens the VO2 max page, for screenshots.
     @State private var showsVO2Max = UserDefaults.standard.string(forKey: "page") == "vo2"
-    @State private var showsFuel = UserDefaults.standard.string(forKey: "page") == "fuel"
-    @State private var showsFeel = UserDefaults.standard.string(forKey: "page") == "feel"
 
     init(app: AppModel) {
         self.app = app
@@ -32,100 +30,147 @@ struct TodayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Color.clear.containerRelativeFrame(.vertical) { height, _ in height * 0.34 }
+            VStack(alignment: .leading, spacing: 14) {
                 if model.isLoading {
-                    ProgressView("Getting today ready").frame(maxWidth: .infinity)
+                    ProgressView("Getting today ready").frame(maxWidth: .infinity).padding(.top, 200)
                 } else {
-                    guidance
+                    postcard
+                    warnings
+                    actions
+                    followUps
                     questions
+                    stamps
+                    if model.showsNumbers { numbers }
+                    goal
                     TapRow(symbol: "lungs.fill", tint: Theme.teal, text: vo2Max.todayLine, link: "See how to build it") { showsVO2Max = true }
                     if let reminder = shoes.reminder {
                         TapRow(symbol: "shoe.2.fill", text: reminder.text, link: "Give them a quick look") { app.sheet = .shoes }
                     }
-                    if model.showsNumbers { numbers }
-                    stamps
                     if !race.isClose { raceRow }
-                    goal
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.horizontal, 16)
+            .padding(.top, 6).padding(.bottom, 24)
         }
         #if DEBUG
         // The launch argument "-scroll bottom" shows the end of the page, for screenshots.
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
         #endif
-        .background { SceneBackground(name: time.scene, dimming: dimming).animation(.easeInOut(duration: 1), value: time) }
-        // Darkens the scene as text scrolls up over it.
-        .onScrollGeometryChange(for: Double.self) { min(max(($0.contentOffset.y + $0.contentInsets.top) / 260, 0), 0.9) } action: { dimming = $1 }
-        .overlay(alignment: .topTrailing) {
-            Button("Settings", systemImage: "gearshape.fill") { showsSettings = true }
-                .labelStyle(.iconOnly).font(.title3).foregroundStyle(.white)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .frame(width: 44, height: 44).background(.ultraThinMaterial, in: .circle)
-                .padding(.trailing, 16)
-        }
+        .pageBackground()
         .refreshable { await app.refresh() }
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in time = Self.currentTime }
         .onChange(of: scenePhase) { if scenePhase == .active { time = Self.currentTime } }
         .sheet(isPresented: $showsWhy) { WhyView(model: model).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsPlan) { PlanView(app: app).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }
-        .sheet(isPresented: $showsFeel) { Group { if !model.isLoading { HeartZonesView(app: app, run: model.run) } }.presentationBackground { Theme.background } }
-        .sheet(isPresented: $showsFuel) { if let fuel = model.fuel { FuelView(guide: fuel).presentationBackground { Theme.background } } }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app).presentationBackground { Theme.background } }
     }
 
-    @ViewBuilder private var guidance: some View {
-        if let greeting = model.greeting(time) {
-            Text(greeting).font(.headline(34, relativeTo: .title)).foregroundStyle(.white)
-                .shadow(color: Theme.night.opacity(0.9), radius: 8, y: 1)
-                .accessibilityAddTraits(.isHeader)
+    // MARK: The postcard
+
+    /// Today on one postcard: a picture, the plan, one reason and a stamp to earn.
+    private var postcard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Color.clear.frame(height: 236)
+                .overlay(alignment: .top) { Image(model.picture(time)).resizable().scaledToFill() }
+                .clipped()
+                .accessibilityHidden(true)
+                .overlay(alignment: .topLeading) {
+                    if let greeting = model.greeting(time) {
+                        Text(greeting).font(.script(38)).foregroundStyle(Theme.paper)
+                            .padding(.leading, 14).padding(.top, 4)
+                            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    Button("Settings", systemImage: "gearshape.fill") { showsSettings = true }
+                        .labelStyle(.iconOnly).font(.title3).foregroundStyle(Theme.paper)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        .frame(width: 44, height: 44).background(Theme.ink, in: .circle)
+                        .padding(8)
+                }
+            VStack(alignment: .leading, spacing: 10) {
+                // Large text needs the whole width, so the stamp moves below the title.
+                let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+                layout {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(HeatViewModel(app: app, now: HeatNote.now).kicker ?? model.kicker)
+                            .font(.headline(19, relativeTo: .headline)).foregroundStyle(Theme.softPink)
+                        Headline(model.title, size: 44)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    StampPlace(stamp: model.todaysStamp, day: model.today)
+                        .padding(.trailing, 2)
+                }
+                Text(model.showsDone ? model.doneText : model.reason).fixedSize(horizontal: false, vertical: true)
+                if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
+                Button("See why") { showsWhy = true }.buttonStyle(.pill)
+            }
+            .padding(.horizontal, 6).padding(.top, 14).padding(.bottom, 8)
         }
-        Text(HeatViewModel(app: app, now: HeatNote.now).kicker ?? model.kicker)
-            .font(.headline(21, relativeTo: .title3)).foregroundStyle(Theme.gold)
-            .padding(.horizontal, 13).padding(.vertical, 4)
-            .background(Theme.night.opacity(0.78), in: .capsule)
-        Headline(model.title, size: 60)
-        TapRow(text: model.reason, link: "See why") { showsWhy = true }
-        if race.isClose { raceRow }
+        .padding(10)
+        .onPaper(corner: 3)
+        .shadow(color: .black.opacity(0.3), radius: 8, y: 6)
+    }
+
+    /// Anything about health comes before the buttons.
+    @ViewBuilder private var warnings: some View {
         if let note = model.doctorNote { Panel { Text(note) } }
         HeatNote(app: app)
-        if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
-        if let row = model.changeRow {
-            TapRow(symbol: "slider.horizontal.3", tint: Theme.softPink, text: row.text, link: row.link) { app.sheet = .changeRun }
+        if race.isClose { raceRow }
+    }
+
+    @ViewBuilder private var actions: some View {
+        switch model.mainAction {
+        case .sendToWatch:
+            Button { Task { await app.sendToWatch() } } label: {
+                Label(app.usesTreadmill && model.run?.race?.isRace != true ? "Send treadmill run to Watch" : "Send to Watch", systemImage: "applewatch")
+            }
+            .buttonStyle(.main)
+        case .rest:
+            Button("I'm resting today") { app.restToday() }.buttonStyle(.main)
+        case .startLesson:
+            Button("Start today's lesson") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.main)
+        case .startStrength:
+            Button { app.sheet = .strength } label: { Label("Start strength", systemImage: "figure.strengthtraining.functional") }.buttonStyle(.main)
+        case .confirmDoctor:
+            Button("A doctor says I can exercise") { app.confirmDoctorCleared() }.buttonStyle(.main)
+        case .none:
+            if model.hasRecap { Button("Look back at today's run") { app.sheet = .recap(app.today) }.buttonStyle(.main) }
         }
-        if let step = model.stepUp {
-            Panel(spacing: 12) {
-                Label("Ready for a bit more?", systemImage: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(Theme.gold)
-                Text(step.text)
-                Text("It's your choice, and staying where you are is good training too.").font(.subheadline).foregroundStyle(Theme.textSoft)
-                PillPair {
-                    Button("Yes, step up") { app.answerStepUp(true) }
-                    Button("Stay where I am") { app.answerStepUp(false) }
+        let choices = model.choices
+        if model.run != nil || !choices.isEmpty {
+            HStack(spacing: 10) {
+                if model.run != nil { Button("Get ready") { app.sheet = .getReady }.buttonStyle(.second) }
+                if choices.count == 1, let only = choices.first {
+                    Button(only.name) { choose(only) }.buttonStyle(.second)
+                } else if !choices.isEmpty {
+                    Menu {
+                        ForEach(choices) { choice in Button(choice.name) { choose(choice) } }
+                    } label: { Label("Change plans", systemImage: "chevron.down").labelStyle(TrailingIcon()) }
+                        .menuStyle(.button).buttonStyle(.second)
                 }
             }
         }
-        if let run = model.run, let line = HeartZonesViewModel(app: app, run: run).todayLine {
-            TapRow(symbol: "heart.fill", tint: Theme.pink, text: line, link: "How it should feel") { showsFeel = true }
+        if model.offersGoldLesson {
+            Button("Learn something for a gold edge") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.second)
         }
-        if model.run != nil, !model.isBetweenHalves {
-            TapRow(symbol: model.hasStretched ? "checkmark.circle.fill" : "figure.flexibility", tint: Theme.teal, text: model.hasStretched ? "You've stretched for today's run" : "Stretch before you run",
-                   link: model.hasStretched ? "See the moves again" : "\(MoveSession.stretches.minutes) minutes, optional") { app.sheet = .stretch }
+        if let hint = model.stampHint { Text(hint).font(.subheadline).foregroundStyle(Theme.textSoft) }
+    }
+
+    private func choose(_ choice: TodayViewModel.Choice) {
+        switch choice {
+        case .changeRun: app.sheet = .changeRun
+        case .rest: app.restToday()
+        case .finishedRun, .finishedForToday: app.sheet = .runFeedback
+        case .runAnyway: Task { await app.runAnyway() }
+        case .lesson: app.sheet = .lesson(id: app.todaysLesson.id)
         }
-        if let fuel = model.fuel {
-            TapRow(symbol: "fork.knife", text: fuel.line, link: "Fuel guide") { showsFuel = true }
-        }
-        if model.showsDone {
-            Panel {
-                Label("Done for today", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Theme.teal)
-                Text(model.doneText).foregroundStyle(Theme.textSoft)
-            }
-        }
-        if model.hasRecap {
-            TapRow(symbol: "chart.xyaxis.line", tint: Theme.teal, text: "Look back at today's run", link: "See your recap") { app.sheet = .recap(app.today) }
-        }
+    }
+
+    /// Notes that only some days have.
+    @ViewBuilder private var followUps: some View {
         if let tip = model.refuelTip {
             Panel(spacing: 8) {
                 Label("Refuel", systemImage: "fork.knife").font(.subheadline.bold()).foregroundStyle(Theme.gold)
@@ -140,32 +185,17 @@ struct TodayView: View {
                 Text(note).foregroundStyle(Theme.textSoft)
             }
         }
-        switch model.mainAction {
-        case .sendToWatch:
-            if model.run?.race?.isRace != true {
-                RunPlacePicker(app: app)
-                if app.usesTreadmill {
-                    Text("Treadmill runs build your engine too, but Apple only updates your VO2 max after outdoor walks, runs and hikes.")
-                        .font(.subheadline).foregroundStyle(Theme.textSoft)
+        if let step = model.stepUp {
+            Panel(spacing: 12) {
+                Label("Ready for a bit more?", systemImage: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(Theme.gold)
+                Text(step.text)
+                Text("It's your choice, and staying where you are is good training too.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                PillPair {
+                    Button("Yes, step up") { app.answerStepUp(true) }
+                    Button("Stay where I am") { app.answerStepUp(false) }
                 }
             }
-            Button { Task { await app.sendToWatch() } } label: { Label("Send to Watch", systemImage: "applewatch") }.buttonStyle(.main)
-        case .rest:
-            Button("I'm resting today") { app.restToday() }.buttonStyle(.main)
-        case .startLesson:
-            Button("Start today's lesson") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.main)
-        case .startStrength:
-            Button { app.sheet = .strength } label: { Label("Start strength", systemImage: "figure.strengthtraining.functional") }.buttonStyle(.main)
-            Button("Do a lesson instead") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.second)
-        case .confirmDoctor:
-            Button("A doctor says I can exercise") { app.confirmDoctorCleared() }.buttonStyle(.main)
-        case .none:
-            EmptyView()
         }
-        if model.offersGoldLesson {
-            Button("Learn something for a gold edge") { app.sheet = .lesson(id: app.todaysLesson.id) }.buttonStyle(.second)
-        }
-        if model.canAskForRest { Button("I need a rest day") { app.restToday() }.buttonStyle(.second) }
         if model.asksAboutRest {
             Panel(spacing: 12) {
                 Text("That's three rest days or more in a row").font(.headline)
@@ -182,11 +212,6 @@ struct TodayView: View {
                     Button("Not now") { app.dismissSupport() }
                 }
             }
-        }
-        if model.canReportRun { Button(model.isBetweenHalves ? "That's enough for today" : "I finished a run") { app.sheet = .runFeedback }.buttonStyle(.second) }
-        if let hint = model.stampHint { Text(hint).font(.subheadline).foregroundStyle(Theme.textSoft) }
-        if model.canRunAnyway {
-            Button("Run anyway") { Task { await app.runAnyway() } }.buttonStyle(.pill)
         }
     }
 
@@ -218,9 +243,12 @@ struct TodayView: View {
 
     private var numbers: some View {
         VStack(spacing: 10) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 8) { tiles }
-                VStack(spacing: 8) { tiles }
+            Panel(spacing: 12) {
+                Text("Your numbers today").font(.headline)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 14) { figures }
+                    VStack(alignment: .leading, spacing: 14) { figures }
+                }
             }
             if model.showsNumbersNote {
                 Panel {
@@ -235,26 +263,24 @@ struct TodayView: View {
         }
     }
 
-    private var tiles: some View {
+    private var figures: some View {
         ForEach(model.numbers) { number in
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(number.name).font(.caption).foregroundStyle(Theme.textSoft)
                 Text(number.value).font(.headline(27, relativeTo: .title2)).fixedSize()
                 Chart(Array(number.trend.enumerated()), id: \.offset) { item in
-                    LineMark(x: .value("Day", item.offset), y: .value(number.name, item.element)).interpolationMethod(.catmullRom)
-                        .foregroundStyle(color(number)).lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                    LineMark(x: .value("Day", item.offset), y: .value(number.name, item.element))
+                        .foregroundStyle(color(number)).lineStyle(StrokeStyle(lineWidth: 2.4))
                 }
                 .chartXAxis(.hidden).chartYAxis(.hidden)
                 .chartYScale(domain: .automatic(includesZero: false))
-                // A small ideal width lets the three tiles sit side by side.
+                // A small ideal width lets the three figures sit side by side.
                 .frame(minWidth: 0, idealWidth: 40, maxWidth: .infinity)
                 .frame(height: 28)
                 .accessibilityHidden(true)
                 Text(number.note).font(.caption).foregroundStyle(Theme.textSoft)
             }
-            .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(red: 0.227, green: 0.11, blue: 0.384).opacity(0.78), in: .rect(cornerRadius: 18))
             .accessibilityElement(children: .combine)
         }
     }
@@ -272,14 +298,16 @@ struct TodayView: View {
         }
     }
 
+    /// The stamps lie straight on the page, like a sheet waiting to be filled.
     private var stamps: some View {
-        Panel(spacing: 14) {
-            ViewThatFits {
-                HStack { Text(model.postcardName).font(.headline); Spacer(); Text(model.stampLabel).font(.subheadline).foregroundStyle(Theme.textSoft) }
-                VStack(alignment: .leading) { Text(model.postcardName).font(.headline); Text(model.stampLabel).font(.subheadline) }
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(model.postcardName).font(.headline(28, relativeTo: .title2))
+                Text(model.stampLabel).font(.subheadline).foregroundStyle(Theme.textSoft)
             }
-            StampRow(stamps: model.stamps)
+            StampRow(stamps: model.stamps, width: 62)
         }
+        .padding(.vertical, 12)
     }
 
     private var goal: some View {
@@ -295,6 +323,58 @@ struct TodayView: View {
     }
 }
 
+/// Everything that helps before a run, in one place.
+struct GetReadyView: View {
+    let app: AppModel
+    @State private var model: TodayViewModel
+    // The launch arguments "-page fuel" and "-page feel" open those pages, for screenshots.
+    @State private var showsFuel = UserDefaults.standard.string(forKey: "page") == "fuel"
+    @State private var showsFeel = UserDefaults.standard.string(forKey: "page") == "feel"
+    init(app: AppModel) {
+        self.app = app
+        _model = State(initialValue: TodayViewModel(app: app))
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Headline("Get ready", size: 46).padding(.top, 12)
+                if let run = model.run {
+                    if run.race?.isRace != true {
+                        Text("Where are you running?").font(.headline)
+                        RunPlacePicker(app: app)
+                        if app.usesTreadmill {
+                            Text("Treadmill runs build your engine too, but Apple only updates your VO2 max after outdoor walks, runs and hikes.")
+                                .font(.subheadline).foregroundStyle(Theme.textSoft)
+                        }
+                    }
+                    if !model.isBetweenHalves {
+                        TapRow(symbol: model.hasStretched ? "checkmark.circle.fill" : "figure.flexibility", tint: Theme.teal, text: model.hasStretched ? "You've stretched for today's run" : "Stretch before you run",
+                               link: model.hasStretched ? "See the moves again" : "\(MoveSession.stretches.minutes) minutes, optional") { app.sheet = .stretch }
+                    }
+                    if let line = HeartZonesViewModel(app: app, run: run).todayLine {
+                        TapRow(symbol: "heart.fill", tint: Theme.pink, text: line, link: "How it should feel") { showsFeel = true }
+                    }
+                    if let fuel = model.fuel {
+                        TapRow(symbol: "fork.knife", text: fuel.line, link: "Fuel guide") { showsFuel = true }
+                    }
+                } else {
+                    Text("There's no run to get ready for right now.").foregroundStyle(Theme.textSoft)
+                }
+                Button("Done") { app.sheet = nil }.buttonStyle(.main).padding(.top, 8)
+            }
+            .padding(20)
+        }
+        .sheet(isPresented: $showsFeel) { HeartZonesView(app: app, run: model.run).presentationBackground { Theme.background } }
+        .sheet(isPresented: $showsFuel) { if let fuel = model.fuel { FuelView(guide: fuel).presentationBackground { Theme.background } } }
+    }
+}
+
+/// A label with its icon after the words.
+private struct TrailingIcon: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View { HStack(spacing: 6) { configuration.title; configuration.icon.font(.caption.bold()) } }
+}
+
 /// The run drawn to scale: pink for running, teal for walking.
 struct PlanStrip: View {
     let segments: [Segment]
@@ -308,18 +388,18 @@ struct PlanStrip: View {
                 let width = max(0, space.size.width - gap * CGFloat(segments.count - 1))
                 HStack(spacing: gap) {
                     ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                        Capsule().fill(color(segment.kind)).frame(width: width * segment.minutes / total)
+                        Rectangle().fill(color(segment.kind)).frame(width: width * segment.minutes / total)
                     }
                 }
             }
-            .frame(height: 8)
+            .frame(height: 10)
             ForEach(steps, id: \.self) { Text($0).font(.subheadline.weight(.semibold)) }
         }
         .accessibilityElement(children: .combine)
     }
 
     private func color(_ kind: Segment.Kind) -> Color {
-        switch kind { case .run: Theme.softPink; case .quick: Theme.orange; case .walk: Theme.teal }
+        switch kind { case .run: Theme.pink; case .quick: Theme.sun; case .walk: Theme.teal }
     }
 }
 

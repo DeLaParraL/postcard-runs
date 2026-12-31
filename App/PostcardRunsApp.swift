@@ -104,10 +104,11 @@ final class AppSetup {
                 if name == "health" { app.finishScreening(needsDoctor: false) }
             case "start":
                 await setUp(sampleData == .experiencedRunner ? .halfMarathon : .firstFiveK)
-            case "today", "path":
+            case "today", "path", "getReadyToday":
                 await setUp(.marathon)
                 if let start = app.startingPoint { StartingPointViewModel(start: start, app: app).begin(.suggested) }
                 if name == "today" { app.sheet = nil }
+                if name == "getReadyToday" { app.sheet = .getReady }
             case "checkIn": app.sheet = .checkIn
             case "lesson": app.sheet = .lesson(id: app.todaysLesson.id)
             case "planSent":
@@ -139,6 +140,7 @@ final class AppSetup {
             case "shoes": app.sheet = .shoes
             case "race": app.sheet = .race
             case "changeRun": app.sheet = .changeRun
+            case "getReady": app.sheet = .getReady
             case "stretch": app.sheet = .stretch
             case "strength": app.sheet = .strength
             case "runsLesson": app.sheet = .lesson(id: "kinds-of-runs")

@@ -30,6 +30,7 @@ struct RootView: View {
                 case .racePath: RacePathView(app: app) { app.sheet = nil }
                 case .race: RaceView(app: app)
                 case .changeRun: ChangeRunView(app: app)
+                case .getReady: GetReadyView(app: app)
                 case .stretch: StretchView(app: app)
                 case .strength: StrengthView(app: app)
                 case .support: SupportView(app: app, topic: UserDefaults.standard.string(forKey: "topic").flatMap(SupportViewModel.Topic.init))
