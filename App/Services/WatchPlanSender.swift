@@ -14,7 +14,7 @@ struct WatchPlanSender: PlanSending {
         // Only today's run should be waiting on the Watch.
         await scheduler.removeAllWorkouts()
         let soon = Date().addingTimeInterval(60)
-        let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: soon)
+        let when = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day, .hour, .minute], from: soon)
         await scheduler.schedule(WorkoutPlanBuilder.plan(for: run, onTreadmill: onTreadmill), at: when)
     }
 }

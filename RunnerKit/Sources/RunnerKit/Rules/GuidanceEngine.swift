@@ -16,7 +16,7 @@ public struct DayContext: Sendable {
 
     /// Runs from Health and from the log, because either can be missing.
     public var runDays: Set<Day> {
-        Set(history.workouts.filter { $0.kind == .run }.map(\.day) + log.results.map(\.day))
+        Set(history.workouts.filter { $0.kind == .run && $0.minutes >= WorkoutRecord.shortestRun }.map(\.day) + log.results.map(\.day))
     }
 
     public var daysSinceRun: Int? {

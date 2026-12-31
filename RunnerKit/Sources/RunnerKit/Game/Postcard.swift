@@ -191,6 +191,8 @@ extension RunnerProfile {
         guard !hasStamp(on: day) else { return [] }
         let card = cardInProgress
         stamps.append(Stamp(day: day, source: source))
+        // A run can be reported a few days late.
+        stamps.sort { $0.day < $1.day }
         let isFull = stampsOnCard == 0
         var rewards: [Reward] = [.stamp(filled: isFull ? Self.stampsPerPostcard : stampsOnCard, source: source)]
         if isFull { rewards += addPostcard(card, on: day) }

@@ -82,7 +82,8 @@ public struct RunPlanner: Sendable {
             return Self.easy(min(settings.planEasyMinutes, limit(log: log, history: history, today: today)))
         }
         // A repeat day exists to ease off, so it never repeats a faster or longer run.
-        if let last = log.results.last?.run, !last.style.isHard { return last }
+        // The runner's own runs have no plan in them, and a shortened run isn't the one to come back to.
+        if let last = log.results.last?.run, !last.style.isHard, last.longestNonstop > 0, last.change == nil, !last.isRealRace { return last }
         return profile.stage == .runWalk
             ? Self.runWalkPlan[max(0, min(profile.planPosition, Self.runWalkPlan.count) - 1)]
             : Self.easy(easyMinutes(log: log, history: history, today: today))

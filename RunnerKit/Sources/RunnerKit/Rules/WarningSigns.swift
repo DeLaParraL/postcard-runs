@@ -54,7 +54,7 @@ public struct RecoveryReader: Sendable {
             signs.append(.heartRateVariability)
         }
 
-        if let hours = history.sleepHours[today] {
+        if let hours = history.night(before: today) {
             if hours < settings.veryShortSleepHours { signs.append(.veryShortSleep) }
             else if hours <= settings.shortSleepHours { signs.append(.sleep) }
         } else if log.sleptEnough[today] == false {

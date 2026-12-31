@@ -73,7 +73,7 @@ extension PlannedRun {
 extension RunnerState {
     /// Runs recorded today that are long enough to count.
     func runsRecorded(on today: Day) -> [WorkoutRecord] {
-        history.workouts(.run, from: today, through: today).filter { $0.minutes >= 5 }
+        history.workouts(.run, from: today, through: today).filter { $0.minutes >= WorkoutRecord.shortestRun }
     }
 
     /// True after the first half of a split run, until the runner says they are finished.

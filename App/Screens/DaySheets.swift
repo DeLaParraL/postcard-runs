@@ -96,21 +96,21 @@ struct RunFeedbackView: View {
     let app: AppModel
     @State private var finishedEveryPart = true
     @State private var feeling = RunFeeling.good
-    private var isRace: Bool { app.state.isRaceDay(app.today) }
+    private var isRace: Bool { app.state.isRaceDay(app.feedbackDay) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Headline(isRace ? "How was the race?" : "You ran today", size: 46).padding(.top, 12)
+                Headline(isRace ? "How was the race?" : app.feedbackDay == app.today ? "You ran today" : "You ran on \(app.feedbackDay.weekday)", size: 46).padding(.top, 12)
                 Panel(spacing: 14) {
                     Text("How did it feel?").font(.headline)
                     Picker("How did it feel?", selection: $feeling) {
                         ForEach(RunFeeling.allCases, id: \.self) { Text($0.name).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Toggle(isRace ? "I crossed the finish line" : "I finished every part of the plan", isOn: $finishedEveryPart)
+                    if app.hadPlan { Toggle(isRace ? "I crossed the finish line" : "I finished every part of the plan", isOn: $finishedEveryPart) }
                 }
-                Text(isRace ? "Walking counts. Stopping early can be the right call too, and today still earns a stamp if a run was planned." : app.state.log.changes?[app.today] == nil ? "Stopping early is fine. You'll get another go at the same run." : "You changed today's run, so go by what you chose. It earns a full stamp.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                Text(!app.hadPlan ? "This run wasn't part of your plan, so your plan keeps its place." : isRace ? "Walking counts. Stopping early can be the right call too, and today still earns a stamp if a run was planned." : app.state.log.changes?[app.feedbackDay] == nil ? "Stopping early is fine. You'll get another go at the same run." : "You changed this run, so go by what you chose. It earns a full stamp.").font(.subheadline).foregroundStyle(Theme.textSoft)
                 Button(isRace ? "Save my race" : "Save my run") { app.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling) }.buttonStyle(.main)
                 if isRace { Button("Not finished yet") { app.sheet = nil }.buttonStyle(.second) }
             }
@@ -160,7 +160,10 @@ struct RewardView: View {
     @ViewBuilder private var picture: some View {
         switch reward {
         case .stamp, .goldEdge:
-            let stamp = app.state.profile.stamps.last ?? Stamp(day: app.today, source: .run)
+            let stamp = app.state.profile.stamps.last { stamp in
+                // A late report can add a stamp behind a newer one.
+                if case .stamp(_, let source) = reward { stamp.source == source } else { true }
+            } ?? Stamp(day: app.today, source: .run)
             VStack(spacing: 14) {
                 Color.clear.frame(width: 268, height: 232)
                     .onPaper(corner: 3)

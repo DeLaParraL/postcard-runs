@@ -52,6 +52,7 @@ public struct GuidanceSettings: Sendable {
     public var raceFinishFaster = 0.03             // guess
     public var marathonSlowdown = 0.15             // guess
     public var daysToReportRace = 7                // guess
+    public var daysToReportRun = 3                 // guess: run days are two or three days apart
 
     // The VO2 max plan. Its weeks are in VO2MaxPlan.swift.
     public var daysBetweenHardRuns = 7             // one a week, because newer runners are injured more often

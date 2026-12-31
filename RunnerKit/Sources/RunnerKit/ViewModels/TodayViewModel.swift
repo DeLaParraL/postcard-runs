@@ -172,7 +172,7 @@ public final class TodayViewModel {
     public var canRunAnyway: Bool { !isDone && app.guidance?.canChooseRun == true }
     public var asksHowYouFeel: Bool { !isDone && state.log.checkIns[app.today] == nil }
     public var asksAboutSleep: Bool {
-        !isDone && state.history.sleepHours[app.today] == nil && state.log.sleptEnough[app.today] == nil
+        !isDone && state.history.night(before: app.today) == nil && state.log.sleptEnough[app.today] == nil
     }
 
     /// How to earn today's stamp, for the days with more than one way.
@@ -225,7 +225,7 @@ public final class TodayViewModel {
     public var numbers: [Number] {
         let week = (0..<7).reversed().map { app.today.adding(-$0) }
         var result: [Number] = []
-        if let hours = state.history.sleepHours[app.today] {
+        if let hours = state.history.night(before: app.today) {
             result.append(Number(name: "Sleep", value: Wording.hours(hours), note: hours > state.engine.settings.shortSleepHours ? "Enough" : "Short",
                                  trend: week.compactMap { state.history.sleepHours[$0] }))
         }
@@ -264,7 +264,7 @@ public final class TodayViewModel {
                                explanation: "Only you can tell the app about soreness, pain or illness.",
                                isWarning: ![.great, .okay].contains(checkIn)))
         }
-        if let hours = history.sleepHours[today] {
+        if let hours = history.night(before: today) {
             let short = signs.contains(.sleep) || signs.contains(.veryShortSleep)
             list.append(Factor(name: "Sleep", value: Wording.hours(hours),
                                explanation: short ? "Six hours or less makes a run feel harder." : "More than six hours, so sleep isn't holding you back.", isWarning: short))

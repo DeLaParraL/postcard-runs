@@ -225,11 +225,14 @@ extension RunnerState {
             let result = RunResult(day: race.day, run: coach.raceRun(race), finishedEveryPart: finished, feeling: feeling, kilometers: workout?.kilometers)
             log.results.append(result)
             log.results.sort { $0.day < $1.day }
+            let stamp = log.entries[race.day]?.suggested == .run ? profile.addStamp(.run, on: race.day) : []
             if finished {
                 let firsts = PostcardCatalog.earnedMilestones(by: result, stretch: workout?.stretch, kilometers: workout?.kilometers)
                     .flatMap { profile.addPostcard($0, on: race.day) }
-                return completeRace(race) + firsts
+                return stamp + completeRace(race) + firsts
             }
+            profile.race = nil
+            return stamp
         }
         guard finished else { profile.race = nil; return [] }
         return completeRace(race)

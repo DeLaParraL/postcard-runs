@@ -24,6 +24,7 @@ public struct RunnerState: Sendable {
         dropOldRace(today: today)
         var rewards = moveToBuildIfReady(today: today)
         profile = engine.planner.coach(profile, log: log, history: history, today: today).updatedProfile()
+        noteUnseenDays(today: today)
         let guidance = applyingChange(to: engine.guidance(for: DayContext(today: today, profile: profile, log: log, history: history)), today: today)
 
         if guidance.rule != .alreadyDone, !profile.hasStamp(on: today) {
@@ -36,25 +37,56 @@ public struct RunnerState: Sendable {
             log.entries[today] = entry
         }
 
-        // A walk or strength day can be earned by doing it, straight from Health.
-        if case .walk(let minutes) = guidance.activity, didWorkout(.walk, atLeast: minutes.lowerBound, on: today) {
-            rewards += profile.addStamp(.walk, on: today)
-        } else if case .strength(let minutes) = guidance.activity, didWorkout(.strength, atLeast: minutes.lowerBound, on: today) {
-            rewards += profile.addStamp(.strength, on: today)
+        // A walk or strength day can be earned by doing it, straight from Health. Going by what was suggested
+        // means that an extra run, or opening the app a day late, doesn't lose the stamp.
+        if ![.getHelp, .seeDoctor].contains(guidance.activity.kind) {
+            for day in recentDays(today: today) + [today] {
+                switch log.entries[day]?.suggested {
+                case .walk where didWorkout(.walk, atLeast: 20, on: day): rewards += profile.addStamp(.walk, on: day)
+                case .strength where didWorkout(.strength, atLeast: 15, on: day): rewards += profile.addStamp(.strength, on: day)
+                default: break
+                }
+            }
         }
         if guidance.activity.kind != .getHelp { rewards += addCarePostcards(today: today) }
         return (guidance, rewards)
     }
 
-    /// Today's run from Health, if the runner hasn't said how it went yet.
+    /// The days before today that can still be reported, oldest first.
+    private func recentDays(today: Day) -> [Day] {
+        (1...engine.settings.daysToReportRun).reversed().map { today.adding(-$0) }
+    }
+
+    /// When someone runs before opening the app, today or yesterday, works out what the app would have said.
+    /// The run then earns its stamp if it was a good day to run, but the plan waits, because nobody saw it.
+    private mutating func noteUnseenDays(today: Day) {
+        guard let first = log.entries.keys.min() else { return }
+        for day in [today.adding(-1), today] where log.entries[day] == nil && day > first && !runsRecorded(on: day).isEmpty {
+            var before = history
+            before.workouts.removeAll { $0.day >= day && $0.kind == .run }
+            let answer = engine.guidance(for: DayContext(today: day, profile: profile, log: log, history: before))
+            log.entries[day] = DayEntry(suggested: answer.activity.kind)
+        }
+    }
+
+    /// The run to ask about: one from the past few days that the app suggested, or any run today.
     public func runWaitingForFeedback(today: Day) -> WorkoutRecord? {
-        guard !log.results.contains(where: { $0.day == today }), !isBetweenHalves(today: today) else { return nil }
-        return history.workouts(.run, from: today, through: today).filter { run in
-            guard let race = profile.race, race.day == today else { return run.minutes >= 5 }
+        for day in recentDays(today: today) where log.entries[day]?.suggested == .run || log.entries[day]?.run != nil {
+            // The race page asks about a race that is over. After midnight, a split run has no second half to wait for.
+            if profile.race?.day != day, let run = unreportedRun(on: day) { return run }
+        }
+        return isBetweenHalves(today: today) ? nil : unreportedRun(on: today)
+    }
+
+    private func unreportedRun(on day: Day) -> WorkoutRecord? {
+        guard !log.results.contains(where: { $0.day == day }) else { return nil }
+        return runsRecorded(on: day).filter { run in
+            guard let race = profile.race, race.day == day else { return true }
             return couldBeRace(run, race)
         }.max { $0.minutes < $1.minutes }
     }
 
+    /// `today` is the day of the run, which can be a few days ago.
     /// On race day, `finishedEveryPart` means they finished the race.
     public mutating func finishRun(finishedEveryPart: Bool, feeling: RunFeeling, today: Day) -> [Reward] {
         guard !log.results.contains(where: { $0.day == today }) else { return [] }
@@ -69,6 +101,7 @@ public struct RunnerState: Sendable {
         let result = RunResult(day: today, run: raceRun ?? entry?.run ?? unplanned, finishedEveryPart: finishedEveryPart && (race != nil || entry?.run != nil),
                                feeling: feeling, kilometers: workout?.kilometers)
         log.results.append(result)
+        log.results.sort { $0.day < $1.day }
         if feeling == .veryHard { (log.easyTarget, log.skipsRepeats) = (nil, nil) }
 
         // Only a day that suggested a run gives a stamp for running, so the game never argues with the advice.
@@ -110,7 +143,7 @@ public struct RunnerState: Sendable {
     }
 
     private func ranToday(_ today: Day) -> Bool {
-        log.results.contains { $0.day == today } || runWaitingForFeedback(today: today) != nil || isBetweenHalves(today: today)
+        log.results.contains { $0.day == today } || unreportedRun(on: today) != nil || isBetweenHalves(today: today)
     }
 
     /// Resting is enough for the stamp. The plan keeps its place, so nothing is missed.

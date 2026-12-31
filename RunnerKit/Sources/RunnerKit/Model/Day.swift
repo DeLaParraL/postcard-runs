@@ -9,7 +9,10 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
 
     public init(_ date: Date, calendar: Calendar = .current) {
         // Take the local year, month and day, then count in UTC, so a clock change can't shift the count.
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        // The time zone is the runner's, but the numbering is always Gregorian. In the Buddhist calendar this is the year 2569.
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = calendar.timeZone
+        let parts = local.dateComponents([.year, .month, .day], from: date)
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(secondsFromGMT: 0)!
         let midnight = utc.date(from: parts) ?? date
@@ -31,6 +34,8 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
     public var shortText: String { date.formatted(Self.style.month(.abbreviated).day()) }
     /// "Tuesday, January 12"
     public var longText: String { date.formatted(Self.style.weekday(.wide).month(.wide).day()) }
+    /// "Tuesday"
+    public var weekday: String { date.formatted(Self.style.weekday(.wide)) }
     /// "January"
     public var monthName: String { date.formatted(Self.style.month(.wide)) }
     /// "January 2027"

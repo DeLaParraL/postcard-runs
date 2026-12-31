@@ -12,6 +12,8 @@ public struct WorkoutRecord: Hashable, Sendable, Identifiable {
     public var averageHeartRate: Double?
     /// On a treadmill or another indoor run. There is no route, and the distance is an estimate.
     public var isIndoor: Bool
+    /// Minutes. Anything shorter was probably started by mistake.
+    static let shortestRun = 5.0
 
     public init(id: UUID = UUID(), day: Day, kind: Kind, minutes: Double, kilometers: Double? = nil, stretch: RunStretch? = nil,
                 averageHeartRate: Double? = nil, isIndoor: Bool = false) {
@@ -56,6 +58,9 @@ public struct HealthHistory: Equatable, Sendable {
         self.vo2Max = vo2Max
         self.workouts = workouts
     }
+
+    /// Hours slept last night. Less than an hour is a nap, or a night without the Watch, so it counts as unknown.
+    public func night(before day: Day) -> Double? { sleepHours[day].flatMap { $0 >= 1 ? $0 : nil } }
 
     public func workouts(_ kind: WorkoutRecord.Kind, from first: Day, through last: Day) -> [WorkoutRecord] {
         workouts.filter { $0.kind == kind && $0.day >= first && $0.day <= last }

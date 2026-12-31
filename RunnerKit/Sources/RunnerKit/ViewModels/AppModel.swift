@@ -93,7 +93,7 @@ public final class AppModel {
                 couldNotReadHealth = true
                 if state.needsStartingPoint { return }
                 // The plan and the check-in are enough to give guidance without Health.
-                errorMessage = "Apple Health couldn't be read, so today's plan uses your check-in and your last runs."
+                errorMessage = Self.healthProblem
             }
         }
         if state.needsStartingPoint {
@@ -102,8 +102,20 @@ public final class AppModel {
             return
         }
         recalculate()
-        if state.runWaitingForFeedback(today: today) != nil, sheet == nil { sheet = .runFeedback }
+        if errorMessage == Self.healthProblem, !couldNotReadHealth { errorMessage = nil }
+        askAboutRun()
         await refreshWeather()
+    }
+
+    private static let healthProblem = "Apple Health couldn't be read, so today's plan uses your check-in and your last runs."
+
+    /// The day that the feedback questions are about. It is earlier than today for a run nobody told the app about.
+    public var feedbackDay: Day { state.runWaitingForFeedback(today: today)?.day ?? today }
+    /// False for a run the app didn't plan, which has no parts to finish.
+    public var hadPlan: Bool { state.log.entries[feedbackDay]?.run != nil || state.isRaceDay(feedbackDay) }
+
+    private func askAboutRun() {
+        if state.runWaitingForFeedback(today: today) != nil, sheet == nil, rewards.isEmpty { sheet = .runFeedback }
     }
 
     /// Comes last and on its own, because guidance never waits for the weather or depends on it.
@@ -222,10 +234,12 @@ public final class AppModel {
     // MARK: Today
 
     public func answer(_ checkIn: CheckIn) async {
+        let wasAskedBeforeSending = sendAfterCheckIn && sheet == .checkIn
         state.answer(checkIn, today: today)
         sheet = nil
         recalculate()
-        let wantsToSend = sendAfterCheckIn
+        // Closing the check-in sheet without answering calls the sending off.
+        let wantsToSend = wasAskedBeforeSending
         sendAfterCheckIn = false
         if wantsToSend, case .run = guidance?.activity { await sendToWatch() }
     }
@@ -266,15 +280,18 @@ public final class AppModel {
     }
 
     public func finishRun(finishedEveryPart: Bool, feeling: RunFeeling) {
+        let day = feedbackDay
         sheet = nil
-        rewards += state.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling, today: today)
+        rewards += state.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling, today: day)
         recalculate()
-        recapWaiting = today
+        recapWaiting = day
         openRecapIfReady()
     }
 
     private func openRecapIfReady() {
-        guard rewards.isEmpty, sheet == nil, let day = recapWaiting else { return }
+        guard rewards.isEmpty, sheet == nil else { return }
+        // With no recap to show, this is the moment for a question that waited behind a reward.
+        guard let day = recapWaiting else { return askAboutRun() }
         recapWaiting = nil
         sheet = .recap(day)
     }
