@@ -31,6 +31,8 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
     public var shortText: String { date.formatted(Self.style.month(.abbreviated).day()) }
     /// "Tuesday, January 12"
     public var longText: String { date.formatted(Self.style.weekday(.wide).month(.wide).day()) }
+    /// "January"
+    public var monthName: String { date.formatted(Self.style.month(.wide)) }
     /// "January 2027"
     public var monthText: String { date.formatted(Self.style.month(.wide).year()) }
 

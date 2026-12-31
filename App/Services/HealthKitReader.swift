@@ -125,7 +125,8 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
             let meters = workout.statistics(for: distance)?.sumQuantity()?.doubleValue(for: .meter())
             return WorkoutRecord(id: workout.uuid, day: Day(workout.startDate), kind: kind, minutes: workout.duration / 60,
                                  kilometers: meters.map { $0 / 1000 }, stretch: stretch[workout.uuid],
-                                 averageHeartRate: workout.statistics(for: heartRate)?.averageQuantity()?.doubleValue(for: bpm))
+                                 averageHeartRate: workout.statistics(for: heartRate)?.averageQuantity()?.doubleValue(for: bpm),
+                                 isIndoor: workout.metadata?[HKMetadataKeyIndoorWorkout] as? Bool ?? false)
         }
     }
 

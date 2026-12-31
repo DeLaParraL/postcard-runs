@@ -35,6 +35,12 @@ struct PlanSentView: View {
                     Text(run.name).font(.headline(30, relativeTo: .title2))
                     PlanStrip(segments: run.segments, steps: run.stepsWithWalks())
                 }
+                if app.state.log.onTreadmill(run) {
+                    Panel(spacing: 6) {
+                        Label("On the treadmill", systemImage: "figure.run.treadmill").font(.subheadline.bold()).foregroundStyle(Theme.teal)
+                        Text("Your Watch can't change the treadmill's speed, so change it yourself at each buzz. Clip on the safety key, and wait for the belt to stop before you step off.").foregroundStyle(Theme.textSoft)
+                    }
+                }
                 if run.totalMinutes > 60 {
                     Label("Bring a drink and some carbs, and start on them early.", systemImage: "fork.knife").font(.subheadline.weight(.semibold))
                 }

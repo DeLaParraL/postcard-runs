@@ -92,6 +92,14 @@ xcrun simctl ui "$phone" content_size accessibility-large
 shot large-text-start -sample experiencedRunner -open start
 shot large-text-today -sample freshMorning
 shot large-text-numbers -sample weekNine
+shot secrets -sample collector -tab postcards -scroll bottom
+shot stamps-bottom -sample collector -tab postcards -collection stamps -scroll bottom
+shot treadmill-sent -sample freshMorning -treadmill YES -open planSent
+shot treadmill-recap -sample freshMorning -treadmill YES -open recap -scroll middle
+shot treadmill-today -sample freshMorning -treadmill YES -open none -scroll bottom
+# These two only open in December and January.
+shot year -sample collector -tab postcards -year YES
+shot year-share -sample collector -tab postcards -year YES -scroll bottom
 xcrun simctl ui "$phone" content_size large
 
 # The Watch app shows its sample plan in the simulator.
@@ -110,5 +118,3 @@ fi
 
 # Smaller files are plenty for looking at.
 for picture in screenshots/*.png; do sips -Z 1300 "$picture" > /dev/null; done
-shot secrets -sample collector -tab postcards -scroll bottom
-shot stamps-bottom -sample collector -tab postcards -collection stamps -scroll bottom

@@ -27,6 +27,11 @@ struct SettingsView: View {
                         Text("Automatic adds them once you can run 30 minutes.").font(.subheadline).foregroundStyle(Theme.textSoft)
                     }
                     Panel(spacing: 10) {
+                        Text("Where you run").font(.headline)
+                        RunPlacePicker(app: app)
+                        Text("You can also change this on Today before each run.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                    }
+                    Panel(spacing: 10) {
                         Text("Apple Health").font(.headline)
                         if app.usesHealth {
                             Text("To change what this app can read, open the Health app, tap your picture, then Apps.").font(.subheadline).foregroundStyle(Theme.textSoft)
