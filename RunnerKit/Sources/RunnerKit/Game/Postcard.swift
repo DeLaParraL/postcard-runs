@@ -8,6 +8,8 @@ public struct Postcard: Identifiable, Hashable, Sendable {
     /// The picture's name in the app's asset catalog.
     public var art: String
     public var artDescription: String
+    /// Shown as "???" until it is earned, so finding it is a surprise.
+    public var isSecret = false
 }
 
 public enum PostcardCatalog {
@@ -33,7 +35,40 @@ public enum PostcardCatalog {
         Postcard(id: "care-every-kind", name: "All the Fun", how: "Earn a stamp for a run, a walk, strength, a lesson and rest", art: "card-funfair", artDescription: "A lit ferris wheel on a pier"),
     ]
 
-    public static let milestones = runningFirsts + careFirsts
+    /// Earned for sticking with it. Runs count only on days the app suggested one, and rest counts toward the rest.
+    public static let steadyFirsts: [Postcard] = [
+        Postcard(id: "hard-1", name: "Thunder Road", how: "Finish your first hard session", art: "card-storm", artDescription: "Lightning over a dark road"),
+        Postcard(id: "runs-10", name: "Track Ten", how: "Finish 10 suggested runs", art: "card-track", artDescription: "A running track in front of a cheering crowd"),
+        Postcard(id: "month-in", name: "One Month In", how: "Earn 12 stamps over a month or more", art: "card-campfire", artDescription: "A tent and campfire under a full moon"),
+        Postcard(id: "runs-25", name: "The Big Dipper", how: "Finish 25 suggested runs", art: "card-coaster", artDescription: "A roller coaster at sunset"),
+        Postcard(id: "goal-kept", name: "True North", how: "Stick with one goal for 8 weeks", art: "card-truenorth", artDescription: "A sailing ship under a bright star"),
+        Postcard(id: "runs-50", name: "Fifty Up", how: "Finish 50 suggested runs", art: "card-fifty", artDescription: "A runner on a city road between flags that say 50"),
+        Postcard(id: "stamps-50", name: "Air Mail", how: "Earn 50 stamps", art: "card-mailplane", artDescription: "A red plane dropping letters over green hills"),
+        Postcard(id: "stamps-100", name: "The Hundred", how: "Earn 100 stamps", art: "card-hundred", artDescription: "A gold trophy above a city at sunset"),
+        Postcard(id: "runs-100", name: "Stadium Lights", how: "Finish 100 suggested runs", art: "card-stadium", artDescription: "A full stadium with a sign that says 100 runs"),
+    ]
+
+    /// Surprises. The app never hints at how to earn one, and shows the reason only afterward.
+    public static let secrets: [Postcard] = [
+        ("one-year", "One Whole Year", "Kept going for a whole year", "year", "Fireworks over a city, with the words one year"),
+        ("new-year", "Stroke of Midnight", "Earned a stamp on New Year's Day", "midnight", "A clock tower at midnight with confetti"),
+        ("halloween", "Pumpkin Hollow", "Earned a stamp on Halloween", "pumpkins", "Glowing pumpkins and a ghost by a dark house"),
+        ("leap-day", "Leap Frog Pond", "Earned a stamp on February 29", "frogpond", "Frogs on lily pads among fireflies"),
+        ("midsummer", "Midnight Sun", "Earned a stamp around the summer solstice", "midsun", "A sun that never sets between two mountains"),
+        ("four-seasons", "Four Seasons", "Earned stamps in all four seasons", "fourtrees", "One tree in winter, spring, summer and fall"),
+        ("every-weekday", "Seven Doors", "Earned a stamp on every day of the week", "rowhouses", "Seven colorful houses, one for each day"),
+        ("five-holidays", "Festival of Lights", "Earned stamps on 5 holidays", "lanterns", "Glowing lanterns rising over water"),
+        ("ten-gold", "Sunken Treasure", "Earned 10 gold stamps", "treasure", "A treasure chest on the sea floor"),
+        ("all-lessons", "The Secret Library", "Finished every lesson", "library", "A tall window between shelves of books"),
+        ("full-house", "Full House", "Filled one postcard with five kinds of stamp", "arcade", "Five arcade machines: run, walk, lift, learn and rest"),
+        ("full-moon", "Moonlight Whale", "Earned a stamp on the day of a full moon", "whalemoon", "A whale leaping in front of a full moon"),
+        ("new-goal", "A New Way", "Changed your goal along the way", "signpost", "A signpost where two paths split"),
+        ("cards-25", "Out of This World", "Collected 25 postcards", "space", "A rocket flying past a ringed planet"),
+    ].map { Postcard(id: $0.0, name: $0.1, how: $0.2, art: "card-" + $0.3, artDescription: $0.4, isSecret: true) }
+
+    public static let milestones = runningFirsts + careFirsts + steadyFirsts + secrets
+    /// How many different postcards there are.
+    public static var count: Int { milestones.count + stampCards.count }
 
     /// Earned with every five stamps, in this order, and then again from the start.
     public static let stampCards: [Postcard] = [
@@ -45,6 +80,18 @@ public enum PostcardCatalog {
         Postcard(id: "star-hill", name: "Star Hill", how: "Earn five stamps", art: "card-observatory", artDescription: "An observatory under the Milky Way"),
         Postcard(id: "turtle-reef", name: "Turtle Reef", how: "Earn five stamps", art: "card-reef", artDescription: "A sea turtle over a coral reef"),
         Postcard(id: "golden-shore", name: "Golden Shore", how: "Earn five stamps", art: "card-beach-gold", artDescription: "A palm tree on a golden beach"),
+        Postcard(id: "snow-village", name: "Snow Village", how: "Earn five stamps", art: "card-snowvillage", artDescription: "A snowy mountain village at night"),
+        Postcard(id: "blossom-path", name: "Blossom Path", how: "Earn five stamps", art: "card-blossom", artDescription: "Cherry trees over a path to a mountain"),
+        Postcard(id: "sunflower-farm", name: "Sunflower Farm", how: "Earn five stamps", art: "card-sunflowers", artDescription: "A field of sunflowers by a red barn"),
+        Postcard(id: "maple-valley", name: "Maple Valley", how: "Earn five stamps", art: "card-maple", artDescription: "A bridge through red and gold trees"),
+        Postcard(id: "night-train", name: "Night Train", how: "Earn five stamps", art: "card-train", artDescription: "A pink train crossing a tall bridge"),
+        Postcard(id: "drive-in", name: "Starlight Drive-In", how: "Earn five stamps", art: "card-drivein", artDescription: "Cars at a drive-in movie"),
+        Postcard(id: "lavender-hills", name: "Lavender Hills", how: "Earn five stamps", art: "card-lavender", artDescription: "Rows of lavender below a farmhouse"),
+        Postcard(id: "iceberg-bay", name: "Iceberg Bay", how: "Earn five stamps", art: "card-iceberg", artDescription: "Penguins and a whale near an iceberg"),
+        Postcard(id: "rooftop-garden", name: "Rooftop Garden", how: "Earn five stamps", art: "card-rooftop", artDescription: "Plants and string lights above the city"),
+        Postcard(id: "koi-garden", name: "Koi Garden", how: "Earn five stamps", art: "card-koi", artDescription: "Koi swimming below a red bridge"),
+        Postcard(id: "desert-stars", name: "Desert Stars", how: "Earn five stamps", art: "card-dunes", artDescription: "Camels crossing dunes at night"),
+        Postcard(id: "volcano-island", name: "Volcano Island", how: "Earn five stamps", art: "card-volcano", artDescription: "A glowing volcano between palm trees"),
     ]
 
     /// The card for a completed set of five stamps, counting from zero.
@@ -112,18 +159,8 @@ extension RunnerProfile {
 
     public func stamp(on day: Day) -> Stamp? { stamps.first { $0.day == day } }
 
-    /// The picture of every stamp, oldest first. The picture shows how the stamp was earned,
-    /// and stamps earned the same way take turns, so two runs in a row look different.
-    public var stampArt: [String] {
-        var seen: [Stamp.Source: Int] = [:]
-        return stamps.map { stamp in
-            let number = seen[stamp.source, default: 0] % stamp.source.pictures + 1
-            seen[stamp.source, default: 0] += 1
-            return "stamp-\(stamp.isGold ? "gold-" : "")\(stamp.source.rawValue)-\(number)"
-        }
-    }
-    /// The pictures of the newest stamps, for a postcard showing this many.
-    public func stampArt(filled: Int) -> [String] { Array(stampArt.suffix(filled)) }
+    /// The newest stamps, for a postcard showing this many.
+    public func newestStamps(_ filled: Int) -> [Stamp] { Array(stamps.suffix(filled)) }
 
     /// Adds at most one stamp a day, and the postcard when the fifth lands.
     mutating func addStamp(_ source: Stamp.Source, on day: Day) -> [Reward] {

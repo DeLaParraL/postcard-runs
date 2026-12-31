@@ -149,7 +149,7 @@ public final class TodayViewModel {
         let onCard = state.profile.stampsOnCard
         return onCard == 0 && state.profile.hasStamp(on: app.today) ? RunnerProfile.stampsPerPostcard : onCard
     }
-    public var stampArt: [String] { state.profile.stampArt(filled: stampsFilled) }
+    public var stamps: [Stamp] { state.profile.newestStamps(stampsFilled) }
     public var stampLabel: String { "\(stampsFilled) of \(RunnerProfile.stampsPerPostcard) stamps" }
     public var postcardName: String {
         stampsFilled == RunnerProfile.stampsPerPostcard
