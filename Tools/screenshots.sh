@@ -38,6 +38,8 @@ shot rest-thanks -sample freshMorning -open rest
 shot rest-done -sample freshMorning -open restDone
 shot rest-gold -sample tiredMorning -open gold
 shot refuel -sample freshMorning -open refuel
+shot fuel-line -sample longRunDay
+shot fuel-guide -sample longRunDay -page fuel
 shot refuel-lesson -sample freshMorning -open refuelLesson
 shot support-message -sample toughWeek -scroll bottom
 shot support -sample toughWeek -open support

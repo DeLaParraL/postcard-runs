@@ -9,6 +9,7 @@ struct TodayView: View {
     @State private var showsSettings = false
     /// The launch argument "-page plan" opens the plan, for screenshots.
     @State private var showsPlan = UserDefaults.standard.string(forKey: "page") == "plan"
+    @State private var showsFuel = UserDefaults.standard.string(forKey: "page") == "fuel"
 
     init(app: AppModel) {
         self.app = app
@@ -47,6 +48,7 @@ struct TodayView: View {
         .refreshable { await app.refresh() }
         .sheet(isPresented: $showsWhy) { WhyView(model: model).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsPlan) { PlanView(app: app).presentationBackground { Theme.background } }
+        .sheet(isPresented: $showsFuel) { if let fuel = model.fuel { FuelView(guide: fuel).presentationBackground { Theme.background } } }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app).presentationBackground { Theme.background } }
     }
 
@@ -64,6 +66,15 @@ struct TodayView: View {
         .buttonStyle(.plain)
         if let note = model.doctorNote { Panel { Text(note) } }
         if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
+        if let fuel = model.fuel {
+            Button { showsFuel = true } label: {
+                Label { (Text(fuel.line) + Text(" ") + Text("Fuel guide").foregroundStyle(Theme.teal).bold()).multilineTextAlignment(.leading) } icon: {
+                    Image(systemName: "fork.knife").foregroundStyle(Theme.gold)
+                }
+                .font(.subheadline).foregroundStyle(Theme.textSoft).frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+        }
         if model.showsDone {
             Panel {
                 Label("Done for today", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Theme.teal)
@@ -76,6 +87,12 @@ struct TodayView: View {
                 Text(tip.title).font(.headline)
                 Text(tip.text).foregroundStyle(Theme.textSoft)
                 Button("Learn more about refueling") { app.sheet = .lesson(id: "refuel") }.frame(minHeight: 44)
+            }
+        }
+        if let note = model.longRunNote {
+            Panel(spacing: 8) {
+                Label("Long run ahead", systemImage: "fork.knife").font(.subheadline.bold()).foregroundStyle(Theme.gold)
+                Text(note).foregroundStyle(Theme.textSoft)
             }
         }
         switch model.mainAction {
@@ -241,6 +258,33 @@ struct PlanStrip: View {
 
     private func color(_ kind: Segment.Kind) -> Color {
         switch kind { case .run: Theme.softPink; case .quick: Theme.orange; case .walk: Theme.teal }
+    }
+}
+
+struct FuelView: View {
+    let guide: FuelGuide
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Headline("Fuel for today", size: 46).padding(.top, 12)
+                part("Before", symbol: "sunrise.fill", guide.before)
+                part("During", symbol: "figure.run", guide.during)
+                part("After", symbol: "fork.knife", [guide.after])
+                Text("This is general advice. If you have diabetes, an allergy or another condition that affects what you eat or drink, follow your doctor's advice first.")
+                    .font(.footnote).foregroundStyle(Theme.textSoft)
+                Button("Got it") { dismiss() }.buttonStyle(.main)
+            }
+            .padding(20)
+        }
+    }
+
+    private func part(_ title: String, symbol: String, _ lines: [String]) -> some View {
+        Panel(spacing: 10) {
+            Label(title, systemImage: symbol).font(.headline).foregroundStyle(Theme.gold)
+            ForEach(lines, id: \.self) { Text($0) }
+        }
     }
 }
 

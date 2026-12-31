@@ -35,6 +35,9 @@ struct PlanSentView: View {
                     Text(run.name).font(.headline(30, relativeTo: .title2))
                     PlanStrip(segments: run.segments, steps: ["Warm up with a \(Int(run.warmup)) minute walk"] + run.steps + ["Cool down with a \(Int(run.cooldown)) minute walk"])
                 }
+                if run.totalMinutes > 60 {
+                    Label("Bring a drink and some carbs, and start on them early.", systemImage: "fork.knife").font(.subheadline.weight(.semibold))
+                }
                 Text("Go slowly enough to talk. If you feel chest pain, dizziness or unusual breathlessness, stop and call emergency services.")
                     .font(.subheadline).foregroundStyle(Theme.textSoft)
                 Button("Got it") { app.sheet = nil }.buttonStyle(.main)

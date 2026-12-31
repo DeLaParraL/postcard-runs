@@ -34,7 +34,7 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How does the game avoid rewarding overtraining?** Resting earns the same stamp as running. `RunnerState.rest` works on any day, asks for no reason and leaves the plan where it was. A lesson adds a gold edge but is never needed. After three chosen rest days in a row the app asks if something is wrong, and it takes nothing away. If the runner then reports an emergency, that replaces the rest message on every screen.
 
-**Why doesn't the app track food?** Most beginners' runs need only water and a normal meal, and counting can harm people with a history of disordered eating. So `RefuelTip` uses one input, the length of the run, and the app never asks what anyone ate.
+**Why doesn't the app track food?** Most beginners' runs need only water and a normal meal, and counting can harm people with a history of disordered eating. So `FuelGuide` and `RefuelTip` use one input, the length of the run, and the app never asks what anyone ate.
 
 **How does the app handle mental health responsibly?** `supportReason` looks only at running: three tough runs, a long gap or a plateau. It never claims to know how someone feels, and it stays quiet for three weeks after an answer. The support page offers one practical step, an easier week, and always links to real people. Nothing picked there is saved, and the app doesn't diagnose or treat.
 

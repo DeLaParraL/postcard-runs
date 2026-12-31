@@ -285,10 +285,41 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         #expect(s.refuelTip(today: today) == .long)
         #expect(s.refuelTip(today: today.adding(1)) == nil)
     }
+    @Test func onlyRunsOverAnHourNeedFoodAlongTheWay() {
+        #expect(FuelGuide(minutes: 60).during.count == 1 && FuelGuide(minutes: 61).during[0].contains("about 30 grams"))
+        #expect(FuelGuide(minutes: 121).during[0].contains("30 to 60 grams"))
+        #expect(FuelGuide(minutes: 150, isRace: true).before[0].contains("already tried"))
+        #expect(!FuelGuide(minutes: 150).before[0].contains("already tried"))
+    }
     /// Counting can harm people with a history of disordered eating.
     @Test func foodAdviceNeverCountsCaloriesOrWeight() {
-        let words = (RefuelTip.short + [.longer, .long]).map { $0.title + $0.text } + ["refuel", "eating-enough"].compactMap(LessonLibrary.lesson(id:)).flatMap(\.paragraphs)
+        var words: [String] = (RefuelTip.short + [.longer, .long]).map { $0.title + $0.text }
+        for minutes in [30.0, 90, 150] {
+            let guide = FuelGuide(minutes: minutes, isRace: minutes > 100)
+            words += [guide.line, guide.after] + guide.before + guide.during
+        }
+        for id in ["refuel", "eating-enough"] { words += LessonLibrary.lesson(id: id)?.paragraphs ?? [] }
         for text in words { #expect(!["calorie", "weight", "burn", "diet "].contains { text.lowercased().contains($0) }, "\(text)") }
+    }
+}
+
+@MainActor @Suite struct FuelScreens {
+    @Test func aLongRunDayExplainsFuelUntilItIsDone() async {
+        let services = SampleServices(.longRunDay), app = services.makeApp()
+        await app.refresh()
+        let page = TodayViewModel(app: app)
+        guard case .run(let run) = app.guidance?.activity else { Issue.record("expected a run"); return }
+        #expect(run.race?.isLong == true && run.totalMinutes > 60)
+        #expect(page.fuel == FuelGuide(minutes: Double(run.totalMinutes)) && page.longRunNote == nil)
+        app.restToday()
+        #expect(page.fuel == nil && page.longRunNote != nil, "the long run is still next")
+        await app.answer(.pain)
+        #expect(page.longRunNote == nil)
+    }
+    @Test func beginnersAreNotToldToPrepare() async {
+        let app = SampleServices(.tiredMorning).makeApp()
+        await app.refresh()
+        #expect(TodayViewModel(app: app).longRunNote == nil)
     }
 }
 

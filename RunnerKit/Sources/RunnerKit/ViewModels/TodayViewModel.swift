@@ -76,6 +76,19 @@ public final class TodayViewModel {
         return SupportViewModel(app: app).message(for: reason)
     }
 
+    /// Before and during advice, only while a run is still to come.
+    public var fuel: FuelGuide? {
+        guard case .run(let run) = activity, !isDone else { return nil }
+        return FuelGuide(minutes: Double(run.totalMinutes), isRace: run.race?.isRace == true)
+    }
+
+    /// Eating well the day before helps a long run, so say it while there is still time.
+    public var longRunNote: String? {
+        guard fuel == nil, !isPaused, let rule = app.guidance?.rule, ![.unwell, .afterMarathon].contains(rule),
+              let minutes = state.longRunAhead(today: app.today) else { return nil }
+        return "Your next run is planned for about \(minutes) minutes. Eat well today, with plenty of carbs, and get a drink and a snack ready to bring."
+    }
+
     /// Stays on the screen for the rest of the day, because people often eat later.
     public var refuelTip: RefuelTip? { isPaused ? nil : state.refuelTip(today: app.today) }
     public var showsDone: Bool { isDone && !isPaused }
