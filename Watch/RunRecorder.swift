@@ -179,6 +179,8 @@ final class RunRecorder: NSObject {
         case .running where phase == .paused: phase = .running
         case .paused where phase == .running: phase = .paused
         case .stopped: Task { await finish(at: date) }
+        // Another workout took over, so keep what this run recorded.
+        case .ended where phase == .running || phase == .paused: Task { await finish(at: date) }
         default: break
         }
     }
