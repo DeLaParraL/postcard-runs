@@ -49,7 +49,12 @@ struct HeatView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Headline(model.title, size: 46).padding(.top, 12)
                 if let line = model.line { Text(line) }
-                Panel { Label(HeatViewModel.warning, systemImage: "cross.case.fill").labelStyle(BulletStyle()) }
+                Panel {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "cross.case.fill").font(.title3).foregroundStyle(Theme.gold).accessibilityHidden(true)
+                        Text(HeatViewModel.warning)
+                    }
+                }
                 if !model.hours.isEmpty {
                     Panel(spacing: 10) {
                         Text("How it will feel today").font(.headline)

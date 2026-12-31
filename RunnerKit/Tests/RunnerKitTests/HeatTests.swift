@@ -114,6 +114,7 @@ private func forecast(stormy: Set<Int> = [], _ fahrenheit: (Int) -> Double) -> D
         #expect(services.weatherRequests == 0 && heat.line == nil && heat.canOffer)
         await app.setUsesWeather(true)
         #expect(services.weatherRequests == 1 && !heat.canOffer)
+        #expect(heat.kicker == "Too hot outside right now")
         #expect(heat.line?.contains("too hot to run outside") == true && !heat.hours.isEmpty)
         await app.refresh()
         #expect(services.weatherRequests == 1, "a fresh forecast is used again")

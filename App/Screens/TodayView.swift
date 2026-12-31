@@ -46,7 +46,7 @@ struct TodayView: View {
         }
         #if DEBUG
         // The launch argument "-scroll bottom" shows the end of the page, for screenshots.
-        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
+        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : UserDefaults.standard.string(forKey: "scroll") == "middle" ? .center : .top)
         #endif
         .background { SceneBackground(name: time.scene, dimming: dimming).animation(.easeInOut(duration: 1), value: time) }
         // Darkens the scene as text scrolls up over it.
@@ -75,7 +75,7 @@ struct TodayView: View {
                 .shadow(color: Theme.night.opacity(0.9), radius: 8, y: 1)
                 .accessibilityAddTraits(.isHeader)
         }
-        Text(model.kicker)
+        Text(HeatViewModel(app: app, now: HeatNote.now).kicker ?? model.kicker)
             .font(.headline(21, relativeTo: .title3)).foregroundStyle(Theme.gold)
             .padding(.horizontal, 13).padding(.vertical, 4)
             .background(Theme.night.opacity(0.78), in: .capsule)

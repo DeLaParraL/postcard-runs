@@ -62,6 +62,15 @@ public final class HeatViewModel {
         }
     }
 
+    /// Replaces "Good day to run", which would argue with the note below it.
+    public var kicker: String? {
+        switch advice?.level {
+        case .tooHot: "Too hot outside right now"
+        case .hot: "Mind the heat"
+        case .warm, .mild, nil: nil
+        }
+    }
+
     public var title: String {
         switch advice?.level {
         case .tooHot: "Too hot outside"
