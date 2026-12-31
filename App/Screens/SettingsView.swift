@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     let app: AppModel
     @Environment(\.dismiss) private var dismiss
+    @State private var showsHealth = false
 
     var body: some View {
         NavigationStack {
@@ -21,16 +22,82 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                         Text("Automatic adds them once you can run 30 minutes.").font(.subheadline).foregroundStyle(Theme.textSoft)
                     }
-                    NavigationLink { HowItWorksView() } label: {
-                        Panel { HStack { Text("How this works").font(.headline); Spacer(); Image(systemName: "chevron.right") } }
+                    Panel(spacing: 10) {
+                        Text("Apple Health").font(.headline)
+                        if app.usesHealth {
+                            Text("To change what this app can read, open the Health app, tap your picture, then Apps.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                            Button("Stop using Apple Health") { Task { await app.chooseHealth(false) } }.frame(minHeight: 44)
+                        } else {
+                            Text("Not connected. Your plan uses what you tell the app.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                            Button("See what connecting does") { showsHealth = true }.frame(minHeight: 44)
+                        }
                     }
-                    .buttonStyle(.plain)
+                    row("About you", value: "Age, gender and sex") { AboutEditor(app: app) }
+                    row("How this works") { HowItWorksView() }
+                    row("Privacy policy") { PrivacyView() }
                 }
                 .padding(20)
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .sheet(isPresented: $showsHealth) {
+                HealthChoiceView(app: app).presentationBackground { Theme.background }
+            }
+            .onChange(of: app.usesHealth) { showsHealth = false }
+        }
+    }
+
+    private func row(_ title: String, value: String? = nil, @ViewBuilder destination: () -> some View) -> some View {
+        NavigationLink(destination: destination()) {
+            Panel {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.headline)
+                        if let value { Text(value).font(.subheadline).foregroundStyle(Theme.textSoft) }
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct AboutEditor: View {
+    let app: AppModel
+    @Environment(\.dismiss) private var dismiss
+    var body: some View { AboutView(app: app) { dismiss() } }
+}
+
+/// The policy itself lives in the app. The App Store also needs it at a web address.
+struct PrivacyView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HealthUses()
+                TextSection(title: "Where it stays", text: "Health readings are read when you open the app and stay on your iPhone. The app keeps the longest stretch in each past run, in a file on this iPhone that is left out of backups. It never writes to Apple Health.")
+                TextSection(title: "Your answers", text: "Your birth year, gender, sex, health questions, check-ins and run results are saved on this iPhone only. Gender doesn't change your plan.")
+                TextSection(title: "Goals, stamps and postcards", text: "These are saved on this iPhone. If iCloud sync is on, they are also saved in your own iCloud, which the developer can't see. Health readings are never saved in iCloud.")
+                TextSection(title: "Who sees it", text: "Nobody but you. There are no ads, tracking, analytics or accounts, and nothing is sold or shared.")
+                TextSection(title: "Changing your mind", text: "Stop using Apple Health in this app's settings, or choose what it can read in the Health app. Deleting the app deletes what it saved on this iPhone. You can delete its iCloud data in the Settings app, under your name, iCloud, Storage.")
+            }
+            .padding(20)
+        }
+        .background { Theme.background.ignoresSafeArea() }
+        .navigationTitle("Privacy policy")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct TextSection: View {
+    let title: String
+    let text: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.headline)
+            Text(text).foregroundStyle(Theme.textSoft)
         }
     }
 }
@@ -40,25 +107,18 @@ struct HowItWorksView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                section("Choosing today's plan", "The app compares last night's sleep, yesterday's resting heart rate and this week's heart rate variability with what is usual for you. One sign that you need rest makes the run easier. Two turn it into a walk. A missing number never counts against you.")
-                section("Your starting point", "The app looks at runs from the past year and finds the longest stretch without walking in each. Your best stretch in the past six weeks sets where you begin, and a break of two weeks or more starts you easier. Your sleep, heart rate and fitness score never decide it. Past firsts earn their postcards, but not daily stamps.")
-                section("Building up", "New runners start with short runs and walks, based on the NHS Couch to 5K plan, with a day between runs. Once you can run 30 minutes, no run is more than 10 percent longer than your longest in the past 30 days.")
-                section("Longest run", "This is the longest part without walking, from a plan you told us you finished or from your Watch. For Watch runs, a minute with at least 140 steps counts as running. That is an estimate, so a very short stop may be missed or a slow jog may count as walking.")
-                section("Fitness score", "This is Apple's estimate of VO2 max from your Watch. It is an estimate, not a lab test. The app compares your last 28 days with your first 28 and says it is improving only when the change is bigger than your normal wobble.")
-                section("Your data", "Health readings are read when you open the app. The only thing it keeps from them is the longest stretch in each past run, on this iPhone. Your answers and run results stay on this iPhone. Goals, stamps, postcards and lessons can sync through your own iCloud.")
-                section("Not medical advice", "This app doesn't diagnose or treat anything, and it can't tell whether exercise is safe for you. Check with a doctor before making health decisions, and stop if something hurts or feels wrong.")
+                TextSection(title: "Choosing today's plan", text: "The app compares last night's sleep, yesterday's resting heart rate and this week's heart rate variability with what is usual for you. One sign that you need rest makes the run easier. Two turn it into a walk. A missing number never counts against you.")
+                TextSection(title: "Your starting point", text: "The app looks at runs from the past year and finds the longest stretch without walking in each. Your best stretch in the past six weeks sets where you begin, and a break of two weeks or more starts you easier. Your sleep, heart rate and fitness score never decide it. Past firsts earn their postcards, but not daily stamps.")
+                TextSection(title: "Building up", text: "New runners start with short runs and walks, based on the NHS Couch to 5K plan, with a day between runs. Once you can run 30 minutes, no run is more than 10 percent longer than your longest in the past 30 days.")
+                TextSection(title: "Longest run", text: "This is the longest part without walking, from a plan you told us you finished or from your Watch. For Watch runs, a minute with at least 140 steps counts as running. That is an estimate, so a very short stop may be missed or a slow jog may count as walking.")
+                TextSection(title: "Fitness score", text: "This is Apple's estimate of VO2 max from your Watch. It is an estimate, not a lab test. The app compares your last 28 days with your first 28 and says it is improving only when the change is bigger than your normal wobble.")
+                TextSection(title: "Your data", text: "Health readings are read when you open the app. The only thing it keeps from them is the longest stretch in each past run, on this iPhone. Your answers and run results stay on this iPhone. Goals, stamps, postcards and lessons can sync through your own iCloud.")
+                TextSection(title: "Not medical advice", text: "This app doesn't diagnose or treat anything, and it can't tell whether exercise is safe for you. Check with a doctor before making health decisions, and stop if something hurts or feels wrong.")
             }
             .padding(20)
         }
         .background { Theme.background.ignoresSafeArea() }
         .navigationTitle("How this works")
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func section(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.headline)
-            Text(text).foregroundStyle(Theme.textSoft)
-        }
     }
 }

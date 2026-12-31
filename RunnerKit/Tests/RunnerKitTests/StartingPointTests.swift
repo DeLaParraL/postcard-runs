@@ -84,7 +84,9 @@ private func start(_ runs: [WorkoutRecord]) -> StartingPoint { StartingPoint(his
     private func open(_ sample: SampleData, goal: Goal) async -> (AppModel, StartingPointViewModel, SampleServices) {
         let services = SampleServices(sample), app = services.makeApp()
         app.choose(goal)
-        await app.finishScreening(needsDoctor: false)
+        app.tellAbout(AboutRunner(birthYear: 1990))
+        app.finishScreening(needsDoctor: false)
+        await app.chooseHealth(true)
         return (app, StartingPointViewModel(start: app.startingPoint!, app: app), services)
     }
     @Test func anExperiencedRunnerIsRecognized() async {
@@ -111,13 +113,15 @@ private func start(_ runs: [WorkoutRecord]) -> StartingPoint { StartingPoint(his
         services.profile = RunnerProfile(goal: .getFitter)
         services.profile.planPosition = 9
         let app = services.makeApp()
-        await app.finishScreening(needsDoctor: false)
+        app.tellAbout(AboutRunner(birthYear: 1990))
+        app.finishScreening(needsDoctor: false)
+        await app.chooseHealth(true)
         #expect(app.startingPoint == nil && app.state.profile.planPosition == 9 && app.guidance != nil)
     }
     @Test func anOlderSavedLogStillOpens() throws {
         var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(TrainingLog())) as? [String: Any])
-        object["choseStartingPoint"] = nil
+        for new in ["choseStartingPoint", "about", "usesHealth"] { object[new] = nil }
         let log = try JSONDecoder().decode(TrainingLog.self, from: JSONSerialization.data(withJSONObject: object))
-        #expect(log.choseStartingPoint == nil)
+        #expect(log.choseStartingPoint == nil && log.about == nil)
     }
 }

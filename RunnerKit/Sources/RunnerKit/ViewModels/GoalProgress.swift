@@ -24,6 +24,28 @@ public struct GoalProgress: Equatable, Sendable {
             } else {
                 (line, fraction) = ("Your first run sets the starting point", 0)
             }
+        case .tenK, .halfMarathon, .marathon:
+            let target = state.profile.goal?.kilometers ?? 0
+            let farthest = state.history.workouts.filter { $0.kind == .run }.compactMap(\.kilometers).max() ?? 0
+            let longest = record.longestNonstop()
+            if farthest >= target {
+                (line, next, fraction) = ("You've covered \(Self.kilometers(farthest))", "Pick a new goal when you're ready", 1)
+            } else if farthest > 0 {
+                (line, fraction) = ("Longest distance: \(Self.kilometers(farthest)) of \(Self.kilometers(target))", farthest / target)
+            } else if longest > 0 {
+                // Without a recorded distance, minutes are the honest measure and there is no bar.
+                line = "Longest run so far: \(Wording.minutes(longest))"
+            } else {
+                (line, fraction) = ("Your first run sets the starting point", 0)
+            }
+        case .comfortable:
+            let sessions = RunPlanner.runWalkPlan.count
+            if state.profile.stage == .runWalk {
+                (line, fraction) = ("\(state.profile.planPosition) of \(sessions) sessions done", Double(state.profile.planPosition) / Double(sessions))
+                next = "By the end you can run 30 minutes without stopping"
+            } else {
+                (line, next, fraction) = ("You can run 30 minutes without stopping", "Keep going, or pick a new goal", 1)
+            }
         case .getFitter:
             let trend = FitnessTrend(readings: state.history.vo2Max, today: today, settings: state.engine.settings)
             line = trend == .noReadings ? "Fitness score: a few more outdoor runs needed" : "Fitness score: \(trend.headline)"
@@ -35,7 +57,7 @@ public struct GoalProgress: Equatable, Sendable {
             if let target = [2.0, 3, 5, 8, 10, 15, 21.1, 30, 42.2].first(where: { $0 > farthest }) {
                 (next, fraction) = ("Next: \(Self.kilometers(target))", farthest / target)
             }
-        case .stayActive:
+        case .feelBetter:
             let minutes = (0..<7).compactMap { state.history.activeMinutes[today.adding(-$0)] }.reduce(0, +)
             (line, fraction) = ("Active in the past 7 days: \(Int(minutes)) of 150 minutes", min(minutes / 150, 1))
         case nil:

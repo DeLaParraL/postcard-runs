@@ -49,25 +49,36 @@ public final class AppModel {
         state = RunnerState(profile: profileStore.load(), log: logStore.load())
     }
 
-    public var needsGoal: Bool { state.profile.goal == nil }
-    public var needsScreening: Bool { !state.log.finishedScreening }
+    public enum SetupStep: Sendable { case goal, about, screening, health, start, done }
+
+    /// The first question that still needs an answer. Health comes last, so the runner
+    /// already knows what the app does when Apple's permission sheet appears.
+    public var setupStep: SetupStep {
+        if state.profile.goal == nil { return .goal }
+        if state.log.about == nil { return .about }
+        if !state.log.finishedScreening { return .screening }
+        if state.log.usesHealth == nil { return .health }
+        return state.needsStartingPoint ? .start : .done
+    }
 
     // MARK: Refreshing
 
     /// Call when the app opens or returns to the front, and when Health has news.
     public func refresh() async {
-        guard !needsGoal, !needsScreening else { return }
-        // Health only shows its own question when there is something new to ask.
-        // If the runner declines, the app carries on with less data.
-        try? await health.requestAccess()
-        do {
-            state.history = try await health.history(through: now())
-            couldNotReadHealth = false
-        } catch {
-            couldNotReadHealth = true
-            if state.needsStartingPoint { return }
-            // The plan and the check-in are enough to give guidance without Health.
-            errorMessage = "Apple Health couldn't be read, so today's plan uses your check-in and your last runs."
+        guard [.start, .done].contains(setupStep) else { return }
+        if usesHealth {
+            // Health only shows its own question when there is something new to ask.
+            // If the runner declines there, the app carries on with less data.
+            try? await health.requestAccess()
+            do {
+                state.history = try await health.history(through: now())
+                couldNotReadHealth = false
+            } catch {
+                couldNotReadHealth = true
+                if state.needsStartingPoint { return }
+                // The plan and the check-in are enough to give guidance without Health.
+                errorMessage = "Apple Health couldn't be read, so today's plan uses your check-in and your last runs."
+            }
         }
         if state.needsStartingPoint {
             today = Day(now())
@@ -81,7 +92,7 @@ public final class AppModel {
     /// Picks up stamps and postcards that arrived from another device.
     public func reloadProfile() {
         state.profile = profileStore.load()
-        if !needsGoal, !needsScreening, !state.needsStartingPoint {
+        if setupStep == .done {
             startingPoint = nil
             recalculate()
         }
@@ -105,17 +116,30 @@ public final class AppModel {
 
     public func choose(_ goal: Goal) {
         state.profile.goal = goal
-        if needsScreening || state.needsStartingPoint { save() } else { recalculate() }
+        if setupStep == .done { recalculate() } else { save() }
     }
 
-    public func finishScreening(needsDoctor: Bool) async {
+    public func tellAbout(_ about: AboutRunner) {
+        state.log.about = about
+        if setupStep == .done { recalculate() } else { save() }
+    }
+
+    public func finishScreening(needsDoctor: Bool) {
         state.log.finishedScreening = true
         state.log.needsDoctor = needsDoctor
         save()
-        await refresh()
     }
 
-    public var needsStartingPoint: Bool { state.needsStartingPoint }
+    public var usesHealth: Bool { state.log.usesHealth == true }
+
+    /// The runner's own choice, before Apple's sheet. Choosing no means Health is never opened,
+    /// and it can be changed either way in settings.
+    public func chooseHealth(_ uses: Bool) async {
+        state.log.usesHealth = uses
+        if !uses { state.history = HealthHistory() }
+        save()
+        await refresh()
+    }
 
     /// For when Health can't be read at all.
     public func beginWithoutHealth() {

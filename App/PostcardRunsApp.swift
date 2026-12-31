@@ -67,18 +67,28 @@ final class AppSetup {
         (sampleData, sample, app) = (data, services, services.makeApp())
     }
 
+    private func setUp(_ goal: Goal) async {
+        app.choose(goal)
+        app.tellAbout(AboutRunner(birthYear: 1990))
+        app.finishScreening(needsDoctor: false)
+        await app.chooseHealth(true)
+    }
+
     /// The launch argument "-open lesson" goes straight to one screen, for screenshots.
     private func openForScreenshot(_ name: String?) {
         guard let name else { return }
         Task {
             await app.refresh()
             switch name {
+            case "about": app.choose(.tenK)
+            case "screening", "health":
+                app.choose(.tenK)
+                app.tellAbout(AboutRunner(birthYear: 1990))
+                if name == "health" { app.finishScreening(needsDoctor: false) }
             case "start":
-                app.choose(sampleData == .experiencedRunner ? .runFarther : .firstFiveK)
-                await app.finishScreening(needsDoctor: false)
+                await setUp(sampleData == .experiencedRunner ? .halfMarathon : .firstFiveK)
             case "today":
-                app.choose(.runFarther)
-                await app.finishScreening(needsDoctor: false)
+                await setUp(.halfMarathon)
                 if let start = app.startingPoint { StartingPointViewModel(start: start, app: app).begin(.suggested) }
             case "checkIn": app.sheet = .checkIn
             case "lesson": app.sheet = .lesson(id: app.todaysLesson.id)

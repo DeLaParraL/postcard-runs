@@ -63,7 +63,7 @@ public struct RunPlanner: Sendable {
         switch goal {
         case .firstFiveK:
             return RunningRecord(log: log, history: history).hasRunFiveK ? nil : longer(log: log, history: history, today: today)
-        case .runFarther:
+        case .runFarther, .tenK, .halfMarathon, .marathon:
             return longer(log: log, history: history, today: today)
         case .getFitter:
             return PlannedRun(name: "Faster run", style: .faster, blocks: [
@@ -71,7 +71,7 @@ public struct RunPlanner: Sendable {
                 Block([Segment(.quick, 1), Segment(.run, 2)], times: 6),
                 Block([Segment(.run, 3)]),
             ])
-        case .stayActive, nil:
+        case .comfortable, .feelBetter, nil:
             return nil
         }
     }

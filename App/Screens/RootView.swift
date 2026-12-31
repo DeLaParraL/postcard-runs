@@ -6,14 +6,13 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            if app.needsGoal {
-                GoalView(app: app)
-            } else if app.needsScreening {
-                ScreeningView(app: app)
-            } else if app.needsStartingPoint {
-                StartingPointGate(app: app)
-            } else {
-                MainTabs(app: app)
+            switch app.setupStep {
+            case .goal: GoalView(app: app)
+            case .about: AboutView(app: app)
+            case .screening: ScreeningView(app: app)
+            case .health: HealthChoiceView(app: app)
+            case .start: StartingPointGate(app: app)
+            case .done: MainTabs(app: app)
             }
             if let reward = app.rewards.first {
                 RewardView(app: app, reward: reward).id(app.rewards.count).transition(.opacity)

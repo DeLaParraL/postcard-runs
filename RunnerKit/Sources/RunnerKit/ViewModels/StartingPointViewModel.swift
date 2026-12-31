@@ -38,6 +38,9 @@ public final class StartingPointViewModel {
 
     public var explanation: String {
         if start.isNewRunner {
+            guard app.usesHealth else {
+                return "You'll start with short runs and walks. If you've run before, you can skip ahead."
+            }
             return "No past runs were found in Apple Health, so you'll start with short runs and walks. If you've run before, you can skip ahead."
         }
         let runs = "\(start.runsThisYear) \(start.runsThisYear == 1 ? "run" : "runs")"
@@ -89,7 +92,7 @@ public final class StartingPointViewModel {
     public var canStartEasier: Bool { start.stage > .runWalk || start.planPosition > 0 }
     public var canSkipAhead: Bool { start.stage == .runWalk }
 
-    public var hasReachedGoal: Bool { goal.fraction == 1 && state.profile.goal == .firstFiveK }
+    public var hasReachedGoal: Bool { goal.fraction == 1 && [.distance, .gentle].contains(state.profile.goal?.group) && state.profile.goal != .feelBetter }
     public var currentGoal: Goal? { state.profile.goal }
     public func choose(_ goal: Goal) { app.choose(goal) }
 

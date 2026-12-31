@@ -31,6 +31,8 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         }
         state.profile.goal = .firstFiveK
         state.log.finishedScreening = true
+        state.log.usesHealth = true
+        state.log.about = AboutRunner(birthYear: today.year - 34)
 
         let sessions = self == .weekNine ? 27 : 8
         // Runs every two or three days, ending yesterday for the tired runner and three days ago for the others.
@@ -92,7 +94,8 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
         (profile, log, health) = (state.profile, state.log, state.history)
     }
 
-    public func requestAccess() async throws {}
+    public var accessRequests = 0
+    public func requestAccess() async throws { accessRequests += 1 }
     public func history(through date: Date) async throws -> HealthHistory { health }
     public func send(_ run: PlannedRun) async throws {
         if let sendError { throw sendError }

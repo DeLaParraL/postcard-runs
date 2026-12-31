@@ -6,28 +6,34 @@ struct GoalList: View {
     let pick: (Goal) -> Void
 
     var body: some View {
-        VStack(spacing: 12) {
-            ForEach(Goal.allCases) { goal in
-                ChoiceButton(title: goal.name, detail: goal.summary, symbol: symbol(goal), tint: tint(goal), isSelected: goal == current) { pick(goal) }
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Goal.Group.allCases) { group in
+                Text(group.name).font(.subheadline.bold()).foregroundStyle(Theme.gold).padding(.top, 6).accessibilityAddTraits(.isHeader)
+                ForEach(group.goals) { goal in
+                    ChoiceButton(title: goal.name, detail: goal.summary, symbol: symbol(goal), tint: tint(group), isSelected: goal == current) { pick(goal) }
+                }
             }
         }
     }
 
     private func symbol(_ goal: Goal) -> String {
         switch goal {
+        case .comfortable: "figure.run"
+        case .feelBetter: "sun.max"
         case .firstFiveK: "flag"
+        case .tenK: "flag.2.crossed"
+        case .halfMarathon: "medal"
+        case .marathon: "trophy"
         case .getFitter: "heart"
         case .runFarther: "chart.line.uptrend.xyaxis"
-        case .stayActive: "sun.max"
         }
     }
 
-    private func tint(_ goal: Goal) -> Color {
-        switch goal {
-        case .firstFiveK: Theme.softPink
-        case .getFitter: Theme.orange
-        case .runFarther: Theme.teal
-        case .stayActive: Theme.lilac
+    private func tint(_ group: Goal.Group) -> Color {
+        switch group {
+        case .gentle: Theme.lilac
+        case .distance: Theme.softPink
+        case .improve: Theme.teal
         }
     }
 }
@@ -38,23 +44,109 @@ struct GoalView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Headline("What are you\nrunning toward?")
+                Headline("What are you\nrunning toward?").padding(.top, 170)
                 Text("Pick one. You can change it any time.").foregroundStyle(Theme.textSoft)
                 GoalList { app.choose($0) }
                 SamplePicker()
             }
             .padding(20)
         }
-        .defaultScrollAnchor(.bottom)
+        .defaultScrollAnchor(.top)
         .scrollBounceBehavior(.basedOnSize)
         .background { SceneBackground(name: "scene-run") }
+    }
+}
+
+/// Age, gender and sex, with the reason for each question beside it.
+struct AboutForm: View {
+    @Binding var birthYear: Int?
+    @Binding var gender: AboutRunner.Gender?
+    @Binding var sex: AboutRunner.Sex?
+    private let thisYear = Calendar(identifier: .gregorian).component(.year, from: .now)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Panel(spacing: 8) {
+                HStack {
+                    Text("Year you were born").font(.headline)
+                    Spacer()
+                    Picker("Year you were born", selection: $birthYear) {
+                        Text("Choose").tag(Int?.none)
+                        ForEach((thisYear - 100...thisYear - 13).reversed(), id: \.self) { Text(String($0)).tag(Int?.some($0)) }
+                    }
+                    .labelsHidden()
+                }
+                Text("Your age affects how quickly it is safe to add running.").font(.subheadline).foregroundStyle(Theme.textSoft)
+            }
+            Panel(spacing: 10) {
+                Text("Your gender").font(.headline)
+                ForEach(AboutRunner.Gender.allCases) { answer in option(answer: answer.name, isSelected: gender == answer, pick: gender = answer) }
+            }
+            Panel(spacing: 10) {
+                Text("Your biological sex").font(.headline)
+                Text("Running plans are based on biological sex, not gender identity, because that is what the research measured. Your answer is used only for training and health advice.")
+                    .font(.subheadline).foregroundStyle(Theme.textSoft)
+                ForEach(AboutRunner.Sex.allCases) { answer in option(answer: answer.name, isSelected: sex == answer, pick: sex = answer) }
+                Text("If you take hormones or your body doesn't fit one answer, ask a clinician who knows you what applies.")
+                    .font(.subheadline).foregroundStyle(Theme.textSoft)
+            }
+        }
+    }
+
+    private func option(answer: String, isSelected: Bool, pick: @autoclosure @escaping () -> Void) -> some View {
+        Button(action: pick) {
+            HStack {
+                Text(answer)
+                Spacer()
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle").foregroundStyle(isSelected ? Theme.teal : Theme.textSoft)
+            }
+            .frame(minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+struct AboutView: View {
+    let app: AppModel
+    /// Set when opened from settings, where answers already exist.
+    var onSave: (() -> Void)?
+    @State private var birthYear: Int?
+    @State private var gender: AboutRunner.Gender?
+    @State private var sex: AboutRunner.Sex?
+
+    init(app: AppModel, onSave: (() -> Void)? = nil) {
+        self.app = app
+        self.onSave = onSave
+        _birthYear = State(initialValue: app.state.log.about?.birthYear)
+        _gender = State(initialValue: app.state.log.about?.gender)
+        _sex = State(initialValue: app.state.log.about?.sex)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Headline("About you")
+                Text("This helps choose a safe plan. Your answers stay on this iPhone.").foregroundStyle(Theme.textSoft)
+                AboutForm(birthYear: $birthYear, gender: $gender, sex: $sex)
+                Button(onSave == nil ? "Continue" : "Save") {
+                    guard let birthYear, let gender, let sex else { return }
+                    app.tellAbout(AboutRunner(birthYear: birthYear, gender: gender, sex: sex))
+                    onSave?()
+                }
+                .buttonStyle(.main)
+                .disabled(birthYear == nil || gender == nil || sex == nil)
+                .opacity(birthYear == nil || gender == nil || sex == nil ? 0.5 : 1)
+            }
+            .padding(20)
+        }
+        .pageBackground()
     }
 }
 
 /// The questions that come before a first run.
 struct ScreeningView: View {
     let app: AppModel
-    @State private var isWorking = false
 
     var body: some View {
         ScrollView {
@@ -67,20 +159,82 @@ struct ScreeningView: View {
                     }
                     Text("Your answer stays on this iPhone.").font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
-                Text("Next, Apple Health will ask what this app can read. If you already run with your Watch, your past runs set your starting point. Your sleep and heart data shape each day's plan. It all stays on your iPhone.")
+                Button("None of these fit me") { app.finishScreening(needsDoctor: false) }.buttonStyle(.main)
+                Button("One or more fit me") { app.finishScreening(needsDoctor: true) }.frame(maxWidth: .infinity, minHeight: 48)
+            }
+            .padding(20)
+        }
+        .pageBackground()
+    }
+}
+
+/// Says what the app reads and why, before Apple's own permission sheet.
+/// Declining is a full choice: the app then never opens Apple Health.
+struct HealthChoiceView: View {
+    let app: AppModel
+    @State private var isWorking = false
+    @State private var showsPrivacy = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Headline("Your data,\nyour choice")
+                Text("With your permission, this app reads from Apple Health. It never adds or changes anything there.")
+                HealthUses()
+                Panel(spacing: 12) {
+                    Text("What happens to it").font(.headline)
+                    ForEach(["Your health readings stay on this iPhone.", "They are never sold, shared or used for ads.", "You can stop sharing at any time."], id: \.self) { item in
+                        Label(item, systemImage: "circle.fill").labelStyle(BulletStyle())
+                    }
+                    Button("Read the privacy policy") { showsPrivacy = true }.frame(minHeight: 44)
+                }
+                Text("Next, Apple will ask which kinds of data you want to share. You can turn on all, some or none.")
                     .font(.subheadline).foregroundStyle(Theme.textSoft)
-                Button("None of these fit me") { finish(needsDoctor: false) }.buttonStyle(.main)
-                Button("One or more fit me") { finish(needsDoctor: true) }.frame(maxWidth: .infinity, minHeight: 48)
+                Button("Continue") { choose(true) }.buttonStyle(.main)
+                Button("Use the app without Apple Health") { choose(false) }.frame(maxWidth: .infinity, minHeight: 48)
+                Text("Without it you still get a plan, lessons, stamps and postcards. You'll tell the app how you slept and when you finish a run.")
+                    .font(.subheadline).foregroundStyle(Theme.textSoft)
             }
             .padding(20)
             .disabled(isWorking)
         }
+        #if DEBUG
+        .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
+        #endif
         .pageBackground()
+        .sheet(isPresented: $showsPrivacy) { NavigationStack { PrivacyView() }.presentationBackground { Theme.background } }
     }
 
-    private func finish(needsDoctor: Bool) {
+    private func choose(_ uses: Bool) {
         isWorking = true
-        Task { await app.finishScreening(needsDoctor: needsDoctor) }
+        Task { await app.chooseHealth(uses) }
+    }
+}
+
+/// Every kind of data the app reads, each with its use. Keep this in step with HealthKitReader.
+struct HealthUses: View {
+    private let uses = [
+        ("figure.run", "Workouts, steps and distance", "Find your starting point, see finished runs and keep your longest run from growing too fast."),
+        ("bed.double", "Sleep", "Suggest an easier day after a short night."),
+        ("heart", "Resting heart rate and heart rate variability", "Notice when your body may need rest."),
+        ("lungs", "Fitness score (VO2 max)", "Show how your fitness changes over time."),
+        ("timer", "Exercise minutes", "Show how active your week was."),
+    ]
+
+    var body: some View {
+        Panel(spacing: 16) {
+            Text("What it reads, and why").font(.headline)
+            ForEach(uses, id: \.1) { symbol, name, use in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: symbol).foregroundStyle(Theme.gold).frame(width: 28).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).font(.subheadline.bold())
+                        Text(use).font(.subheadline).foregroundStyle(Theme.textSoft)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 }
 

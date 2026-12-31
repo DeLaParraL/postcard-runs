@@ -152,7 +152,7 @@ import Testing
         }
     }
     @Test func stayingActiveHasNoHardRuns() {
-        var profile = RunnerProfile(goal: .stayActive)
+        var profile = RunnerProfile(goal: .feelBetter)
         profile.stage = .build
         #expect(RunPlanner().next(profile, log: .init(), history: .init(), today: today).style == .easy)
     }

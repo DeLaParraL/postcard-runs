@@ -77,6 +77,7 @@ struct TodayView: View {
         case .none:
             EmptyView()
         }
+        if model.canReportRun { Button("I finished a run") { app.sheet = .runFeedback }.frame(minHeight: 44) }
         if let hint = model.stampHint { Text(hint).font(.subheadline).foregroundStyle(Theme.textSoft) }
         if model.canRunAnyway {
             Button("Run anyway") { Task { await app.runAnyway() } }.frame(minHeight: 44)

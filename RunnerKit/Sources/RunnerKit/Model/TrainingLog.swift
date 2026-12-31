@@ -45,7 +45,10 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     /// True from an answer that needs a doctor until the runner confirms they are cleared.
     public var needsDoctor = false
     public var finishedScreening = false
-    /// Nil in files saved before this question existed, so those files still open.
+    // Each of these is nil until answered, and in files saved before the question existed.
+    public var about: AboutRunner?
+    /// False when the runner chose to use the app without Apple Health.
+    public var usesHealth: Bool?
     public var choseStartingPoint: Bool?
 
     public init() {}

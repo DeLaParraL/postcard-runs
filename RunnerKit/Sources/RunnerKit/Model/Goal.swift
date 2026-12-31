@@ -1,25 +1,68 @@
 import Foundation
 
 public enum Goal: String, Codable, CaseIterable, Identifiable, Sendable {
-    case firstFiveK, getFitter, runFarther, stayActive
+    // Raw values are saved, so rename a case only by keeping its old value.
+    case comfortable, feelBetter = "stayActive"
+    case firstFiveK, tenK, halfMarathon, marathon
+    case getFitter, runFarther
+
+    public enum Group: String, CaseIterable, Identifiable, Sendable {
+        case gentle, distance, improve
+        public var id: String { rawValue }
+        public var name: String {
+            switch self {
+            case .gentle: "Feel good"
+            case .distance: "Train for a distance"
+            case .improve: "Improve"
+            }
+        }
+        public var goals: [Goal] { Goal.allCases.filter { $0.group == self } }
+    }
 
     public var id: String { rawValue }
 
+    public var group: Group {
+        switch self {
+        case .comfortable, .feelBetter: .gentle
+        case .firstFiveK, .tenK, .halfMarathon, .marathon: .distance
+        case .getFitter, .runFarther: .improve
+        }
+    }
+
     public var name: String {
         switch self {
+        case .comfortable: "Get comfortable with running"
+        case .feelBetter: "Feel better"
         case .firstFiveK: "Run my first 5K"
+        case .tenK: "Train for a 10K"
+        case .halfMarathon: "Train for a half marathon"
+        case .marathon: "Train for a marathon"
         case .getFitter: "Get fitter"
         case .runFarther: "Run farther"
-        case .stayActive: "Feel good and stay active"
         }
     }
 
     public var summary: String {
         switch self {
-        case .firstFiveK: "Build up to 5 km without stopping"
+        case .comfortable: "Build up to easy running, at your pace"
+        case .feelBetter: "Keep moving, with no distance to chase"
+        case .firstFiveK: "5 km, or 3.1 miles"
+        case .tenK: "10 km, or 6.2 miles"
+        case .halfMarathon: "21.1 km, or 13.1 miles"
+        case .marathon: "42.2 km, or 26.2 miles"
         case .getFitter: "Raise your fitness score over time"
         case .runFarther: "Go a little longer, safely"
-        case .stayActive: "Keep moving, no targets"
+        }
+    }
+
+    /// The race distance, for goals that have one.
+    public var kilometers: Double? {
+        switch self {
+        case .firstFiveK: 5
+        case .tenK: 10
+        case .halfMarathon: 21.0975
+        case .marathon: 42.195
+        default: nil
         }
     }
 }

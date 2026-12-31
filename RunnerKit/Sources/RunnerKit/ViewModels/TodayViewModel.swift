@@ -61,6 +61,12 @@ public final class TodayViewModel {
         }
     }
 
+    /// Without Apple Health the app can't see that a run happened, so the runner can say so.
+    public var canReportRun: Bool {
+        guard !isDone, state.log.entries[app.today]?.run != nil else { return false }
+        return !state.log.results.contains { $0.day == app.today }
+    }
+
     public var canRunAnyway: Bool { !isDone && app.guidance?.canChooseRun == true }
     public var asksHowYouFeel: Bool { !isDone && state.log.checkIns[app.today] == nil }
     public var asksAboutSleep: Bool {
@@ -159,7 +165,7 @@ public final class TodayViewModel {
                                explanation: short ? "Six hours or less makes a run feel harder." : "More than six hours, so sleep isn't holding you back.", isWarning: short))
         } else {
             list.append(Factor(name: "Sleep", value: signs.contains(.sleep) ? "Short" : "No data",
-                               explanation: "No sleep data was found. Wear your Watch to bed, or check that this app can read Sleep in the Health app.", isWarning: signs.contains(.sleep)))
+                               explanation: app.usesHealth ? "No sleep data was found. Wear your Watch to bed, or check that this app can read Sleep in the Health app." : "Apple Health isn't connected, so the app goes by what you tell it.", isWarning: signs.contains(.sleep)))
         }
         if let rate = history.restingHeartRate[today.adding(-1)] {
             if let usual = state.engine.recovery.usualRestingHeartRate(history, today: today) {
