@@ -384,7 +384,7 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         #expect(page.mainAction == .sendToWatch && page.canAskForRest && !page.offersGoldLesson)
         app.restToday()
         #expect(app.rewards.first == .stamp(filled: page.stampsFilled, source: .rest))
-        #expect(page.isResting && page.scene == .rest && page.doneText.contains("listening to your body") && page.offersGoldLesson)
+        #expect(page.isResting && page.doneText.contains("listening to your body") && page.offersGoldLesson)
         #expect(!page.canAskForRest && !page.canReportRun && page.plan.isEmpty && !page.asksAboutRest)
         #expect(services.snapshot?.title == "Resting today" && services.snapshot?.run == nil)
         app.finishLesson("sleep")
@@ -503,5 +503,53 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
     @Test func theSampleCollectionHasEveryKindOfStamp() {
         let page = PostcardsViewModel(app: SampleServices(.collector).makeApp())
         #expect(page.earned.contains { $0.id == "care-every-kind" } && page.earned.contains { $0.stamps.count == 5 })
+    }
+}
+
+@MainActor @Suite struct GreetingAndScore {
+    @Test func theGreetingFollowsTheClock() {
+        #expect((0..<24).map { TimeOfDay(hour: $0) } == Array(repeating: .night, count: 5) + Array(repeating: .sunrise, count: 7)
+            + Array(repeating: .day, count: 5) + Array(repeating: .sunset, count: 3) + Array(repeating: .night, count: 4))
+        #expect(TimeOfDay(hour: 11).greeting == "Good morning" && TimeOfDay(hour: 12).greeting == "Good afternoon" && TimeOfDay(hour: 17).greeting == "Good evening")
+    }
+    @Test func noGreetingAboveAWarning() async {
+        let app = SampleServices(.freshMorning).makeApp()
+        await app.refresh()
+        #expect(TodayViewModel(app: app).greeting(.day) == "Good afternoon")
+        await app.answer(.emergency)
+        #expect(TodayViewModel(app: app).greeting(.day) == nil)
+    }
+    @Test func theScoreComparesRunnersOnlyWithThemselves() async {
+        let services = SampleServices(.freshMorning), now = Day(Date())
+        var app = services.makeApp()
+        await app.refresh()
+        #expect(!VO2MaxViewModel(app: app).hasScore && VO2MaxViewModel(app: app).readings.isEmpty)
+        services.health.vo2Max = [70, 65, 60, 55, 20, 14, 8, 2, 2].enumerated().map { Reading(day: now.adding(-$1), value: $0 < 4 ? 30 : 34) }
+        app = services.makeApp()
+        await app.refresh()
+        let page = VO2MaxViewModel(app: app)
+        #expect(page.score == "34" && page.isImproving && page.status == "Up 4 since you started" && page.readings.count == 8)
+        #expect(page.line.map(\.value) == [30, 30, 30, 30, 34, 34, 34, 34] && page.chartRange.contains(30) && page.chartRange.contains(34))
+    }
+}
+
+@MainActor @Suite struct BuildingVO2Max {
+    @Test func theHardDayExplainsItself() async {
+        let app = SampleServices(.vo2Plan).makeApp()
+        await app.refresh()
+        let view = TodayViewModel(app: app), page = VO2MaxViewModel(app: app)
+        #expect(view.kicker == "VO2 max plan, week 6 of 12" && view.title == "Strong repeats for 36 minutes", "\(view.kicker) \(view.title)")
+        #expect(view.planSteps == ["Warm up with a 5 minute walk", "Run 5 min", "3 times: faster 3 min, walk 3 min", "Faster 3 min"], "\(view.planSteps)")
+        #expect(page.weeks.first(where: \.isNow)?.id == 6 && page.weeks.filter(\.isDone).count == 5)
+        #expect(page.isImproving && page.isMyGoal && page.lessons.count == 3 && page.minutesThisWeek != nil)
+        #expect(PlanViewModel(app: app).weeks == page.weeks)
+    }
+    @Test func beginnersAreToldTheyAreAlreadyBuildingIt() async {
+        let app = SampleServices(.freshMorning).makeApp()
+        await app.refresh()
+        let page = VO2MaxViewModel(app: app)
+        #expect(page.now.contains("already") && !page.isMyGoal && !page.weeks.contains { $0.isNow || $0.isDone })
+        app.choose(.getFitter)
+        #expect(page.isMyGoal && TodayViewModel(app: app).kicker == "Building your VO2 max")
     }
 }

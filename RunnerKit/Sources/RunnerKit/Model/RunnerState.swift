@@ -69,6 +69,11 @@ public struct RunnerState: Sendable {
             if step.isFull { profile.raceWeek += 1 }
             profile.raceWeekStarted = today.adding(1)
         }
+        if entry?.movesPlanForward == true, result.finishedEveryPart, let step = result.run.fitness, step.isHard {
+            // A very hard session still needs its week of recovery, but the same week comes again.
+            profile.fitnessWeek = feeling == .veryHard ? step.week : step.week + 1
+            profile.lastHardRun = feeling == .veryHard ? profile.lastHardRun : today
+        }
         if entry?.movesPlanForward == true, result.finishedEveryPart, profile.stage == .runWalk {
             profile.planPosition += 1
             if profile.planPosition >= RunPlanner.runWalkPlan.count {

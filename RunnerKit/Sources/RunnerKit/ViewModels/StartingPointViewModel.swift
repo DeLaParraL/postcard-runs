@@ -68,7 +68,7 @@ public final class StartingPointViewModel {
             facts.append(Fact(name: "Resting heart rate", value: "\(Int(usual.rounded()))", note: "Your usual"))
         }
         if let latest = history.vo2Max.max(by: { $0.day < $1.day }) {
-            facts.append(Fact(name: "Fitness score", value: "\(Int(latest.value.rounded()))", note: "VO2 max estimate"))
+            facts.append(Fact(name: "VO2 max", value: "\(Int(latest.value.rounded()))", note: "Your Watch's estimate"))
         }
         return facts
     }

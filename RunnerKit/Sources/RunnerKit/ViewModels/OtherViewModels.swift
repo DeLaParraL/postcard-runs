@@ -30,9 +30,6 @@ public final class ProgressViewModel {
         weeks.isEmpty ? "No runs yet" : "Longest run in minutes by week: " + weeks.map { "\(Int($0.longestMinutes))" }.joined(separator: ", ")
     }
 
-    private var trend: FitnessTrend { FitnessTrend(readings: app.state.history.vo2Max, today: app.today, settings: app.state.engine.settings) }
-    public var fitnessScore: String { trend.headline }
-    public var fitnessExplanation: String { trend.explanation }
     public var stage: Stage { app.state.profile.stage }
     public var runsFinished: Int { DayContext(today: app.today, profile: app.state.profile, log: app.state.log, history: app.state.history).runDays.count }
     public var goalName: String { app.state.profile.goal?.name ?? "" }

@@ -5,16 +5,24 @@ import SwiftUI
 struct TodayView: View {
     let app: AppModel
     @State private var model: TodayViewModel
+    @State private var vo2Max: VO2MaxViewModel
     @State private var showsWhy = false
     @State private var showsSettings = false
     @State private var dimming = 0.0
+    @State private var time = TodayView.currentTime
+    @Environment(\.scenePhase) private var scenePhase
+    /// The launch argument "-time day" picks the time of day, for screenshots.
+    private static var currentTime: TimeOfDay { TimeOfDay(rawValue: UserDefaults.standard.string(forKey: "time") ?? "") ?? TimeOfDay(.now) }
     /// The launch argument "-page plan" opens the plan, for screenshots.
     @State private var showsPlan = UserDefaults.standard.string(forKey: "page") == "plan"
+    /// The launch argument "-page vo2" opens the VO2 max page, for screenshots.
+    @State private var showsVO2Max = UserDefaults.standard.string(forKey: "page") == "vo2"
     @State private var showsFuel = UserDefaults.standard.string(forKey: "page") == "fuel"
 
     init(app: AppModel) {
         self.app = app
         _model = State(initialValue: TodayViewModel(app: app))
+        _vo2Max = State(initialValue: VO2MaxViewModel(app: app))
     }
 
     var body: some View {
@@ -26,6 +34,7 @@ struct TodayView: View {
                 } else {
                     guidance
                     questions
+                    TapRow(symbol: "lungs.fill", tint: Theme.teal, text: vo2Max.todayLine, link: "See how to build it") { showsVO2Max = true }
                     if model.showsNumbers { numbers }
                     stamps
                     goal
@@ -38,7 +47,7 @@ struct TodayView: View {
         // The launch argument "-scroll bottom" shows the end of the page, for screenshots.
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
         #endif
-        .background { SceneBackground(name: model.scene.rawValue, dimming: dimming) }
+        .background { SceneBackground(name: time.scene, dimming: dimming).animation(.easeInOut(duration: 1), value: time) }
         // Darkens the scene as text scrolls up over it.
         .onScrollGeometryChange(for: Double.self) { min(max(($0.contentOffset.y + $0.contentInsets.top) / 260, 0), 0.9) } action: { dimming = $1 }
         .overlay(alignment: .topTrailing) {
@@ -49,34 +58,31 @@ struct TodayView: View {
                 .padding(.trailing, 16)
         }
         .refreshable { await app.refresh() }
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in time = Self.currentTime }
+        .onChange(of: scenePhase) { if scenePhase == .active { time = Self.currentTime } }
         .sheet(isPresented: $showsWhy) { WhyView(model: model).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsPlan) { PlanView(app: app).presentationBackground { Theme.background } }
+        .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsFuel) { if let fuel = model.fuel { FuelView(guide: fuel).presentationBackground { Theme.background } } }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app).presentationBackground { Theme.background } }
     }
 
     @ViewBuilder private var guidance: some View {
+        if let greeting = model.greeting(time) {
+            Text(greeting).font(.headline(34, relativeTo: .title)).foregroundStyle(.white)
+                .shadow(color: Theme.night.opacity(0.9), radius: 8, y: 1)
+                .accessibilityAddTraits(.isHeader)
+        }
         Text(model.kicker)
             .font(.headline(21, relativeTo: .title3)).foregroundStyle(Theme.gold)
             .padding(.horizontal, 13).padding(.vertical, 4)
             .background(Theme.night.opacity(0.78), in: .capsule)
         Headline(model.title, size: 60)
-        Button { showsWhy = true } label: {
-            (Text(model.reason).foregroundStyle(Theme.textSoft) + Text(" ") + Text("See why").foregroundStyle(Theme.teal).bold())
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
-        }
-        .buttonStyle(.plain)
+        TapRow(text: model.reason, link: "See why") { showsWhy = true }
         if let note = model.doctorNote { Panel { Text(note) } }
         if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
         if let fuel = model.fuel {
-            Button { showsFuel = true } label: {
-                Label { (Text(fuel.line) + Text(" ") + Text("Fuel guide").foregroundStyle(Theme.teal).bold()).multilineTextAlignment(.leading) } icon: {
-                    Image(systemName: "fork.knife").foregroundStyle(Theme.gold)
-                }
-                .font(.subheadline).foregroundStyle(Theme.textSoft).frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
+            TapRow(symbol: "fork.knife", text: fuel.line, link: "Fuel guide") { showsFuel = true }
         }
         if model.showsDone {
             Panel {
@@ -89,7 +95,7 @@ struct TodayView: View {
                 Label("Refuel", systemImage: "fork.knife").font(.subheadline.bold()).foregroundStyle(Theme.gold)
                 Text(tip.title).font(.headline)
                 Text(tip.text).foregroundStyle(Theme.textSoft)
-                Button("Learn more about refueling") { app.sheet = .lesson(id: "refuel") }.frame(minHeight: 44)
+                Button("Learn more about refueling") { app.sheet = .lesson(id: "refuel") }.buttonStyle(.pill)
             }
         }
         if let note = model.longRunNote {
@@ -118,24 +124,23 @@ struct TodayView: View {
             Panel(spacing: 12) {
                 Text("That's three rest days or more in a row").font(.headline)
                 Text("That's okay. If you're in pain or feel unwell, tell the app and your plan will adjust.").foregroundStyle(Theme.textSoft)
-                Button("Something's wrong") { app.sheet = .checkIn }.frame(minHeight: 44)
-                Button("I'm feeling discouraged") { app.openSupport() }.frame(minHeight: 44)
+                Button("Something's wrong") { app.sheet = .checkIn }.buttonStyle(.pill)
+                Button("I'm feeling discouraged") { app.openSupport() }.buttonStyle(.pill)
             }
         }
         if let message = model.supportMessage {
             Panel(spacing: 12) {
                 Text(message)
-                HStack(spacing: 20) {
-                    Button("Tell me more") { app.openSupport() }.bold()
-                    Button("Not now") { app.dismissSupport() }.foregroundStyle(Theme.textSoft)
+                PillPair {
+                    Button("Tell me more") { app.openSupport() }
+                    Button("Not now") { app.dismissSupport() }
                 }
-                .frame(minHeight: 44)
             }
         }
-        if model.canReportRun { Button("I finished a run") { app.sheet = .runFeedback }.frame(minHeight: 44) }
+        if model.canReportRun { Button("I finished a run") { app.sheet = .runFeedback }.buttonStyle(.second) }
         if let hint = model.stampHint { Text(hint).font(.subheadline).foregroundStyle(Theme.textSoft) }
         if model.canRunAnyway {
-            Button("Run anyway") { Task { await app.runAnyway() } }.frame(minHeight: 44)
+            Button("Run anyway") { Task { await app.runAnyway() } }.buttonStyle(.pill)
         }
     }
 
@@ -162,7 +167,7 @@ struct TodayView: View {
 
     private func small(_ title: String, action: @escaping @MainActor () async -> Void) -> some View {
         Button { Task { await action() } } label: { Text(title).font(.subheadline.bold()).frame(maxWidth: .infinity, minHeight: 32) }
-            .buttonStyle(.bordered)
+            .buttonStyle(.pill)
     }
 
     private var numbers: some View {
@@ -175,11 +180,10 @@ struct TodayView: View {
                 Panel {
                     Text("New here: your numbers").font(.headline)
                     Text("You can now run 30 minutes, so today shows what is behind the plan.").foregroundStyle(Theme.textSoft)
-                    HStack(spacing: 20) {
+                    PillPair {
                         Button("Got it") { app.dismissNumbersNote() }
                         Button("Keep it simple instead") { app.setDetail(.simple) }
                     }
-                    .frame(minHeight: 44)
                 }
             }
         }
@@ -228,10 +232,10 @@ struct TodayView: View {
             HStack {
                 Text(model.goalName).font(.headline)
                 Spacer()
-                Button("Change") { showsSettings = true }.frame(minHeight: 44)
+                Button("Change") { showsSettings = true }.buttonStyle(.pill)
             }
             GoalBar(goal: model.goal)
-            Button("See my plan") { showsPlan = true }.frame(minHeight: 44)
+            Button("See my plan") { showsPlan = true }.buttonStyle(.pill)
         }
     }
 }

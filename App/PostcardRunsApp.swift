@@ -108,6 +108,8 @@ final class AppSetup {
                 while !app.rewards.isEmpty { app.dismissReward() }
             case "support": app.openSupport()
             case "refuelLesson": app.sheet = .lesson(id: "refuel")
+            case "vo2Lesson": app.sheet = .lesson(id: "vo2-max")
+            case "buildLesson": app.sheet = .lesson(id: "build-vo2-max")
             case "feedback", "stamp":
                 sample?.recordRun(minutes: 30)
                 await app.refresh()

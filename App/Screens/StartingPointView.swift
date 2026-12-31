@@ -20,7 +20,7 @@ struct StartingPointGate: View {
                         isTrying = false
                     }
                 }.buttonStyle(.main)
-                Button("Start from the beginning") { app.beginWithoutHealth() }.frame(maxWidth: .infinity, minHeight: 48)
+                Button("Start from the beginning") { app.beginWithoutHealth() }.buttonStyle(.second)
             }
             .padding(20)
             .frame(maxHeight: .infinity)
@@ -70,7 +70,7 @@ struct StartingPointView: View {
             .padding(20)
         }
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
-        .background { SceneBackground(name: "scene-morning", dimming: 0.8) }
+        .background { SceneBackground(name: "scene-sunrise", dimming: 0.8) }
         .sheet(isPresented: $picksGoal) {
             ScrollView {
                 GoalList(current: model.currentGoal) {
@@ -84,7 +84,7 @@ struct StartingPointView: View {
     }
 
     private func other(_ title: String, _ choice: StartingPoint.Choice) -> some View {
-        Button(title) { model.begin(choice) }.frame(maxWidth: .infinity, minHeight: 48)
+        Button(title) { model.begin(choice) }.buttonStyle(.second)
     }
 
     /// Postcards for past firsts, dealt out one after another.
@@ -132,7 +132,7 @@ struct StartingPointView: View {
         Panel {
             Text(model.goalName).font(.headline)
             GoalBar(goal: model.goal)
-            if model.hasReachedGoal { Button("Pick your next goal") { picksGoal = true }.frame(minHeight: 44) }
+            if model.hasReachedGoal { Button("Pick your next goal") { picksGoal = true }.buttonStyle(.pill) }
         }
     }
 }

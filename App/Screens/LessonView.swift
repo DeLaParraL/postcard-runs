@@ -79,6 +79,22 @@ struct LessonFigure: View {
                     base.addLine(to: CGPoint(x: size.width, y: size.height * 0.5))
                     context.stroke(base, with: .color(Theme.dash), style: StrokeStyle(lineWidth: 1.5, dash: [4, 5]))
                     context.stroke(path([(0.02, 0.5), (0.35, 0.5), (0.52, 0.88), (0.82, 0.18), (0.98, 0.22)]), with: .color(Theme.teal), style: line)
+                case .biggerEngine:
+                    // Two engines, one above the other. The same pace fills less of the bigger one.
+                    for (top, width) in [(0.08, 0.62), (0.58, 0.98)] {
+                        let engine = CGRect(x: 0, y: top * size.height, width: width * size.width, height: size.height * 0.34)
+                        let pace = CGRect(x: 0, y: engine.minY, width: 0.46 * size.width, height: engine.height)
+                        context.fill(Path(roundedRect: engine, cornerRadius: 12), with: .color(Theme.teal.opacity(0.35)))
+                        context.stroke(Path(roundedRect: engine, cornerRadius: 12), with: .color(Theme.teal), lineWidth: 2)
+                        context.fill(Path(roundedRect: pace, cornerRadius: 12), with: .color(Theme.gold))
+                    }
+                case .easyAndHard:
+                    // A week: one tall day, two low ones.
+                    for (day, height) in [0.0, 0.92, 0, 0.4, 0, 0.5, 0].enumerated() {
+                        let slot = size.width / 7, tall = max(height, 0.05) * size.height
+                        let bar = CGRect(x: slot * Double(day) + slot * 0.16, y: size.height - tall, width: slot * 0.68, height: tall)
+                        context.fill(Path(roundedRect: bar, cornerRadius: 7), with: .color(height > 0.8 ? Theme.pink : height > 0 ? Theme.teal : Theme.dash))
+                    }
                 }
             }
             .frame(height: 130)
@@ -92,6 +108,8 @@ struct LessonFigure: View {
     private var captions: [(String, Color)] {
         switch figure {
         case .walkBreaks: [("No breaks: effort climbs until you stop", Theme.softPink), ("With walks: effort settles and you keep going", Theme.teal)]
+        case .biggerEngine: [("Your usual pace", Theme.gold), ("Your engine, before and after training", Theme.teal)]
+        case .easyAndHard: [("One hard day", Theme.pink), ("Easy runs", Theme.teal), ("Rest or a walk", Theme.dash)]
         case .recovery: [("After a run you dip, then recover a little stronger", Theme.teal), ("Where you started", Theme.dash)]
         }
     }

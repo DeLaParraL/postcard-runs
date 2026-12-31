@@ -37,15 +37,23 @@ public struct RunPlanner: Sendable {
         RaceCoach(profile: profile, log: log, history: history, today: today, settings: settings)
     }
 
+    public func fitness(_ day: DayContext) -> FitnessCoach { FitnessCoach(day: day, settings: settings) }
+
     public func runsPerWeek(_ profile: RunnerProfile, log: TrainingLog, history: HealthHistory, today: Day) -> Int {
         let coach = coach(profile, log: log, history: history, today: today)
         if let plan = coach.activePlan, !coach.isFinished { return plan.runsPerWeek }
+        let context = DayContext(today: today, profile: profile, log: log, history: history)
+        if fitness(context).isActive { return log.moreRecovery == true ? 2 : 3 }
         return settings.runsPerWeek(in: profile.stage) - (log.moreRecovery == true ? 1 : 0)
     }
 
     public func next(_ profile: RunnerProfile, log: TrainingLog, history: HealthHistory, today: Day) -> PlannedRun {
         let coach = coach(profile, log: log, history: history, today: today)
         if profile.stage > .runWalk, let run = coach.next() { return run }
+        let fitness = fitness(DayContext(today: today, profile: profile, log: log, history: history))
+        if fitness.isActive {
+            return fitness.next(limit: limit(log: log, history: history, today: today), usual: easyMinutes(log: log, history: history, today: today))
+        }
         switch profile.stage {
         case .runWalk:
             return Self.runWalkPlan[min(max(profile.planPosition, 0), Self.runWalkPlan.count - 1)]
@@ -69,6 +77,10 @@ public struct RunPlanner: Sendable {
             guard profile.stage == .runWalk else { return Self.easy(25) }
             return Self.runWalkPlan[max(0, profile.planPosition - 1 - settings.stepBackSessions)]
         }
+        // The hard session waits for a better day.
+        if profile.goal == .getFitter, profile.stage == .build {
+            return Self.easy(min(settings.planEasyMinutes, limit(log: log, history: history, today: today)))
+        }
         // A repeat day exists to ease off, so it never repeats a faster or longer run.
         if let last = log.results.last?.run, !last.style.isHard { return last }
         return profile.stage == .runWalk
@@ -82,13 +94,8 @@ public struct RunPlanner: Sendable {
             return RunningRecord(log: log, history: history).hasRunFiveK ? nil : longer(log: log, history: history, today: today)
         case .runFarther, .tenK, .halfMarathon, .marathon:
             return longer(log: log, history: history, today: today)
-        case .getFitter:
-            return PlannedRun(name: "Faster run", style: .faster, blocks: [
-                Block([Segment(.run, 9)]),
-                Block([Segment(.quick, 1), Segment(.run, 2)], times: 6),
-                Block([Segment(.run, 3)]),
-            ])
-        case .comfortable, .feelBetter, nil:
+        // The VO2 max plan has its own runs.
+        case .getFitter, .comfortable, .feelBetter, nil:
             return nil
         }
     }

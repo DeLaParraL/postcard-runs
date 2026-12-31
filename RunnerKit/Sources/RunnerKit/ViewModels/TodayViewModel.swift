@@ -4,7 +4,6 @@ import Observation
 /// Turns the runner's state into exactly what the Today screen shows. It makes no health decisions.
 @MainActor @Observable
 public final class TodayViewModel {
-    public enum Scene: String, Sendable { case run = "scene-run", rest = "scene-rest", morning = "scene-morning" }
     public enum MainAction: Equatable, Sendable { case sendToWatch, rest, startLesson, confirmDoctor, none }
 
     public struct Number: Identifiable, Equatable, Sendable {
@@ -34,20 +33,18 @@ public final class TodayViewModel {
     public var kicker: String { isResting ? "Good call" : stepLabel ?? Wording.kicker(activity) }
     /// Names the shorter plan on its own run days, such as "10K plan, toward your marathon".
     private var stepLabel: String? {
+        if case .run(let run) = activity, !isDone, state.profile.goal == .getFitter {
+            guard let step = run.fitness else { return "Building your VO2 max" }
+            return step.week < VO2MaxPlan.weeks.count ? "VO2 max plan, week \(step.week + 1) of \(VO2MaxPlan.weeks.count)" : "Keeping your VO2 max up"
+        }
         guard case .run(let run) = activity, !isDone, let plan = run.race?.plan, let goal = state.profile.goal, plan != goal else { return nil }
         return "\(plan.shortName.prefix(1).uppercased())\(plan.shortName.dropFirst()) plan, toward your \(goal.shortName)"
     }
     public var title: String { isResting ? "Resting today" : Wording.title(activity) }
     public var reason: String { isResting ? "Your plan will be here when you're ready." : app.guidance?.reason ?? "" }
 
-    public var scene: Scene {
-        if isResting { return .rest }
-        return switch activity {
-        case .rest, .getHelp, .seeDoctor: .rest
-        case .walk, .strength: .morning
-        case .run, .done: .run
-        }
-    }
+    /// No cheerful greeting above a health warning.
+    public func greeting(_ time: TimeOfDay) -> String? { isPaused || isLoading ? nil : time.greeting }
 
     public var plan: [Segment] {
         guard case .run(let run) = activity, !isDone else { return [] }

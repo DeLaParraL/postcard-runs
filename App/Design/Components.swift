@@ -28,6 +28,68 @@ struct SecondButtonStyle: ButtonStyle {
     }
 }
 
+/// A smaller choice inside a panel or below the main buttons. The filled shape is what says "tap me".
+struct PillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.bold())
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18).padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(.white.opacity(configuration.isPressed ? 0.28 : 0.16), in: .capsule)
+            .overlay { Capsule().strokeBorder(.white.opacity(0.28)) }
+            .contentShape(.capsule)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+    }
+}
+
+extension ButtonStyle where Self == PillButtonStyle {
+    static var pill: PillButtonStyle { PillButtonStyle() }
+}
+
+/// Two small choices side by side, or stacked when the text is large.
+struct PillPair<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { content }
+            VStack(alignment: .leading, spacing: 10) { content }
+        }
+        .buttonStyle(.pill)
+    }
+}
+
+/// Text that opens a page, in a bubble with an arrow.
+struct TapRow: View {
+    var symbol: String?
+    var tint: Color = Theme.gold
+    let text: String
+    let link: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                if let symbol { Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true) }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(text).foregroundStyle(.white)
+                    Text(link).font(.subheadline.bold()).foregroundStyle(Theme.teal)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.subheadline.bold()).foregroundStyle(Theme.teal).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(Color(red: 0.227, green: 0.11, blue: 0.384).opacity(0.78), in: .rect(cornerRadius: 20))
+            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(.white.opacity(0.18)) }
+            .contentShape(.rect(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 extension ButtonStyle where Self == SecondButtonStyle {
     static var second: SecondButtonStyle { SecondButtonStyle() }
 }

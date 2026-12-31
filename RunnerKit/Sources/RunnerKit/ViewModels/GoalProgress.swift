@@ -59,8 +59,13 @@ public struct GoalProgress: Equatable, Sendable {
             }
         case .getFitter:
             let trend = FitnessTrend(readings: state.history.vo2Max, today: today, settings: state.engine.settings)
-            line = trend == .noReadings ? "Fitness score: a few more outdoor runs needed" : "Fitness score: \(trend.headline)"
-            if case .improving(_, let gain) = trend { next = "Up about \(Int(gain.rounded())) points since you started" }
+            line = trend == .noReadings ? "VO2 max: a few more outdoor runs needed" : "VO2 max: \(trend.headline)"
+            let coach = state.engine.planner.fitness(DayContext(today: today, profile: state.profile, log: state.log, history: state.history))
+            if coach.isActive {
+                let week = coach.currentWeek
+                next = week < VO2MaxPlan.weeks.count ? "Week \(week + 1) of \(VO2MaxPlan.weeks.count)" : "12 weeks done. Now keeping it up"
+                fraction = min(Double(week) / Double(VO2MaxPlan.weeks.count), 1)
+            } else if case .improving(_, let gain) = trend { next = "Up about \(Int(gain.rounded())) points since you started" }
         case .runFarther:
             let farthest = state.history.workouts.filter { $0.kind == .run }.compactMap(\.kilometers).max() ?? 0
             guard farthest > 0 else { (line, fraction) = ("Your first outdoor run sets the starting point", 0); return }

@@ -30,10 +30,10 @@ struct SettingsView: View {
                         Text("Apple Health").font(.headline)
                         if app.usesHealth {
                             Text("To change what this app can read, open the Health app, tap your picture, then Apps.").font(.subheadline).foregroundStyle(Theme.textSoft)
-                            Button("Stop using Apple Health") { Task { await app.chooseHealth(false) } }.frame(minHeight: 44)
+                            Button("Stop using Apple Health") { Task { await app.chooseHealth(false) } }.buttonStyle(.pill)
                         } else {
                             Text("Not connected. Your plan uses what you tell the app.").font(.subheadline).foregroundStyle(Theme.textSoft)
-                            Button("See what connecting does") { showsHealth = true }.frame(minHeight: 44)
+                            Button("See what connecting does") { showsHealth = true }.buttonStyle(.pill)
                         }
                     }
                     row("About you", value: "Age, sex or gender, and recovery") { AboutEditor(app: app) }
@@ -121,7 +121,7 @@ struct HowItWorksView: View {
                 TextSection(title: "Your starting point", text: "The app looks at runs from the past year and finds the longest stretch without walking in each. Your best stretch in the past six weeks sets where you begin, and a break of two weeks or more starts you easier. Your sleep, heart rate and fitness score never decide it. Past firsts earn their postcards, but not daily stamps.")
                 TextSection(title: "Building up", text: "New runners start with short runs and walks, based on the NHS Couch to 5K plan, with a day between runs. Once you can run 30 minutes, no run is more than 10 percent longer than your longest in the past 30 days.")
                 TextSection(title: "Longest run", text: "This is the longest part without walking, from a plan you told us you finished or from your Watch. For Watch runs, a minute with at least 140 steps counts as running. That is an estimate, so a very short stop may be missed or a slow jog may count as walking.")
-                TextSection(title: "Fitness score", text: "This is Apple's estimate of VO2 max from your Watch. It is an estimate, not a lab test. The app compares your last 28 days with your first 28 and says it is improving only when the change is bigger than your normal wobble.")
+                TextSection(title: "VO2 max", text: "This is Apple's estimate of VO2 max from your Watch. It is an estimate, not a lab test. The app compares your last 28 days with your first 28 and says it is improving only when the change is bigger than your normal wobble.")
                 TextSection(title: "Your data", text: "Health readings are read when you open the app. The only thing it keeps from them is the longest stretch in each past run, on this iPhone. Your answers and run results stay on this iPhone. Goals, stamps, postcards and lessons can sync through your own iCloud.")
                 TextSection(title: "Not medical advice", text: "This app doesn't diagnose or treat anything, and it can't tell whether exercise is safe for you. Check with a doctor before making health decisions, and stop if something hurts or feels wrong.")
             }

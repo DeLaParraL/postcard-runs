@@ -2,7 +2,7 @@ import Foundation
 
 public struct Lesson: Identifiable, Hashable, Sendable {
     public enum Moment: Hashable, Sendable { case afterRun, rest, walk, strength, numbers, welcomeBack }
-    public enum Figure: Hashable, Sendable { case walkBreaks, recovery }
+    public enum Figure: Hashable, Sendable { case walkBreaks, recovery, biggerEngine, easyAndHard }
 
     public struct Question: Hashable, Sendable {
         public var prompt: String
@@ -66,11 +66,29 @@ public enum LessonLibrary {
                                ifWrong: "People differ a lot, so a friend's number can't tell you much. Try the other one.",
                                ifRight: "That's it. Your own usual is the only fair comparison."),
                moments: [.rest, .numbers], art: "card-city-teal"),
-        Lesson(id: "fitness-score", title: "What the fitness score means", summary: "VO2 max in plain words",
-               paragraphs: ["Your fitness score is an estimate of VO2 max: how much oxygen your body can use when it works its hardest.",
-                            "Your Watch estimates it from outdoor walks and runs. It wobbles from one run to the next, so one reading means little.",
+        Lesson(id: "vo2-max", title: "Meet your engine", summary: "What VO2 max is and why it matters",
+               paragraphs: ["VO2 max is the most oxygen your body can use when it works its hardest. Think of it as the size of your engine.",
+                            "Each breath brings in oxygen, your heart pumps it around, and your muscles use it. In healthy people, the heart's pumping is usually what sets the limit.",
+                            "With a bigger engine, the same pace uses a smaller share of it. That is why a run that once felt hard starts to feel easy.",
+                            "Fitter people also tend to have healthier hearts and live longer. Those studies show a link. They can't promise that raising your own number adds years."],
+               question: .init(prompt: "Your VO2 max goes up. How does your usual pace feel?", answers: ["Easier", "Harder"], correct: 0,
+                               ifWrong: "A bigger engine works less hard at the same speed. Try the other one.",
+                               ifRight: "That's it. The same run takes a smaller share of what you have."),
+               moments: [.afterRun, .numbers], figure: .biggerEngine, art: "card-pier"),
+        Lesson(id: "build-vo2-max", title: "How to grow your engine", summary: "Mostly easy, a little hard",
+               paragraphs: ["Easy running does most of the work. Across 28 studies, steady training raised VO2 max by about 5 points compared with no training.",
+                            "Hard repeats add a little more. You run strongly for a few minutes, walk to recover, and go again. The best-known session is four repeats of four minutes.",
+                            "Strong means a 7 or 8 out of 10. You can say a few words, but not a sentence, and you finish feeling you could do one more.",
+                            "One hard day a week is plenty at first, and only once you have a base of easy running. Give it 8 to 12 weeks before you expect a change. Some people respond sooner than others."],
+               question: .init(prompt: "What should most of your running feel like?", answers: ["Easy enough to talk", "As hard as I can go"], correct: 0,
+                               ifWrong: "Going hard every time leaves no room to recover. Try the other one.",
+                               ifRight: "That's it. Easy miles build the engine, and one hard day gives it a push."),
+               moments: [.afterRun, .rest], figure: .easyAndHard, art: "card-beach-gold"),
+        Lesson(id: "fitness-score", title: "Reading your VO2 max", summary: "Why the number wobbles",
+               paragraphs: ["The number in this app is an estimate. Your true VO2 max can only be measured in a lab, with a mask and a hard test.",
+                            "Your Watch estimates it from outdoor walks and runs. It is typically off by about 5 points either way, so one reading means little and comparing with a friend means even less.",
                             "Real change usually takes a couple of months to show. Until then, how long you can run is the better sign."],
-               question: .init(prompt: "Your score drops by one after a run. What does it mean?", answers: ["Probably just wobble", "I am getting less fit"], correct: 0,
+               question: .init(prompt: "Your VO2 max drops by one after a run. What does it mean?", answers: ["Probably just wobble", "I am getting less fit"], correct: 0,
                                ifWrong: "One reading can't tell you that. Small jumps up and down are normal. Try the other one.",
                                ifRight: "That's it. Look at the direction over months, not days."),
                moments: [.afterRun, .numbers], art: "card-pier"),

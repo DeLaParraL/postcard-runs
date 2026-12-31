@@ -24,7 +24,7 @@ struct GoalList: View {
         case .tenK: "flag.2.crossed"
         case .halfMarathon: "medal"
         case .marathon: "trophy"
-        case .getFitter: "heart"
+        case .getFitter: "lungs"
         case .runFarther: "chart.line.uptrend.xyaxis"
         }
     }
@@ -146,13 +146,13 @@ struct ScreeningView: View {
                 Headline("Before your first run")
                 Panel(spacing: 14) {
                     Text("Does any of this fit you?").font(.headline)
-                    ForEach(["Heart, metabolic or kidney disease, including diabetes", "Chest pain, fainting or unusual breathlessness, at rest or when active", "Pregnant, or gave birth recently"], id: \.self) { item in
+                    ForEach(["Heart disease, a heart rhythm problem, diabetes or kidney disease", "Chest pain, fainting or unusual breathlessness, at rest or when active", "Pregnant, or gave birth recently"], id: \.self) { item in
                         Label(item, systemImage: "circle.fill").labelStyle(BulletStyle())
                     }
                     Text("Your answer stays on this iPhone.").font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
                 Button("None of these fit me") { app.finishScreening(needsDoctor: false) }.buttonStyle(.main)
-                Button("One or more fit me") { app.finishScreening(needsDoctor: true) }.frame(maxWidth: .infinity, minHeight: 48)
+                Button("One or more fit me") { app.finishScreening(needsDoctor: true) }.buttonStyle(.second)
             }
             .padding(20)
         }
@@ -178,12 +178,12 @@ struct HealthChoiceView: View {
                     ForEach(["Your health readings stay on this iPhone.", "They are never sold, shared or used for ads.", "You can stop sharing at any time."], id: \.self) { item in
                         Label(item, systemImage: "circle.fill").labelStyle(BulletStyle())
                     }
-                    Button("Read the privacy policy") { showsPrivacy = true }.frame(minHeight: 44)
+                    Button("Read the privacy policy") { showsPrivacy = true }.buttonStyle(.pill)
                 }
                 Text("Next, Apple will ask which kinds of data you want to share. You can turn on all, some or none.")
                     .font(.subheadline).foregroundStyle(Theme.textSoft)
                 Button("Continue") { choose(true) }.buttonStyle(.main)
-                Button("Use the app without Apple Health") { choose(false) }.frame(maxWidth: .infinity, minHeight: 48)
+                Button("Use the app without Apple Health") { choose(false) }.buttonStyle(.second)
                 Text("Without it you still get a plan, lessons, stamps and postcards. You'll tell the app how you slept and when you finish a run.")
                     .font(.subheadline).foregroundStyle(Theme.textSoft)
             }
@@ -209,7 +209,7 @@ struct HealthUses: View {
         ("figure.run", "Workouts, steps and distance", "Find your starting point, see finished runs and keep your longest run from growing too fast."),
         ("bed.double", "Sleep", "Suggest an easier day after a short night."),
         ("heart", "Resting heart rate and heart rate variability", "Notice when your body may need rest."),
-        ("lungs", "Fitness score (VO2 max)", "Show how your fitness changes over time."),
+        ("lungs", "VO2 max", "Show how your fitness changes over time."),
         ("timer", "Exercise minutes", "Show how active your week was."),
     ]
 

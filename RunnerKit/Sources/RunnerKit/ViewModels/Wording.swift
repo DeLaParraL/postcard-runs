@@ -49,8 +49,9 @@ enum Wording {
     }
 
     private static func verb(_ run: PlannedRun) -> String {
+        if run.style == .faster { return "Strong repeats" }
         if run.hasWalkBreaks { return "Run and walk" }
-        return switch run.style { case .easy: "Run easy"; case .faster: "Run with fast bursts"; case .longer: run.race == nil ? "Run a little longer" : "Run long" }
+        return switch run.style { case .easy: "Run easy"; case .faster: "Strong repeats"; case .longer: run.race == nil && run.fitness == nil ? "Run a little longer" : "Run long" }
     }
 
     static func minutes(_ value: Double) -> String {

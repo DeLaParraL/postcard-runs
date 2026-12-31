@@ -37,7 +37,7 @@ public enum Goal: String, Codable, CaseIterable, Identifiable, Sendable {
         case .tenK: "Train for a 10K"
         case .halfMarathon: "Train for a half marathon"
         case .marathon: "Train for a marathon"
-        case .getFitter: "Get fitter"
+        case .getFitter: "Build my VO2 max"
         case .runFarther: "Run farther"
         }
     }
@@ -50,7 +50,7 @@ public enum Goal: String, Codable, CaseIterable, Identifiable, Sendable {
         case .tenK: "10 km, or 6.2 miles"
         case .halfMarathon: "21.1 km, or 13.1 miles. New runners build up with a 10K first"
         case .marathon: "42.2 km, or 26.2 miles. Most people build up with shorter plans first"
-        case .getFitter: "Raise your fitness score over time"
+        case .getFitter: "Grow your engine with a 12-week plan"
         case .runFarther: "Go a little longer, safely"
         }
     }

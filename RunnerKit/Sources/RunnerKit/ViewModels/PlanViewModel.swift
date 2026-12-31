@@ -41,8 +41,8 @@ public final class PlanViewModel {
     }
     public struct WeekRow: Identifiable, Equatable, Sendable {
         public var id: Int
-        public var long: String
-        public var others: String
+        public var title: String
+        public var detail: String
         public var note: String?
         public var isNow: Bool
         public var isDone: Bool
@@ -66,6 +66,8 @@ public final class PlanViewModel {
             return "The \(plan.goal.shortName) plan itself is \(plan.weeks.count) weeks, with \(plan.runsPerWeek) runs a week. The longest training run is \(GoalProgress.kilometers(plan.longestTraining)). Every training run is easy, and walking is always allowed."
         case .comfortable, .feelBetter:
             return "\(runs == 2 ? "Two" : "Two or three") short sessions a week, with walking whenever you want. There is no end date. In a large study, people who ran even less than 51 minutes a week tended to live longer than people who didn't run."
+        case .getFitter:
+            return "Easy running builds your base first. Then come 12 weeks with one hard session, one longer easy run and \(coach.moreRecovery ? "nothing else, because more recovery is on" : "one short easy run"). After that, the last four weeks repeat to keep what you built."
         default:
             return "Up to \(runs) runs a week, with a day off after anything harder."
         }
@@ -73,6 +75,13 @@ public final class PlanViewModel {
 
     /// Everything on the way to a race, so a new runner sees that a marathon takes about a year.
     public var steps: [Step] {
+        if state.profile.goal == .getFitter {
+            let stage = state.profile.stage
+            func status(_ step: Stage) -> Step.Status { step < stage ? .done : step == stage ? .now : .ahead }
+            return [Step(name: "Run 30 minutes", summary: "Short runs and walks that grow over nine weeks or more", status: status(.runWalk)),
+                    Step(name: "Make it steady", summary: "Six weeks or more of easy 30-minute runs", status: status(.steady)),
+                    Step(name: "12-week VO2 max plan", summary: "One hard session a week, from 6 x 1 minute up to 4 x 4 minutes", status: status(.build))]
+        }
         let path = RaceCoach.path(to: state.profile.goal)
         guard !path.isEmpty else { return [] }
         let stage = state.profile.stage
@@ -112,22 +121,37 @@ public final class PlanViewModel {
     public var needsTitle: String { "Before your next plan starts" }
 
     public var weeks: [WeekRow] {
+        if state.profile.goal == .getFitter { return Self.vo2MaxWeeks(state, today: app.today) }
         guard let plan = coach.activePlan ?? goalPlan else { return [] }
         let isActive = coach.activePlan != nil
         return plan.weeks.enumerated().map { index, week in
             let note: String? = switch week.kind { case .build: nil; case .easier: "Easier week"; case .taper: "Easing off"; case .race: "Race week" }
-            return WeekRow(id: index + 1, long: GoalProgress.kilometers(week.long),
-                           others: week.easy.map(GoalProgress.kilometers).joined(separator: ", "), note: note,
+            return WeekRow(id: index + 1, title: "long run \(GoalProgress.kilometers(week.long))",
+                           detail: "Easy runs: \(week.easy.map(GoalProgress.kilometers).joined(separator: ", "))", note: note,
                            isNow: isActive && index == state.profile.raceWeek, isDone: isActive && index < state.profile.raceWeek)
         }
     }
+    /// The VO2 max plan, marked with where this runner is.
+    static func vo2MaxWeeks(_ state: RunnerState, today: Day) -> [WeekRow] {
+        let coach = state.engine.planner.fitness(DayContext(today: today, profile: state.profile, log: state.log, history: state.history))
+        let now = VO2MaxPlan.index(coach.currentWeek)
+        return VO2MaxPlan.weeks.enumerated().map { index, week in
+            let minutes = Int(week.hard)
+            return WeekRow(id: index + 1, title: "\(week.repeats) x \(minutes) \(minutes == 1 ? "minute" : "minutes") strong",
+                           detail: "Walk \(Int(week.easy)) min between. Longer easy run: \(Int(week.longerRun)) min", note: week.isEasier ? "Easier week" : nil,
+                           isNow: coach.isActive && index == now, isDone: coach.isActive && index < now)
+        }
+    }
+
     public var weeksTitle: String {
+        if state.profile.goal == .getFitter { return "The 12-week VO2 max plan" }
         guard let plan = coach.activePlan ?? goalPlan else { return "" }
         return coach.activePlan != nil && plan.goal != state.profile.goal ? "Your plan now: \(plan.goal.shortName)" : "The \(plan.goal.shortName) plan"
     }
 
     public var doctorNote: String? {
-        state.profile.goal == .marathon ? "Talk to your doctor before you sign up for a marathon. Race day is far longer than any training run, so it carries more risk than a shorter race." : nil
+        if state.profile.goal == .getFitter { return "Talk to a doctor before hard sessions if you have a heart condition, a heart rhythm problem, diabetes or kidney disease, or if you're pregnant." }
+        return state.profile.goal == .marathon ? "Talk to your doctor before you sign up for a marathon. Race day is far longer than any training run, so it carries more risk than a shorter race." : nil
     }
 
     public var personal: [String] {
@@ -139,6 +163,10 @@ public final class PlanViewModel {
             lines.append(measured ? "Your recent runs average \(shown), so distances become minutes at your own pace." : "Until your Watch records some runs, distances use a gentle \(shown).")
             lines.append("No training run is more than 10 percent longer than your longest in the past 30 days. If you miss time, the plan shrinks to fit.")
         }
+        if state.profile.goal == .getFitter {
+            lines.append("A missed hard session waits for you. You never do two to catch up.")
+            lines.append("After about two weeks off, the plan steps back two weeks. After four, it starts again gently.")
+        }
         lines.append("Sleep, heart rate and how you feel decide whether today is a run day.")
         lines.append("Age and sex don't change the distances, because research doesn't support it. What you've recently run matters more.")
         if coach.moreRecovery { lines.append("More recovery is on: one fewer run a week, and an easier week more often.") }
@@ -147,5 +175,5 @@ public final class PlanViewModel {
 
     public var warnings: [WarningTip] { WarningTip.all(for: state.log.about?.answer) }
 
-    public var sources: [Source] { Source.all }
+    public var sources: [Source] { state.profile.goal == .getFitter ? Source.vo2Max + Source.all : Source.all }
 }

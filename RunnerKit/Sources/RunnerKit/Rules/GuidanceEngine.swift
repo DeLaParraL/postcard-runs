@@ -146,6 +146,11 @@ public struct GuidanceEngine: Sendable {
         if let step = run.race {
             return answer(.nextRun, .run(run), Self.reason(for: step))
         }
+        if let step = run.fitness {
+            return answer(.nextRun, .run(run), step.isHard
+                ? "This is the run that pushes your VO2 max up. Make each strong part a 7 or 8 out of 10, and finish feeling you could do one more."
+                : "Easy minutes do most of the work for your VO2 max. Go slowly enough to talk in full sentences.")
+        }
         let reason = switch (since, count) {
         case (nil, _): "Your first run is mostly walking. Starting gently is how it sticks."
         case (_, _): run.style.isHard ? "You're rested, and you have the base for one harder run this week."

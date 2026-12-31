@@ -1,5 +1,16 @@
 /// Where the plans and the advice come from. Numbers with no study behind them are marked as guesses in GuidanceSettings.
 extension Source {
+    static let vo2Max = [
+        Source(claim: "Fitness, long life and heart health: a link, not proof", name: "Review covering 20.9 million observations", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11103301"),
+        Source(claim: "Fitness and long life in 122,007 patients", name: "Cleveland Clinic", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6324439"),
+        Source(claim: "Training didn't clearly change deaths over five years", name: "Norwegian trial of 1,567 older adults", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7539760"),
+        Source(claim: "What limits VO2 max", name: "University of New Mexico", url: "https://www.unm.edu/~rrobergs/478LimitingFactorsReview.pdf"),
+        Source(claim: "Easy running and intervals both raise it", name: "Review of 28 trials in Sports Medicine", url: "https://link.springer.com/10.1007/s40279-015-0365-0"),
+        Source(claim: "The 4 x 4 session, how hard it should feel, and who should see a doctor first", name: "Norwegian University of Science and Technology", url: "https://www.ntnu.edu/cerg/advice"),
+        Source(claim: "What 7 or 8 out of 10 means", name: "Centers for Disease Control and Prevention", url: "https://www.cdc.gov/physical-activity-basics/measuring/"),
+        Source(claim: "How a Watch estimates VO2 max, and how far off it can be", name: "Apple", url: "https://www.apple.com/health/pdf/Using_Apple_Watch_and_iPhone_to_estimate_Cardio_Fitness_with_VO2_max.pdf"),
+    ]
+
     static let all = [
         Source(claim: "10K plan: three runs a week, up to 9 km", name: "University of Sussex", url: "https://www.sussex.ac.uk/about/documents/10k-beginner-sussex-training-guide.pdf"),
         Source(claim: "Half marathon plan: 12 weeks, with walking allowed", name: "University of Cincinnati", url: "https://uc.edu/content/dam/refresh/campus-rec/things-to-do/fitness/UC%20CAMPUS%20RECREATION%20HALF%20MARATHON%20TRAINING%20PLAN.pdf"),

@@ -5,12 +5,20 @@ import SwiftUI
 struct ProgressScreen: View {
     private let app: AppModel
     @State private var model: ProgressViewModel
-    init(app: AppModel) { self.app = app; _model = State(initialValue: ProgressViewModel(app: app)) }
+    @State private var vo2Max: VO2MaxViewModel
+    @State private var showsVO2Max = false
+    init(app: AppModel) {
+        self.app = app
+        _model = State(initialValue: ProgressViewModel(app: app))
+        _vo2Max = State(initialValue: VO2MaxViewModel(app: app))
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Headline("Progress")
+                VO2MaxCard(model: vo2Max)
+                TapRow(symbol: "lungs.fill", tint: Theme.teal, text: "What it is, and how to build it", link: "Learn about VO2 max") { showsVO2Max = true }
                 Panel {
                     Text("Longest run without stopping").font(.subheadline).foregroundStyle(Theme.textSoft)
                     Text(model.longest).font(.headline(60))
@@ -19,11 +27,6 @@ struct ProgressScreen: View {
                     } else {
                         chart
                     }
-                }
-                Panel {
-                    Text("Fitness score (VO2 max)").font(.subheadline).foregroundStyle(Theme.textSoft)
-                    Text(model.fitnessScore).font(.headline(40, relativeTo: .title))
-                    Text(model.fitnessExplanation).foregroundStyle(Theme.textSoft)
                 }
                 Panel {
                     Text("Where you are").font(.subheadline).foregroundStyle(Theme.textSoft)
@@ -40,6 +43,7 @@ struct ProgressScreen: View {
             .padding(20)
         }
         .pageBackground()
+        .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }
     }
 
     private var chart: some View {

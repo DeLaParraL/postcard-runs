@@ -51,6 +51,9 @@ public struct RunnerProfile: Codable, Equatable, Sendable {
     /// Weeks of that plan finished.
     public var raceWeek = 0
     public var raceWeekStarted: Day?
+    /// Weeks finished in the VO2 max plan, and the day of the last finished hard session.
+    public var fitnessWeek = 0
+    public var lastHardRun: Day?
     public var detail: Detail = .automatic
     public var hasSeenNumbersNote = false
     public var stamps: [Stamp] = []

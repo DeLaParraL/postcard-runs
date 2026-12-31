@@ -153,11 +153,99 @@ private struct Journey {
             StartingPointViewModel(start: app.startingPoint!, app: app).begin(.suggested)
             let page = PlanViewModel(app: app)
             #expect(!page.overview.isEmpty && !page.personal.isEmpty && page.warnings.count == 5)
-            #expect((page.doctorNote != nil) == (goal == .marathon))
-            #expect(page.weeks.isEmpty == (RacePlan.plan(for: goal) == nil))
+            #expect((page.doctorNote != nil) == [.marathon, .getFitter].contains(goal))
+            #expect(page.weeks.isEmpty == (RacePlan.plan(for: goal) == nil && goal != .getFitter))
             #expect(!page.progress.line.isEmpty)
             app.setMoreRecovery(true)
             if let week = page.weeks.first(where: \.isNow) { #expect(week.id == 1) }
         }}
+    }
+}
+
+@Suite struct VO2MaxPlans {
+    private func builder(moreRecovery: Bool = false) -> Journey {
+        var j = Journey(goal: .getFitter, pace: 8, moreRecovery: moreRecovery, runs: stride(from: 2, through: 40, by: 3).map { ($0, 3.75) }, stage: .build)
+        for index in j.state.history.workouts.indices { j.state.history.workouts[index].stretch = RunStretch(minutes: 30, kilometers: 3.75) }
+        return j
+    }
+    private func hardDays(_ j: Journey) -> [Day] { j.state.log.results.filter { $0.run.style == .faster }.map(\.day) }
+
+    @Test func theWeeksMatchTheResearchDraft() {
+        #expect(VO2MaxPlan.weeks.map { Double($0.repeats) * $0.hard } == [6, 8, 10, 4, 12, 12, 15, 6, 12, 16, 16, 8])
+        #expect([0, 11, 12, 15, 16].map(VO2MaxPlan.index) == [0, 11, 8, 11, 8])
+        for (index, week) in VO2MaxPlan.weeks.enumerated() {
+            let before = VO2MaxPlan.weeks[max(0, index - 4)...index].dropLast().map(\.longerRun).max() ?? 30
+            #expect(week.longerRun <= (before * 1.1).rounded(.down))
+            let run = week.session(week: index)
+            #expect(run.segments.filter { $0.kind == .quick }.count == week.repeats && run.segments.last?.kind == .quick)
+        }
+    }
+
+    @Test(arguments: [false, true]) func twelveWeeksGoAsPlanned(moreRecovery: Bool) {
+        var j = builder(moreRecovery: moreRecovery)
+        j.live(days: 0..<112)
+        let hard = hardDays(j)
+        #expect(hard.count >= 12, "\(hard.count)")
+        #expect(j.state.log.results.filter { $0.run.style == .faster }.prefix(12).map { $0.run.fitness!.week } == Array(0..<12))
+        for (a, b) in zip(hard, hard.dropFirst()) { #expect(b - a >= 7) }
+        for day in j.runDays { #expect(j.runDays.filter { $0 <= day && day - $0 < 7 }.count <= (moreRecovery ? 2 : 3)) }
+        for r in j.state.log.results where r.run.style.isHard { #expect(!j.runDays.contains(r.day.adding(1))) }
+        // The longer run grows with the plan and never by more than 10 percent.
+        let longer = j.state.log.results.filter { $0.run.style == .longer }.map(\.nonstopMinutes)
+        #expect(longer.contains(45) && longer.count >= 10, "\(longer)")
+        for (index, minutes) in longer.enumerated() { #expect(minutes <= max(30, longer[..<index].max() ?? 30) * 1.1) }
+    }
+
+    /// From a first run: no hard session until the runner has a base.
+    @Test func aNewRunnerBuildsABaseFirst() {
+        var j = Journey(goal: .getFitter, pace: 8)
+        j.live(days: 0..<260)
+        let first = hardDays(j).first
+        #expect(first != nil && first! - today > 90, "\(String(describing: first))")
+        #expect(j.state.profile.fitnessWeek >= 10)
+    }
+
+    @Test func timeOffStepsBack() {
+        func afterBreak(_ days: Int) -> (before: Int, j: Journey) {
+            var j = builder()
+            j.live(days: 0..<50)
+            let before = j.state.profile.fitnessWeek
+            j.live(days: 50..<120, skip: 50..<(50 + days))
+            return (before, j)
+        }
+        let short = afterBreak(20), long = afterBreak(40), weekOff = afterBreak(9)
+        func next(_ j: Journey) -> (day: Day, week: Int)? {
+            j.state.log.results.first { $0.run.style == .faster && $0.day - today >= 50 }.map { ($0.day, $0.run.fitness!.week) }
+        }
+        #expect(next(weekOff.j)?.week == weekOff.before)
+        #expect(next(short.j)?.week == short.before - 2)
+        #expect(next(long.j)?.week == 0 && next(long.j)!.day - today >= 50 + 40 + 14)
+    }
+
+    @Test func aTiredDayOrAToughSessionWaits() {
+        var j = builder()
+        j.live(days: 0..<30)
+        let week = j.state.profile.fitnessWeek
+        // One poor night on a day the hard session was due.
+        var due = today.adding(30)
+        while true {
+            var copy = j.state
+            if case .run(let run) = copy.refresh(today: due).guidance.activity, run.style == .faster { break }
+            j.live(days: (due - today)..<(due - today + 1))
+            due = due.adding(1)
+        }
+        j.state.history.sleepHours[due] = 5.5
+        guard case .run(let gentle) = j.state.refresh(today: due).guidance.activity else { Issue.record("expected a run"); return }
+        #expect(gentle.style == .easy && gentle.longestNonstop <= 30)
+        // A session that felt very hard comes again, a week later.
+        j.state.history.sleepHours[due] = nil
+        _ = j.state.refresh(today: due)
+        let now = j.state.profile.fitnessWeek
+        #expect(now >= week)
+        _ = j.state.finishRun(finishedEveryPart: true, feeling: .veryHard, today: due)
+        #expect(j.state.profile.fitnessWeek == now)
+        j.live(days: (due - today + 1)..<(due - today + 15))
+        let after = j.state.log.results.first { $0.run.style == .faster && $0.day > due }
+        #expect(after?.run.fitness?.week == now && after!.day - due >= 7)
     }
 }

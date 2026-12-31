@@ -28,7 +28,17 @@ for runner in firstDay casualRunner experiencedRunner; do
 done
 shot today-experienced -sample experiencedRunner -open today
 shot progress-experienced -sample experiencedRunner -open today -tab progress
-shot today-run -sample freshMorning
+shot today-run -sample freshMorning -time sunrise
+shot today-day -sample freshMorning -time day
+shot today-night -sample freshMorning -time night
+shot vo2 -sample vo2Plan -page vo2
+shot vo2-middle -sample vo2Plan -page vo2 -scroll middle
+shot vo2-goal -sample experiencedRunner -open today -page vo2 -scroll middle
+shot vo2-today -sample vo2Plan -time sunset
+shot vo2-plan -sample vo2Plan -page plan
+shot vo2-progress -sample vo2Plan -tab progress
+shot vo2-lesson -sample vo2Plan -open vo2Lesson
+shot build-lesson -sample vo2Plan -open buildLesson
 shot today-rest -sample tiredMorning
 shot today-numbers -sample weekNine
 for tab in progress postcards learn; do shot "$tab" -sample weekNine -tab "$tab"; done

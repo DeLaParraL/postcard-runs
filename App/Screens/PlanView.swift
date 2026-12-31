@@ -33,21 +33,7 @@ struct PlanView: View {
                             .accessibilityElement(children: .combine)
                         }
                     }
-                    Panel(spacing: 12) {
-                        Text("Where this comes from").font(.headline)
-                        ForEach(model.sources) { source in
-                            if let url = URL(string: source.url) {
-                                Link(destination: url) {
-                                    VStack(alignment: .leading, spacing: 1) {
-                                        Text(source.claim).font(.subheadline).foregroundStyle(.white)
-                                        Text(source.name).font(.subheadline.bold())
-                                    }
-                                    .multilineTextAlignment(.leading)
-                                    .frame(minHeight: 44)
-                                }
-                            }
-                        }
-                    }
+                    SourceList(sources: model.sources)
                     Text("This is wellness guidance, not medical advice. Check with a doctor before making health decisions.")
                         .font(.footnote).foregroundStyle(Theme.textSoft)
                 }
@@ -74,19 +60,54 @@ struct PlanView: View {
     private var weeks: some View {
         Panel {
             DisclosureGroup(isExpanded: $showsWeeks) {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(model.weeks) { week in
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Week \(week.id): long run \(week.long)" + (week.isNow ? ", you are here" : ""))
-                                .font(.subheadline.bold()).foregroundStyle(week.isNow ? Theme.gold : week.isDone ? Theme.teal : .white)
-                            Text("Easy runs: \(week.others)" + (week.note.map { ". \($0)" } ?? "")).font(.subheadline).foregroundStyle(Theme.textSoft)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12)
+                WeekList(weeks: model.weeks)
             } label: {
                 Text(model.weeksTitle).font(.headline).foregroundStyle(.white)
+            }
+        }
+    }
+}
+
+struct WeekList: View {
+    let weeks: [PlanViewModel.WeekRow]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(weeks) { week in
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Week \(week.id): \(week.title)" + (week.isNow ? ", you are here" : ""))
+                        .font(.subheadline.bold()).foregroundStyle(week.isNow ? Theme.gold : week.isDone ? Theme.teal : .white)
+                    Text(week.detail + (week.note.map { ". \($0)" } ?? "")).font(.subheadline).foregroundStyle(Theme.textSoft)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12)
+    }
+}
+
+/// Links to the research, each with an arrow so it looks like something to tap.
+struct SourceList: View {
+    let sources: [Source]
+
+    var body: some View {
+        Panel(spacing: 12) {
+            Text("Where this comes from").font(.headline)
+            ForEach(sources) { source in
+                if let url = URL(string: source.url) {
+                    Link(destination: url) {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(source.claim).font(.subheadline).foregroundStyle(.white)
+                                Text(source.name).font(.subheadline.bold()).foregroundStyle(Theme.teal)
+                            }
+                            .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            Image(systemName: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(Theme.teal).accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44).contentShape(.rect)
+                    }
+                }
             }
         }
     }

@@ -30,6 +30,8 @@ import SwiftData
             profile.racePlan = Goal(rawValue: settings.racePlan)
             profile.raceWeek = settings.raceWeek
             profile.raceWeekStarted = settings.raceWeekStarted.map(Day.init(number:))
+            profile.fitnessWeek = settings.fitnessWeek
+            profile.lastHardRun = settings.lastHardRun.map(Day.init(number:))
             profile.detail = RunnerProfile.Detail(rawValue: settings.detail) ?? .automatic
             profile.hasSeenNumbersNote = settings.hasSeenNumbersNote
         }
@@ -65,6 +67,8 @@ import SwiftData
         settings.racePlan = profile.racePlan?.rawValue ?? ""
         settings.raceWeek = profile.raceWeek
         settings.raceWeekStarted = profile.raceWeekStarted?.number
+        settings.fitnessWeek = profile.fitnessWeek
+        settings.lastHardRun = profile.lastHardRun?.number
         settings.detail = profile.detail.rawValue
         settings.hasSeenNumbersNote = profile.hasSeenNumbersNote
         settings.changed = Date()

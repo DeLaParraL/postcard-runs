@@ -56,6 +56,7 @@ public struct PlannedRun: Codable, Hashable, Sendable {
     public var blocks: [Block]
     public var cooldown: Double
     public var race: RaceStep?
+    public var fitness: FitnessStep?
 
     public init(name: String, style: Style = .easy, warmup: Double = 5, blocks: [Block], cooldown: Double = 5) {
         self.name = name

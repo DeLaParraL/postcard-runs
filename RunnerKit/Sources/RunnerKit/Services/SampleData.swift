@@ -3,7 +3,7 @@ import Foundation
 /// Made-up runners for previews and the iPhone Simulator, which has no Watch data.
 /// The app only uses these in debug builds, never in one from the App Store.
 public enum SampleData: String, CaseIterable, Identifiable, Sendable {
-    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector
+    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector, vo2Plan
 
     public var id: String { rawValue }
     public var name: String {
@@ -17,6 +17,7 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         case .toughWeek: "Three hard runs in a row"
         case .longRunDay: "Half marathon long run"
         case .collector: "Lots of stamps and postcards"
+        case .vo2Plan: "VO2 max plan, week 6"
         }
     }
 
@@ -36,6 +37,14 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         state.log.finishedScreening = true
         state.log.usesHealth = true
         state.log.about = AboutRunner(birthYear: today.year - 34)
+        if self == .vo2Plan {
+            state.history = Self.pastRuns([3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29], today: today) { $0 % 3 == 0 ? 36 : 30 }
+            state.history.vo2Max = (0..<16).map { Reading(day: today.adding(-3 - $0 * 7), value: 37.4 - Double($0) * 0.32 + ($0 % 3 == 1 ? 0.6 : -0.3)) }
+            state.profile.stage = .build
+            state.profile.goal = .getFitter
+            (state.profile.fitnessWeek, state.profile.lastHardRun) = (5, today.adding(-8))
+            return state
+        }
         if self == .longRunDay {
             state.history = Self.pastRuns([2, 5, 7, 9, 12, 14, 16, 19, 21, 23, 26, 28], today: today) { $0 % 3 == 1 ? 90 : 40 }
             state.profile.stage = .build

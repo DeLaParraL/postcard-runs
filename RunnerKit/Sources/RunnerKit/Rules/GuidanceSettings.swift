@@ -40,6 +40,12 @@ public struct GuidanceSettings: Sendable {
     public var daysAfterRace = 7                   // guess
     public var daysAfterMarathon = 10              // one to two weeks without running
 
+    // The VO2 max plan. Its weeks are in VO2MaxPlan.swift.
+    public var daysBetweenHardRuns = 7             // one a week, because newer runners are injured more often
+    public var planEasyMinutes = 30.0
+    public var restartAfterDaysOff = 29            // guess
+    public var easyDaysAfterBreak = 14             // guess
+
     // Age. No study gives a clear cutoff, so age only changes what is offered.
     public var suggestMoreRecoveryAge = 50         // guess
     public var balanceWorkAge = 65                 // World Health Organization
