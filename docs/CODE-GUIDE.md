@@ -38,6 +38,10 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How does the app handle mental health responsibly?** `supportReason` looks only at running: three tough runs, a long gap or a plateau. It never claims to know how someone feels, and it stays quiet for three weeks after an answer. The support page offers one practical step, an easier week, and always links to real people. Nothing picked there is saved, and the app doesn't diagnose or treat.
 
+**How does shoe tracking work?** `ShoeRack` keeps a list of pairs and, beside it, a list of runs that each point to a pair. Every refresh hands it the runs Health knows, and it adds only ids it hasn't seen, so refreshing twice never counts a run twice. Changing the main pair affects new runs only. A run without a distance is estimated from its time, and a run reported by hand steps aside when the Watch's record arrives.
+
+**When does the app say shoes are worn out?** It doesn't. The usual 500 to 800 km is a rule of thumb, and a 2020 review found no reliable link between shoe wear and injury. So `ShoeWear` only decides when to suggest a look, and the runner decides by checking the sole, the foam and how their legs feel.
+
 **What is the hardest bug you designed around?** Health data changes during the day. If the app only looked at the latest guidance, a run could change the advice and cost the runner their stamp. So it saves the morning's suggestion and judges the stamp against that.
 
 **How do you handle missing data?** Every reading is a dictionary keyed by day, so a missing day is simply absent. It never counts as good or bad. Apple also doesn't tell apps when Health access is refused, so the app says "No data" instead of claiming that permission was denied.

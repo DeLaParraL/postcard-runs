@@ -113,6 +113,7 @@ final class AppSetup {
                 app.finishRun(finishedEveryPart: true, feeling: .good)
                 while !app.rewards.isEmpty { app.dismissReward() }
             case "support": app.openSupport()
+            case "shoes": app.sheet = .shoes
             case "refuelLesson": app.sheet = .lesson(id: "refuel")
             case "vo2Lesson": app.sheet = .lesson(id: "vo2-max")
             case "zonesLesson": app.sheet = .lesson(id: "heart-zones")

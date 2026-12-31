@@ -64,6 +64,11 @@ public struct GuidanceSettings: Sendable {
     public var supportQuietDays = 21
     public var easierWeekMinutes = 25.0
 
+    // Running shoes. Shops and clinics say 300 to 500 miles, which is a rule of thumb and not a research finding.
+    public var shoeFirstCheck = 500.0              // km
+    public var shoeUsualEnd = 800.0                // km
+    public var shoeCheckEvery = 100.0              // guess
+
     // Fitness score
     public var trendWindowDays = 28
     public var trendMinimumReadings = 4

@@ -66,6 +66,11 @@ shot routes -sample collector -tab postcards -scroll middle
 shot share-card -sample collector -tab postcards -share card
 shot share-route -sample collector -tab postcards -share route
 shot share-strava -sample collector -tab postcards -share route -scroll bottom
+shot shoes -sample weekNine -open shoes
+shot shoes-look -sample weekNine -open shoes -shoe first
+shot shoes-add -sample weekNine -open shoes -shoe add
+shot shoes-empty -sample freshMorning -open shoes
+shot shoes-progress -sample weekNine -tab progress -scroll bottom
 shot fuel-line -sample longRunDay
 shot fuel-guide -sample longRunDay -page fuel
 shot refuel-lesson -sample freshMorning -open refuelLesson

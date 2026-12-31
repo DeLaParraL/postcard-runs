@@ -62,6 +62,8 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     public var usesRoutes: Bool?
     /// True hides heart rate zones, and nil means the runner hasn't been asked. It hints at health, so it stays here.
     public var goesByFeel: Bool?
+    /// Running shoes and the runs in them. The distances come from Health, so they stay here too.
+    public var shoes: ShoeRack?
 
     public init() {}
 }

@@ -68,6 +68,14 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             _ = state.finishRun(finishedEveryPart: true, feeling: self == .toughWeek && fromEnd < 3 ? .veryHard : .good, today: day)
             if self == .collector { Self.fillGap(after: day, index: index, in: &state) }
         }
+        if self == .weekNine {
+            // One pair that is due a look, and a newer one for the last few runs.
+            let old = Shoe(name: "Coral everyday pair", started: today.adding(-70), extraKilometers: 412)
+            var rack = ShoeRack()
+            rack.add(old, found: state.runsForShoes(), isMain: true)
+            rack.add(Shoe(name: "Teal pair", started: today.adding(-2)), found: [], isMain: false)
+            state.log.shoes = rack
+        }
         if self != .collector { state.profile.lessonsRead = ["walk-breaks", "easy-pace"] }
         Self.addNormalDays(to: &state.history, today: today)
         if self == .weekNine { state.history.vo2Max = (1...8).map { Reading(day: today.adding(-$0 * 7), value: 32.5 - Double($0) * 0.2) } }

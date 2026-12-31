@@ -6,7 +6,7 @@ import Observation
 @MainActor @Observable
 public final class AppModel {
     public enum Sheet: Identifiable, Equatable, Sendable {
-        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, recap(Day)
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, recap(Day), shoes
         public var id: String {
             switch self {
             case .checkIn: "checkIn"
@@ -14,6 +14,7 @@ public final class AppModel {
             case .planSent: "planSent"
             case .support: "support"
             case .racePath: "racePath"
+            case .shoes: "shoes"
             case .recap(let day): "recap-\(day.number)"
             case .lesson(let id): "lesson-\(id)"
             }
@@ -268,6 +269,14 @@ public final class AppModel {
         sheet = nil
         rewards += state.finishLesson(id, today: today)
         recalculate()
+    }
+
+    /// Every change to the shoes goes through here, so it is always saved.
+    func changeShoes(_ edit: (inout ShoeRack) -> Void) {
+        var rack = state.log.shoes ?? ShoeRack()
+        edit(&rack)
+        state.log.shoes = rack
+        save()
     }
 
     /// Opening the page or saying "not now" both keep the message away for a while.
