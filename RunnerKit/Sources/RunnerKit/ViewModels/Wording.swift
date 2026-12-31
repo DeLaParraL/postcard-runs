@@ -23,6 +23,7 @@ enum Wording {
         case .done: "Nice work"
         case .walk: "Good day for a walk"
         case .strength: "Your runs are done"
+        case .run(let run) where run.race?.isRace == true: "Good luck out there"
         case .run: "Good day to run"
         }
     }

@@ -124,7 +124,7 @@ public final class RaceViewModel {
             PaceRow(name: part.name, distance: "\(Self.kilometers(part.from)) to \(GoalProgress.kilometers(part.to))", advice: part.advice,
                     pace: part.pace.map { pace in
                         let low = Wording.pace(pace.lowerBound), high = Wording.pace(pace.upperBound)
-                        return low == high ? "About \(low) per km" : "\(low) to \(high) per km"
+                        return low == high ? "about \(low) per km" : "\(low) to \(high) per km"
                     })
         } ?? []
     }
