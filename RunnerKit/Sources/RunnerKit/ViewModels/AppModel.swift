@@ -149,6 +149,7 @@ public final class AppModel {
     // MARK: Setting up
 
     public func choose(_ goal: Goal) {
+        if goal != state.profile.goal { state.profile.goalSince = today }
         state.profile.goal = goal
         if setupStep == .done { recalculate() } else { save() }
     }

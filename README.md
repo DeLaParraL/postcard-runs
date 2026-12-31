@@ -47,3 +47,5 @@ Every number the rules use is in `RunnerKit/Sources/RunnerKit/Rules/GuidanceSett
 - [ ] Keep the listing free of other products' names
 
 The typeface is Barlow Condensed, under the SIL Open Font License in `Assets/Fonts/OFL.txt`.
+
+The pictures on the stamps, and some objects on the postcards, are from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, under the MIT License. The notice is in the app under Settings, How it works, and in `Tools/art/days/LICENSE`.

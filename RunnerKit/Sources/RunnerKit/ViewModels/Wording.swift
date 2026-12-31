@@ -45,7 +45,7 @@ enum Wording {
         let isResting = !isPaused && state.profile.stamp(on: today)?.source == .rest
         if stamped, !isPaused { (title, detail, run) = ("Done for today", "Recovery is part of it", nil) }
         if isResting { (title, detail) = ("Resting today", "See you tomorrow") }
-        return TodaySnapshot(day: today, title: title, detail: detail, kind: isResting ? .rest : guidance.activity.kind, run: run, stamps: filled, isDone: stamped, art: state.profile.stampArt(filled: filled))
+        return TodaySnapshot(day: today, title: title, detail: detail, kind: isResting ? .rest : guidance.activity.kind, run: run, stamps: filled, isDone: stamped, earned: state.profile.newestStamps(filled))
     }
 
     private static func verb(_ run: PlannedRun) -> String {
