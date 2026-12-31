@@ -16,6 +16,12 @@ shot() {
   xcrun simctl io "$phone" screenshot "screenshots/$name.png"
 }
 shot goal -sample firstDay
+shot goal-bottom -sample firstDay -scroll bottom
+shot about -sample firstDay -open about
+shot health -sample firstDay -open health
+shot health-bottom -sample firstDay -open health -scroll bottom
+shot plan -sample experiencedRunner -open today -page plan
+shot plan-bottom -sample experiencedRunner -open today -page plan -scroll bottom
 for runner in firstDay casualRunner experiencedRunner; do
   shot "start-$runner" -sample "$runner" -open start
   shot "start-$runner-bottom" -sample "$runner" -open start -scroll bottom

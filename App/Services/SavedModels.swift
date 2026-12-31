@@ -13,6 +13,9 @@ import SwiftData
     var stage: Int = 0
     var planPosition: Int = 0
     var stageStarted: Int?
+    var racePlan: String = ""
+    var raceWeek: Int = 0
+    var raceWeekStarted: Int?
     var detail: String = "automatic"
     var hasSeenNumbersNote: Bool = false
     var changed: Date = Date.distantPast

@@ -129,7 +129,7 @@ import Testing
                 }}
             }}}
         }}}
-        #expect(checked == 3 * 4 * 8 * 4 * 2 * 2 * 9 * 2)
+        #expect(checked == 3 * Goal.allCases.count * 8 * 4 * 2 * 2 * 9 * 2)
     }
 }
 

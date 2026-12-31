@@ -31,6 +31,17 @@ public struct Block: Codable, Hashable, Sendable {
     }
 }
 
+/// Marks a run as part of a race plan, so finishing it can move the plan on.
+public struct RaceStep: Codable, Hashable, Sendable {
+    public var plan: Goal
+    public var week: Int
+    public var kilometers: Double
+    public var isLong: Bool
+    /// False when the 10 percent limit made the long run shorter than planned, so the week repeats.
+    public var isFull: Bool
+    public var isRace: Bool
+}
+
 /// One run the app can suggest. It knows nothing about WorkoutKit; the app translates it.
 public struct PlannedRun: Codable, Hashable, Sendable {
     public enum Style: String, Codable, Sendable {
@@ -44,6 +55,7 @@ public struct PlannedRun: Codable, Hashable, Sendable {
     public var warmup: Double
     public var blocks: [Block]
     public var cooldown: Double
+    public var race: RaceStep?
 
     public init(name: String, style: Style = .easy, warmup: Double = 5, blocks: [Block], cooldown: Double = 5) {
         self.name = name

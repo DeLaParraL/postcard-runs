@@ -47,6 +47,8 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     public var finishedScreening = false
     // Each of these is nil until answered, and in files saved before the question existed.
     public var about: AboutRunner?
+    /// One fewer run a week, and an easier week every third week.
+    public var moreRecovery: Bool?
     /// False when the runner chose to use the app without Apple Health.
     public var usesHealth: Bool?
     public var choseStartingPoint: Bool?

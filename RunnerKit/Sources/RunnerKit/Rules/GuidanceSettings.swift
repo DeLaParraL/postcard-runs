@@ -32,6 +32,19 @@ public struct GuidanceSettings: Sendable {
     public var lowSpellDays = 5                    // guess
     public var longestEasyRun = 60.0               // guess
 
+    // Race plans. Distances for each week are in RacePlan.swift.
+    public var regularRunsNeeded = 8               // guess: two a week for four weeks
+    public var marathonBaseKilometers = 100.0      // guess: about 25 a week for four weeks
+    public var defaultPace = 8.0                   // guess: minutes per km, walking included
+    public var longestTrainingMinutes = 210.0      // guess
+    public var daysAfterRace = 7                   // guess
+    public var daysAfterMarathon = 10              // one to two weeks without running
+
+    // Age. No study gives a clear cutoff, so age only changes what is offered.
+    public var suggestMoreRecoveryAge = 50         // guess
+    public var balanceWorkAge = 65                 // World Health Organization
+    public var strengthDaysFrom65 = 3
+
     // Moving from steady to build
     public var steadyDays = 42                     // guess
     public var steadyRunsNeeded = 12               // guess: two a week

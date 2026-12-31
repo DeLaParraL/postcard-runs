@@ -32,7 +32,7 @@ struct SettingsView: View {
                             Button("See what connecting does") { showsHealth = true }.frame(minHeight: 44)
                         }
                     }
-                    row("About you", value: "Age, gender and sex") { AboutEditor(app: app) }
+                    row("About you", value: "Age, sex or gender, and recovery") { AboutEditor(app: app) }
                     row("How this works") { HowItWorksView() }
                     row("Privacy policy") { PrivacyView() }
                 }
@@ -78,7 +78,7 @@ struct PrivacyView: View {
             VStack(alignment: .leading, spacing: 18) {
                 HealthUses()
                 TextSection(title: "Where it stays", text: "Health readings are read when you open the app and stay on your iPhone. The app keeps the longest stretch in each past run, in a file on this iPhone that is left out of backups. It never writes to Apple Health.")
-                TextSection(title: "Your answers", text: "Your birth year, gender, sex, health questions, check-ins and run results are saved on this iPhone only. Gender doesn't change your plan.")
+                TextSection(title: "Your answers", text: "Your birth year, sex or gender, health questions, check-ins and run results are saved on this iPhone only. Sex or gender only changes which health tips come first.")
                 TextSection(title: "Goals, stamps and postcards", text: "These are saved on this iPhone. If iCloud sync is on, they are also saved in your own iCloud, which the developer can't see. Health readings are never saved in iCloud.")
                 TextSection(title: "Who sees it", text: "Nobody but you. There are no ads, tracking, analytics or accounts, and nothing is sold or shared.")
                 TextSection(title: "Changing your mind", text: "Stop using Apple Health in this app's settings, or choose what it can read in the Health app. Deleting the app deletes what it saved on this iPhone. You can delete its iCloud data in the Settings app, under your name, iCloud, Storage.")
@@ -108,6 +108,7 @@ struct HowItWorksView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 TextSection(title: "Choosing today's plan", text: "The app compares last night's sleep, yesterday's resting heart rate and this week's heart rate variability with what is usual for you. One sign that you need rest makes the run easier. Two turn it into a walk. A missing number never counts against you.")
+                TextSection(title: "Race plans", text: "The 10K, half marathon and marathon plans follow beginner plans from universities and a Harvard teaching hospital system, adjusted so no training run grows more than 10 percent. Each starts only when you have the base for it. Some numbers, such as the base distances, are our best guess. Your plan page lists the sources.")
                 TextSection(title: "Your starting point", text: "The app looks at runs from the past year and finds the longest stretch without walking in each. Your best stretch in the past six weeks sets where you begin, and a break of two weeks or more starts you easier. Your sleep, heart rate and fitness score never decide it. Past firsts earn their postcards, but not daily stamps.")
                 TextSection(title: "Building up", text: "New runners start with short runs and walks, based on the NHS Couch to 5K plan, with a day between runs. Once you can run 30 minutes, no run is more than 10 percent longer than your longest in the past 30 days.")
                 TextSection(title: "Longest run", text: "This is the longest part without walking, from a plan you told us you finished or from your Watch. For Watch runs, a minute with at least 140 steps counts as running. That is an estimate, so a very short stop may be missed or a slow jog may count as walking.")

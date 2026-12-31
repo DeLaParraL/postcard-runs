@@ -10,6 +10,7 @@ enum Wording {
         case .done: "Done for today"
         case .walk(let minutes): "Walk easy for \(minutes.lowerBound) minutes"
         case .strength(let minutes): "Get stronger in \(minutes.lowerBound) minutes"
+        case .run(let run) where run.race?.isRace == true: "Race day"
         case .run(let run): "\(verb(run)) for \(run.totalMinutes) minutes"
         }
     }
@@ -46,7 +47,7 @@ enum Wording {
 
     private static func verb(_ run: PlannedRun) -> String {
         if run.hasWalkBreaks { return "Run and walk" }
-        return switch run.style { case .easy: "Run easy"; case .faster: "Run with fast bursts"; case .longer: "Run a little longer" }
+        return switch run.style { case .easy: "Run easy"; case .faster: "Run with fast bursts"; case .longer: run.race == nil ? "Run a little longer" : "Run long" }
     }
 
     static func minutes(_ value: Double) -> String {

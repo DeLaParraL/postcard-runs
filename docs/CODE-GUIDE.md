@@ -20,9 +20,15 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **Why MVVM?** View models are plain classes, so a test can check "a tired runner sees Rest today" without opening a screen. The cost is an extra file for most screens.
 
-**Why is the engine a struct with one function?** The same input always gives the same answer, with no hidden state or clock. That makes it possible to test 27,648 combinations of runner, recovery and check-in and check that none suggests an unsafe run.
+**Why is the engine a struct with one function?** The same input always gives the same answer, with no hidden state or clock. That makes it possible to test 55,296 combinations of runner, recovery and check-in and check that none suggests an unsafe run.
 
 **How does the app know where someone starts?** `StartingPoint` looks at Watch runs from the past year. A 40-minute workout doesn't prove 40 minutes of running, so `RunAnalyzer` checks steps minute by minute and finds the longest stretch without walking. The best stretch in the past six weeks picks the place in the plan. VO2 max is shown but doesn't decide anything, because it is an estimate, while a finished run is a fact. The runner sees the reasons and can start easier or skip ahead. Past firsts earn postcards, so an experienced runner doesn't open an empty app.
+
+**How do you get someone to a marathon safely?** `RacePlan` holds three beginner plans based on university ones, and `RaceCoach` fits them to the runner. A plan starts only when the base is there, so a marathon goal leads through the 10K and half marathon plans first. Every training run is capped at 10 percent over the longest in the past 30 days, and a missed long run is repeated, never doubled. A test lives through 800 days for slow and quick runners and checks each run.
+
+**Does the plan change with age or sex?** No, and that was a research finding, not a shortcut. Studies show similar overall injury rates for female and male runners but different kinds of injury. So the answer changes which warning signs come first, and everyone sees all of them. The question includes non-binary, and the screen says the tips are about biological sex, not gender identity.
+
+**How do you ask for health data?** One screen says what is read and why, before Apple's own permission sheet. Declining there means the app never opens Apple Health. It still works: the runner reports finished runs and sleep by hand.
 
 **What if Health can't be read at that moment?** The app says so and offers to try again. Treating a failed read as "no runs" would tell an experienced runner they are new.
 

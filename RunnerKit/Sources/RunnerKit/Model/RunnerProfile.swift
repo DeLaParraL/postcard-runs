@@ -30,6 +30,11 @@ public struct RunnerProfile: Codable, Equatable, Sendable {
     /// The next session in the run and walk plan.
     public var planPosition = 0
     public var stageStarted: Day?
+    /// The race plan being followed, which can be a shorter one on the way to the goal.
+    public var racePlan: Goal?
+    /// Weeks of that plan finished.
+    public var raceWeek = 0
+    public var raceWeekStarted: Day?
     public var detail: Detail = .automatic
     public var hasSeenNumbersNote = false
     public var stamps: [Stamp] = []

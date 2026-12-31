@@ -1,0 +1,17 @@
+/// Where the plans and the advice come from. Numbers with no study behind them are marked as guesses in GuidanceSettings.
+extension Source {
+    static let all = [
+        Source(claim: "10K plan: three runs a week, up to 9 km", name: "University of Sussex", url: "https://www.sussex.ac.uk/about/documents/10k-beginner-sussex-training-guide.pdf"),
+        Source(claim: "Half marathon plan: 12 weeks, with walking allowed", name: "University of Cincinnati", url: "https://uc.edu/content/dam/refresh/campus-rec/things-to-do/fitness/UC%20CAMPUS%20RECREATION%20HALF%20MARATHON%20TRAINING%20PLAN.pdf"),
+        Source(claim: "Marathon plan: four runs a week for beginners", name: "Brigham Young University", url: "https://magazine.byu.edu/article/ask-an-expert-how-to-train-for-a-marathon/"),
+        Source(claim: "Marathon rest, and seeing a doctor first", name: "Mass General Brigham, a Harvard teaching hospital system", url: "https://www.massgeneralbrigham.org/en/health-wellness/marathon-training-plan"),
+        Source(claim: "Longest marathon training run", name: "Study led by Erasmus University", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388"),
+        Source(claim: "The 10 percent limit on a single run", name: "Study led by Aarhus University", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110"),
+        Source(claim: "Small amounts of running and living longer", name: "Study led by Iowa State University", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4131752"),
+        Source(claim: "Injuries in female and male runners", name: "Review in Sports Medicine", url: "https://link.springer.com/article/10.1007/s40279-020-01412-7"),
+        Source(claim: "Age and running injuries", name: "Study in PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7856562/"),
+        Source(claim: "Balance and strength from age 65", name: "World Health Organization guidelines", url: "https://bjsm.bmj.com/content/54/24/1451"),
+        Source(claim: "Missed periods and stress fractures", name: "Children's Hospital of Philadelphia", url: "https://www.chop.edu/news/health-tip/connection-between-diet-periods-and-stress-fractures-female-athletes"),
+        Source(claim: "Heart risk in long races", name: "Emory University", url: "https://news.emory.edu/stories/2025/03/preventable-cardiac-deaths-during-marathons-are-down-emory-study-finds"),
+    ]
+}

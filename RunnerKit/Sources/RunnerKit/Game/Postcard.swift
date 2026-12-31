@@ -19,6 +19,9 @@ public enum PostcardCatalog {
         Postcard(id: "nonstop-20", name: "Twenty Nonstop", how: "Run 20 minutes without stopping", art: "card-pier-dawn", artDescription: "A pier house at dawn"),
         Postcard(id: "nonstop-30", name: "Thirty Nonstop", how: "Run 30 minutes without stopping", art: "card-morning-violet", artDescription: "A skyline under a violet sky"),
         Postcard(id: "first-5k", name: "First 5K", how: "Run 5 km without stopping", art: "card-beach-night", artDescription: "A palm tree on a beach at night"),
+        Postcard(id: "first-10k", name: "Ten K Tower", how: "Cover 10 km in one run", art: "card-city-gold", artDescription: "A skyline in golden light"),
+        Postcard(id: "first-half", name: "Halfway Harbor", how: "Cover a half marathon in one run", art: "card-pier-violet", artDescription: "A pier house under a violet sky"),
+        Postcard(id: "first-marathon", name: "The Long Shore", how: "Cover a marathon in one run", art: "card-beach-dawn", artDescription: "A palm tree on a beach at dawn"),
     ]
 
     /// Earned with every five stamps, in this order, and then again from the start.
@@ -49,7 +52,7 @@ public enum PostcardCatalog {
         return nil
     }
 
-    static func isEarned(_ card: Postcard, minutes: Double, ranFiveK: Bool) -> Bool {
+    static func isEarned(_ card: Postcard, minutes: Double, ranFiveK: Bool, kilometers: Double) -> Bool {
         switch card.id {
         case "first-run": true
         case "nonstop-5": minutes >= 5
@@ -57,14 +60,19 @@ public enum PostcardCatalog {
         case "nonstop-20": minutes >= 20
         case "nonstop-30": minutes >= 30
         case "first-5k": ranFiveK
+        // Longer distances may include walking, and a Watch can read slightly short.
+        case "first-10k": kilometers >= 9.95
+        case "first-half": kilometers >= 21
+        case "first-marathon": kilometers >= 42
         default: false
         }
     }
 
-    static func earnedMilestones(by result: RunResult, stretch: RunStretch?) -> [Postcard] {
+    static func earnedMilestones(by result: RunResult, stretch: RunStretch?, kilometers: Double?) -> [Postcard] {
         milestones.filter { card in
             isEarned(card, minutes: max(result.nonstopMinutes, stretch?.minutes ?? 0),
-                     ranFiveK: result.isNonstopFiveK || (stretch?.kilometers ?? 0) >= 5)
+                     ranFiveK: result.isNonstopFiveK || (stretch?.kilometers ?? 0) >= 5,
+                     kilometers: kilometers ?? (result.run.race?.isRace == true && result.finishedEveryPart ? result.run.race?.kilometers ?? 0 : 0))
         }
     }
 }

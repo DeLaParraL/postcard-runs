@@ -27,7 +27,7 @@ public struct DayContext: Sendable {
 public struct Guidance: Equatable, Sendable {
     /// Which row of the daily list decided. The raw value is the row's place in the list.
     public enum Rule: Int, Sendable {
-        case getHelp = 1, unwell, alreadyDone, manySigns, someSigns, weekIsFull, repeatRun, nextRun
+        case getHelp = 1, unwell, alreadyDone, manySigns, someSigns, weekIsFull, repeatRun, nextRun, afterMarathon
     }
 
     public var rule: Rule
@@ -85,6 +85,13 @@ public struct GuidanceEngine: Sendable {
         if day.runDays.contains(day.today) {
             return answer(.alreadyDone, .done, "Nice work. Recovery is when your body adapts.")
         }
+        // After a marathon, no running for a while, however good the numbers look.
+        let coach = planner.coach(day.profile, log: day.log, history: day.history, today: day.today)
+        if let since = coach.daysSinceMarathon, since <= settings.daysAfterMarathon {
+            return since <= 3
+                ? answer(.afterMarathon, .rest, "You ran a marathon. Rest is the whole plan for now.")
+                : answer(.afterMarathon, .walk(minutes: 20...30), "Your body is still repairing itself after the marathon. Walking is plenty.")
+        }
         // 4. Several signs
         if count >= settings.signsForRest || (count >= settings.signsForRestAfterRun && runIsOff) {
             var result = answer(.manySigns, .rest, "\(describe(signs)) Learn something small and still earn your stamp.")
@@ -106,11 +113,13 @@ public struct GuidanceEngine: Sendable {
         }
         // 6. The week's runs are done
         let weekStart = day.today.adding(-settings.weekLookbackDays)
-        if day.runDays.filter({ $0 >= weekStart && $0 < day.today }).count >= settings.runsPerWeek(in: day.profile.stage) {
+        if day.runDays.filter({ $0 >= weekStart && $0 < day.today }).count >= planner.runsPerWeek(day.profile, log: day.log, history: day.history, today: day.today) {
             let strengthDays = Set(day.history.workouts(.strength, from: weekStart, through: day.today.adding(-1)).map(\.day)).count
-            return strengthDays >= settings.strengthDaysPerWeek
+            let needsBalance = (day.log.about?.age(on: day.today) ?? 0) >= settings.balanceWorkAge
+            return strengthDays >= (needsBalance ? settings.strengthDaysFrom65 : settings.strengthDaysPerWeek)
                 ? answer(.weekIsFull, .walk(minutes: 20...30), "Your runs and strength work are done. An easy walk is plenty.")
-                : answer(.weekIsFull, .strength(minutes: 15...20), "Your runs are done. Stronger legs support your running.")
+                : answer(.weekIsFull, .strength(minutes: 15...20), needsBalance ? "Your runs are done. Add some balance work, such as standing on one leg beside a wall."
+                                                                                        : "Your runs are done. Stronger legs support your running.")
         }
         // 7. Repeat rather than progress
         let since = day.daysSinceRun
@@ -131,12 +140,27 @@ public struct GuidanceEngine: Sendable {
         }
         // 8. The next step
         let run = planner.next(day.profile, log: day.log, history: day.history, today: day.today)
+        if let step = run.race {
+            return answer(.nextRun, .run(run), Self.reason(for: step))
+        }
         let reason = switch (since, count) {
         case (nil, _): "Your first run is mostly walking. Starting gently is how it sticks."
         case (_, _): run.style.isHard ? "You're rested, and you have the base for one harder run this week."
                                       : "You're rested and ready for the next step."
         }
         return answer(.nextRun, .run(run), reason)
+    }
+
+    static func reason(for step: RaceStep) -> String {
+        let distance = "about \(GoalProgress.kilometers(step.kilometers))"
+        if step.isRace {
+            return step.plan == .marathon
+                ? "This is much longer than any training run, so it carries more risk. Start slowly, walk when you want, and stop if you feel unwell."
+                : "This is a little longer than your training runs. Start slowly, and walk when you want."
+        }
+        if !step.isLong { return "Today is \(distance). Go easy enough to talk in full sentences." }
+        return step.isFull ? "This week's long run is \(distance). Go easy enough to talk, and walk when you want."
+                           : "This long run is \(distance), shorter than planned, so it doesn't grow too fast."
     }
 
     private func isRunOff(_ day: DayContext) -> Bool {

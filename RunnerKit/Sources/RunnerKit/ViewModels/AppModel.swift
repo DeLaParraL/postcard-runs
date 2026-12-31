@@ -124,6 +124,20 @@ public final class AppModel {
         if setupStep == .done { recalculate() } else { save() }
     }
 
+    public func setMoreRecovery(_ isOn: Bool) {
+        // The two versions have different week counts, so land on the same long run instead.
+        let old = RacePlan.plan(for: state.profile.racePlan, moreRecovery: state.log.moreRecovery == true)
+        if let old, old.weeks.indices.contains(state.profile.raceWeek),
+           let new = RacePlan.plan(for: old.goal, moreRecovery: isOn) {
+            let week = old.weeks[state.profile.raceWeek]
+            state.profile.raceWeek = week.kind == .race ? new.weeks.count - 1
+                : new.weeks.firstIndex { $0.kind != .easier && $0.long >= week.long } ?? 0
+            if week.kind == .taper { state.profile.raceWeek = new.weeks.firstIndex { $0.kind == .taper && $0.long == week.long } ?? state.profile.raceWeek }
+        }
+        state.log.moreRecovery = isOn
+        if setupStep == .done { recalculate() } else { save() }
+    }
+
     public func finishScreening(needsDoctor: Bool) {
         state.log.finishedScreening = true
         state.log.needsDoctor = needsDoctor

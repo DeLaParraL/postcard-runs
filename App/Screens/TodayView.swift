@@ -7,6 +7,8 @@ struct TodayView: View {
     @State private var model: TodayViewModel
     @State private var showsWhy = false
     @State private var showsSettings = false
+    /// The launch argument "-page plan" opens the plan, for screenshots.
+    @State private var showsPlan = UserDefaults.standard.string(forKey: "page") == "plan"
 
     init(app: AppModel) {
         self.app = app
@@ -44,6 +46,7 @@ struct TodayView: View {
         }
         .refreshable { await app.refresh() }
         .sheet(isPresented: $showsWhy) { WhyView(model: model).presentationBackground { Theme.background } }
+        .sheet(isPresented: $showsPlan) { PlanView(app: app).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app).presentationBackground { Theme.background } }
     }
 
@@ -176,6 +179,7 @@ struct TodayView: View {
                 Button("Change") { showsSettings = true }.frame(minHeight: 44)
             }
             GoalBar(goal: model.goal)
+            Button("See my plan") { showsPlan = true }.frame(minHeight: 44)
         }
     }
 }

@@ -25,18 +25,25 @@ public struct GoalProgress: Equatable, Sendable {
                 (line, fraction) = ("Your first run sets the starting point", 0)
             }
         case .tenK, .halfMarathon, .marathon:
+            let coach = state.engine.planner.coach(state.profile, log: state.log, history: state.history, today: today)
             let target = state.profile.goal?.kilometers ?? 0
-            let farthest = state.history.workouts.filter { $0.kind == .run }.compactMap(\.kilometers).max() ?? 0
-            let longest = record.longestNonstop()
-            if farthest >= target {
-                (line, next, fraction) = ("You've covered \(Self.kilometers(farthest))", "Pick a new goal when you're ready", 1)
-            } else if farthest > 0 {
-                (line, fraction) = ("Longest distance: \(Self.kilometers(farthest)) of \(Self.kilometers(target))", farthest / target)
-            } else if longest > 0 {
-                // Without a recorded distance, minutes are the honest measure and there is no bar.
-                line = "Longest run so far: \(Wording.minutes(longest))"
+            let recorded = state.history.workouts.filter { $0.kind == .run }.compactMap(\.kilometers).max() ?? 0
+            if coach.hasFinishedGoal || recorded >= target - 0.2 {
+                (line, next, fraction) = ("You've covered \(Self.kilometers(target))", "Pick a new goal when you're ready", 1)
             } else {
-                (line, fraction) = ("Your first run sets the starting point", 0)
+                if let plan = coach.activePlan, !coach.isFinished {
+                    let isStep = plan.goal != state.profile.goal
+                    line = "Week \(state.profile.raceWeek + 1) of \(plan.weeks.count)" + (isStep ? " in the \(plan.goal.shortName) plan, your next step" : "")
+                    if !coach.isReady(for: plan), plan.weeks[state.profile.raceWeek].kind == .race {
+                        next = "Your longest run is short for this race. Choose a shorter race or a later date."
+                    }
+                } else {
+                    line = "Building the base for your plan"
+                }
+                if recorded > 0 {
+                    fraction = min(recorded / target, 0.99)
+                    next = next ?? "Longest run: \(Self.kilometers(recorded)) of \(Self.kilometers(target))"
+                }
             }
         case .comfortable:
             let sessions = RunPlanner.runWalkPlan.count

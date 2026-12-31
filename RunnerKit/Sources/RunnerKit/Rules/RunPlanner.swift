@@ -33,7 +33,19 @@ public struct RunPlanner: Sendable {
         PlannedRun(name: "Easy run", blocks: [Block([Segment(.run, minutes)])])
     }
 
+    public func coach(_ profile: RunnerProfile, log: TrainingLog, history: HealthHistory, today: Day) -> RaceCoach {
+        RaceCoach(profile: profile, log: log, history: history, today: today, settings: settings)
+    }
+
+    public func runsPerWeek(_ profile: RunnerProfile, log: TrainingLog, history: HealthHistory, today: Day) -> Int {
+        let coach = coach(profile, log: log, history: history, today: today)
+        if let plan = coach.activePlan, !coach.isFinished { return plan.runsPerWeek }
+        return settings.runsPerWeek(in: profile.stage) - (log.moreRecovery == true ? 1 : 0)
+    }
+
     public func next(_ profile: RunnerProfile, log: TrainingLog, history: HealthHistory, today: Day) -> PlannedRun {
+        let coach = coach(profile, log: log, history: history, today: today)
+        if profile.stage > .runWalk, let run = coach.next() { return run }
         switch profile.stage {
         case .runWalk:
             return Self.runWalkPlan[min(max(profile.planPosition, 0), Self.runWalkPlan.count - 1)]
@@ -41,7 +53,7 @@ public struct RunPlanner: Sendable {
             return Self.easy(easyMinutes(log: log, history: history, today: today))
         case .build:
             let hadKeyRun = log.results.contains { $0.run.style.isHard && today - $0.day <= settings.weekLookbackDays }
-            if !hadKeyRun, let key = keyRun(profile.goal, log: log, history: history, today: today) { return key }
+            if !hadKeyRun, coach.activePlan == nil, let key = keyRun(profile.goal, log: log, history: history, today: today) { return key }
             return Self.easy(easyMinutes(log: log, history: history, today: today))
         }
     }
@@ -77,7 +89,7 @@ public struct RunPlanner: Sendable {
     }
 
     private func longer(log: TrainingLog, history: HealthHistory, today: Day) -> PlannedRun {
-        let minutes = limit(log: log, history: history, today: today)
+        let minutes = min(limit(log: log, history: history, today: today), settings.longestTrainingMinutes)
         return PlannedRun(name: "Longer run", style: .longer, blocks: [Block([Segment(.run, minutes)])])
     }
 

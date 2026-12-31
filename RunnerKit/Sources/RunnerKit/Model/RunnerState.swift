@@ -18,6 +18,7 @@ public struct RunnerState: Sendable {
     /// Works out today's guidance and notes what it was, so the stamp can be judged against it later.
     public mutating func refresh(today: Day) -> (guidance: Guidance, rewards: [Reward]) {
         var rewards = moveToBuildIfReady(today: today)
+        profile = engine.planner.coach(profile, log: log, history: history, today: today).updatedProfile()
         let guidance = engine.guidance(for: DayContext(today: today, profile: profile, log: log, history: history))
 
         if guidance.rule != .alreadyDone, !profile.hasStamp(on: today) {
@@ -57,8 +58,13 @@ public struct RunnerState: Sendable {
 
         // Only a day that suggested a run gives a stamp for running, so the game never argues with the advice.
         var rewards = entry?.suggested == .run ? profile.addStamp(.run, on: today) : []
-        for card in PostcardCatalog.earnedMilestones(by: result, stretch: workout?.stretch) { rewards += profile.addPostcard(card, on: today) }
+        for card in PostcardCatalog.earnedMilestones(by: result, stretch: workout?.stretch, kilometers: workout?.kilometers) { rewards += profile.addPostcard(card, on: today) }
 
+        if entry?.movesPlanForward == true, result.finishedEveryPart, let step = result.run.race,
+           step.isLong, step.plan == profile.racePlan, step.week == profile.raceWeek {
+            if step.isFull { profile.raceWeek += 1 }
+            profile.raceWeekStarted = today.adding(1)
+        }
         if entry?.movesPlanForward == true, result.finishedEveryPart, profile.stage == .runWalk {
             profile.planPosition += 1
             if profile.planPosition >= RunPlanner.runWalkPlan.count {

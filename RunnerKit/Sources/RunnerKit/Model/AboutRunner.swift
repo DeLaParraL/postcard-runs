@@ -1,48 +1,32 @@
 import Foundation
 
-/// Answers that help choose a safe plan. They stay on the iPhone, in the training log.
+/// Answers that help choose advice. They stay on the iPhone, in the training log.
 public struct AboutRunner: Codable, Equatable, Sendable {
-    public enum Gender: String, Codable, CaseIterable, Identifiable, Sendable {
-        case woman, man, nonBinary, notSaid
+    /// One question with four answers. The app asks for nothing it wouldn't use,
+    /// so there is no second question about anyone's body.
+    public enum Answer: String, Codable, CaseIterable, Identifiable, Sendable {
+        case female, male, nonBinary, notSaid
         public var id: String { rawValue }
         public var name: String {
             switch self {
-            case .woman: "Woman"
-            case .man: "Man"
+            case .female: "Female"
+            case .male: "Male"
             case .nonBinary: "Non-binary"
             case .notSaid: "Prefer not to say"
             }
         }
     }
 
-    /// What the running research calls sex. The plan uses this and never the gender above.
-    public enum Sex: String, Codable, CaseIterable, Identifiable, Sendable {
-        case female, male, notSaid
-        public var id: String { rawValue }
-        public var name: String {
-            switch self {
-            case .female: "Female"
-            case .male: "Male"
-            case .notSaid: "Not sure or prefer not to say"
-            }
-        }
-    }
-
     public var birthYear: Int
-    public var gender: Gender
-    public var sex: Sex
+    public var answer: Answer
 
-    public init(birthYear: Int, gender: Gender = .notSaid, sex: Sex = .notSaid) {
+    public init(birthYear: Int, answer: Answer = .notSaid) {
         self.birthYear = birthYear
-        self.gender = gender
-        self.sex = sex
+        self.answer = answer
     }
 
-    /// Without a full birthday the age can be a year off, so each rule uses the careful end.
-    public func ages(in year: Int) -> ClosedRange<Int> {
-        let oldest = max(year - birthYear, 1)
-        return (oldest - 1)...oldest
-    }
+    /// The age this runner reaches this year. Without a full birthday it can be a year high.
+    public func age(on day: Day) -> Int { day.year - birthYear }
 }
 
 extension Day {

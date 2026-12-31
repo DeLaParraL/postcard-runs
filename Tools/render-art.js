@@ -24,7 +24,9 @@ const write = (cat, name, png, extra) => {
   const cards = { 'card-city': ['c-city'], 'card-morning': ['c-morning'], 'card-beach': ['c-beach'], 'card-pier': ['c-pier'],
     'card-city-teal': ['c-city', 'hue-rotate(-95deg)'], 'card-pier-night': ['c-pier', 'hue-rotate(-60deg) brightness(.72)'],
     'card-pier-dawn': ['c-pier', 'hue-rotate(35deg) brightness(1.12) saturate(.8)'], 'card-morning-violet': ['c-morning', 'hue-rotate(60deg)'],
-    'card-beach-night': ['c-beach', 'hue-rotate(62deg) brightness(.62)'], 'card-beach-gold': ['c-beach', 'hue-rotate(28deg) saturate(1.1)'] };
+    'card-beach-night': ['c-beach', 'hue-rotate(62deg) brightness(.62)'], 'card-beach-gold': ['c-beach', 'hue-rotate(28deg) saturate(1.1)'],
+    'card-city-gold': ['c-city', 'hue-rotate(38deg) saturate(1.15)'], 'card-pier-violet': ['c-pier', 'hue-rotate(-38deg) saturate(1.1)'],
+    'card-beach-dawn': ['c-beach', 'hue-rotate(-28deg) brightness(1.1) saturate(.85)'] };
   for (const [name, [src, f]] of Object.entries(cards)) write('App.xcassets', `${name}.imageset`, await shot(src, 390, 260, 3, f ? `filter:${f}` : ''), x3);
   for (let i = 1; i <= 5; i++) write('Shared.xcassets', `stamp-${i}.imageset`, await shot('stamp' + i, 176, 211, 3, '', true), x3);
   for (const s of ['run', 'rest']) write('Widget.xcassets', `scene-${s}-small.imageset`, await shot(s, 170, 170, 3, 'margin-top:-58px'), x3);

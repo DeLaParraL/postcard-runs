@@ -55,6 +55,17 @@ public enum Goal: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// For the middle of a sentence.
+    public var shortName: String {
+        switch self {
+        case .firstFiveK: "5K"
+        case .tenK: "10K"
+        case .halfMarathon: "half marathon"
+        case .marathon: "marathon"
+        default: name
+        }
+    }
+
     /// The race distance, for goals that have one.
     public var kilometers: Double? {
         switch self {

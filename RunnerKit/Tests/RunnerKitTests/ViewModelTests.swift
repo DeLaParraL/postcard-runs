@@ -15,7 +15,7 @@ import Testing
         #expect(app.setupStep == .goal && app.guidance == nil)
         app.choose(.firstFiveK)
         #expect(app.setupStep == .about)
-        app.tellAbout(AboutRunner(birthYear: 1990, gender: .nonBinary, sex: .female))
+        app.tellAbout(AboutRunner(birthYear: 1990, answer: .nonBinary))
         #expect(app.setupStep == .screening)
         app.finishScreening(needsDoctor: false)
         #expect(app.setupStep == .health && services.accessRequests == 0, "nothing is asked of Health before the runner agrees")

@@ -49,7 +49,8 @@ public struct StartingPoint: Equatable, Sendable {
         var cards: [EarnedPostcard] = []
         for run in runs.sorted(by: { $0.day < $1.day }) {
             for card in PostcardCatalog.milestones where !cards.contains(where: { $0.id == card.id }) {
-                if PostcardCatalog.isEarned(card, minutes: run.stretch?.minutes ?? 0, ranFiveK: (run.stretch?.kilometers ?? 0) >= 5) {
+                if PostcardCatalog.isEarned(card, minutes: run.stretch?.minutes ?? 0, ranFiveK: (run.stretch?.kilometers ?? 0) >= 5,
+                                            kilometers: run.kilometers ?? 0) {
                     cards.append(EarnedPostcard(id: card.id, day: run.day))
                 }
             }
