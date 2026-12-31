@@ -19,22 +19,27 @@ final class RunRecorder: NSObject {
     @ObservationIgnored private let store = HKHealthStore()
     @ObservationIgnored private var session: HKWorkoutSession?
     @ObservationIgnored private var builder: HKLiveWorkoutBuilder?
+    @ObservationIgnored private var route: RouteRecorder?
     @ObservationIgnored private var ticker: Task<Void, Never>?
 
     /// Enough to pick a run back up if the app stops in the middle of it.
     private struct Saved: Codable {
         var run: PlannedRun
         var edges: [Int]?
+        var recordsRoute: Bool?
     }
 
     // MARK: Starting
 
-    func start(_ run: PlannedRun, edges: [Int]?, onTreadmill: Bool) async {
+    func start(_ run: PlannedRun, edges: [Int]?, onTreadmill: Bool, recordsRoute: Bool) async {
         guard phase == .idle else { return }
         phase = .starting
         isPractice = false
         do {
-            try await store.requestAuthorization(toShare: [.workoutType()], read: [HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning)])
+            let recordsRoute = recordsRoute && !onTreadmill
+            var toShare: Set<HKSampleType> = [.workoutType()]
+            if recordsRoute { toShare.insert(HKSeriesType.workoutRoute()) }
+            try await store.requestAuthorization(toShare: toShare, read: [HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning)])
             guard store.authorizationStatus(for: .workoutType()) == .sharingAuthorized else {
                 phase = .failed("To record runs here, allow Workouts for this app: on your Watch, open Settings, then Health, then Apps.")
                 return
@@ -50,7 +55,8 @@ final class RunRecorder: NSObject {
             try await builder?.beginCollection(at: now)
             // The iPhone reads this to give treadmill runs their own postcard.
             if onTreadmill { try await builder?.addMetadata([HKMetadataKeyIndoorWorkout: true]) }
-            if let data = try? JSONEncoder().encode(Saved(run: run, edges: edges)) { WatchStore.write(data, to: .currentRun) }
+            if let data = try? JSONEncoder().encode(Saved(run: run, edges: edges, recordsRoute: recordsRoute)) { WatchStore.write(data, to: .currentRun) }
+            if recordsRoute { recordRoute() }
             begin(run, edges: edges)
         } catch {
             session?.end()
@@ -65,7 +71,18 @@ final class RunRecorder: NSObject {
         connect(session, configuration: session.workoutConfiguration)
         let saved = WatchStore.read(.currentRun).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
         begin(saved?.run ?? PlannedRun(name: "Run", warmup: 0, blocks: [], cooldown: 0), edges: saved?.edges)
-        if session.state == .paused { phase = .paused }
+        if saved?.recordsRoute == true { recordRoute() }
+        if session.state == .paused { pause() }
+    }
+
+    private func recordRoute() {
+        route = RouteRecorder(store: store)
+        route?.start()
+    }
+
+    private func pause() {
+        phase = .paused
+        route?.isPaused = true
     }
 
     private func connect(_ session: HKWorkoutSession, configuration: HKWorkoutConfiguration) {
@@ -138,6 +155,7 @@ final class RunRecorder: NSObject {
         guard phase == .running || phase == .paused, !isPractice else { return }
         if phase == .running { session?.pause() }
         phase = .stretching
+        route?.isPaused = true
         ticker?.cancel()
         let start = Date()
         stretch = GuidedMove.at(0, in: GuidedMove.stretches)
@@ -163,6 +181,7 @@ final class RunRecorder: NSObject {
 
     func discard() {
         guard !isPractice else { return close() }
+        route?.discard()
         builder?.discardWorkout()
         session?.end()
         close()
@@ -182,6 +201,7 @@ final class RunRecorder: NSObject {
     private func forgetSession() {
         session = nil
         builder = nil
+        route = nil
         WatchStore.delete(.currentRun)
     }
 
@@ -190,7 +210,7 @@ final class RunRecorder: NSObject {
         ticker?.cancel()
         do {
             try await builder.endCollection(at: date)
-            _ = try await builder.finishWorkout()
+            if let workout = try await builder.finishWorkout() { await route?.finish(with: workout) }
             phase = .saved
         } catch {
             phase = .failed("The run couldn't be saved to Apple Health.")
@@ -201,8 +221,10 @@ final class RunRecorder: NSObject {
 
     private func sessionChanged(to state: HKWorkoutSessionState, at date: Date) {
         switch state {
-        case .running where phase == .paused: phase = .running
-        case .paused where phase == .running: phase = .paused
+        case .running where phase == .paused:
+            phase = .running
+            route?.isPaused = false
+        case .paused where phase == .running: pause()
         case .stopped: Task { await finish(at: date) }
         // Another workout took over, so keep what this run recorded.
         case .ended where [.running, .paused, .stretching].contains(phase): Task { await finish(at: date) }
@@ -213,6 +235,7 @@ final class RunRecorder: NSObject {
     private func sessionFailed() {
         guard isOnScreen, phase != .saved else { return }
         ticker?.cancel()
+        route?.discard()
         phase = .failed("The run stopped unexpectedly. Another workout may have started.")
         forgetSession()
     }

@@ -68,7 +68,7 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How is the runner drawn?** `RunnerPose` works like a puppet. It holds seven key poses of a stride, blends smoothly between them, and gives back the joints. `OpeningScene` draws rounded limbs between those joints in a SwiftUI `Canvas`. The math is in the shared core, so tests check that the stride has no jumps and that both feet leave the ground.
 
-**What would you do next?** Support runners without a Watch, record routes in our own run screen, and check the guessed limits against real runners' data.
+**What would you do next?** Support runners without a Watch, and check the guessed limits against real runners' data.
 
 ## Things to be honest about
 

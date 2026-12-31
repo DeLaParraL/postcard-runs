@@ -140,6 +140,21 @@ import Testing
         #expect(services.snapshot?.watch == WatchGuide(), "no ranges, and no nagging about them")
     }
 
+    @Test func routesNeedTheirOwnYes() async {
+        let services = SampleServices(.freshMorning)
+        let app = services.makeApp()
+        await app.refresh()
+        await app.setUsesRoutes(false)
+        #expect(services.snapshot?.watch != nil && services.snapshot?.watch?.recordsRoute == nil)
+        await app.setUsesRoutes(true)
+        #expect(services.snapshot?.watch?.recordsRoute == true && services.snapshot?.forWidget.watch == nil)
+        await app.setUsesRoutes(false)
+        #expect(services.snapshot?.watch?.recordsRoute == nil)
+        await app.chooseHealth(false)
+        await app.setUsesRoutes(true)
+        #expect(services.snapshot?.watch == nil)
+    }
+
     @Test func aConditionOrNoHealthKeepsRangesAway() async {
         let services = SampleServices(.freshMorning)
         let app = services.makeApp()
