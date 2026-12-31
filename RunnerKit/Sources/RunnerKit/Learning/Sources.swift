@@ -1,9 +1,7 @@
 /// Where the plans and the advice come from. Numbers with no study behind them are marked as guesses in GuidanceSettings.
 extension Source {
     static let vo2Max = [
-        Source(claim: "Fitness, long life and heart health: a link, not proof", name: "Review covering 20.9 million observations", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11103301"),
-        Source(claim: "Fitness and long life in 122,007 patients", name: "Cleveland Clinic", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6324439"),
-        Source(claim: "Training didn't clearly change deaths over five years", name: "Norwegian trial of 1,567 older adults", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7539760"),
+        Source(claim: "Fitness and heart health: a link, not proof", name: "Review covering 20.9 million observations", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11103301"),
         Source(claim: "What limits VO2 max", name: "University of New Mexico", url: "https://www.unm.edu/~rrobergs/478LimitingFactorsReview.pdf"),
         Source(claim: "Easy running and intervals both raise it", name: "Review of 28 trials in Sports Medicine", url: "https://link.springer.com/10.1007/s40279-015-0365-0"),
         Source(claim: "The 4 x 4 session, how hard it should feel, and who should see a doctor first", name: "Norwegian University of Science and Technology", url: "https://www.ntnu.edu/cerg/advice"),
@@ -18,7 +16,6 @@ extension Source {
         Source(claim: "Marathon rest, and seeing a doctor first", name: "Mass General Brigham, a Harvard teaching hospital system", url: "https://www.massgeneralbrigham.org/en/health-wellness/marathon-training-plan"),
         Source(claim: "Longest marathon training run", name: "Study led by Erasmus University", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7496388"),
         Source(claim: "The 10 percent limit on a single run", name: "Study led by Aarhus University", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110"),
-        Source(claim: "Small amounts of running and living longer", name: "Study led by Iowa State University", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4131752"),
         Source(claim: "Injuries in female and male runners", name: "Review in Sports Medicine", url: "https://link.springer.com/article/10.1007/s40279-020-01412-7"),
         Source(claim: "Age and running injuries", name: "Study in PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7856562/"),
         Source(claim: "Balance and strength from age 65", name: "World Health Organization guidelines", url: "https://bjsm.bmj.com/content/54/24/1451"),

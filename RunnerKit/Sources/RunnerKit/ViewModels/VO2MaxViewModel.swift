@@ -43,10 +43,10 @@ public final class VO2MaxViewModel {
 
     public static let whyItMatters = [
         "The same pace starts to feel easier, because it uses a smaller share of your engine.",
+        "You have more left over for hills, stairs and longer runs.",
         "It goes along with a healthier heart.",
-        "Fitter people tend to live longer.",
     ]
-    public static let whyHonesty = "The last two are links found in large studies. They don't prove that raising your number adds years."
+    public static let whyHonesty = "The heart link comes from large studies. It can't promise a result for any one person."
     public static let howToBuild = [
         "Run easy most of the time. It does most of the work.",
         "Once you have a base, add one hard session a week.",

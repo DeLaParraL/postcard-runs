@@ -70,7 +70,7 @@ public enum LessonLibrary {
                paragraphs: ["VO2 max is the most oxygen your body can use when it works its hardest. Think of it as the size of your engine.",
                             "Each breath brings in oxygen, your heart pumps it around, and your muscles use it. In healthy people, the heart's pumping is usually what sets the limit.",
                             "With a bigger engine, the same pace uses a smaller share of it. That is why a run that once felt hard starts to feel easy.",
-                            "Fitter people also tend to have healthier hearts and live longer. Those studies show a link. They can't promise that raising your own number adds years."],
+                            "Fitness also goes along with a healthier heart. That is a pattern across many people, so it can't promise a result for any one person."],
                question: .init(prompt: "Your VO2 max goes up. How does your usual pace feel?", answers: ["Easier", "Harder"], correct: 0,
                                ifWrong: "A bigger engine works less hard at the same speed. Try the other one.",
                                ifRight: "That's it. The same run takes a smaller share of what you have."),

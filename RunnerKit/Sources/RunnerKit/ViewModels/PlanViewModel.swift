@@ -65,7 +65,7 @@ public final class PlanViewModel {
             guard let plan = goalPlan else { return "" }
             return "The \(plan.goal.shortName) plan itself is \(plan.weeks.count) weeks, with \(plan.runsPerWeek) runs a week. The longest training run is \(GoalProgress.kilometers(plan.longestTraining)). Every training run is easy, and walking is always allowed."
         case .comfortable, .feelBetter:
-            return "\(runs == 2 ? "Two" : "Two or three") short sessions a week, with walking whenever you want. There is no end date. In a large study, people who ran even less than 51 minutes a week tended to live longer than people who didn't run."
+            return "\(runs == 2 ? "Two" : "Two or three") short sessions a week, with walking whenever you want. There is no end date, and short sessions count."
         case .getFitter:
             return "Easy running builds your base first. Then come 12 weeks with one hard session, one longer easy run and \(coach.moreRecovery ? "nothing else, because more recovery is on" : "one short easy run"). After that, the last four weeks repeat to keep what you built."
         default:

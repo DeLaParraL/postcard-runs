@@ -553,3 +553,19 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         #expect(page.isMyGoal && TodayViewModel(app: app).kicker == "Building your VO2 max")
     }
 }
+
+/// A design rule: motivate with how running feels, never with how long people live.
+@MainActor @Suite struct NoTalkOfLifespan {
+    @Test func nothingMentionsIt() async {
+        let app = SampleServices(.vo2Plan).makeApp()
+        await app.refresh()
+        var words = VO2MaxViewModel.whyItMatters + VO2MaxViewModel.howToBuild + [VO2MaxViewModel.whyHonesty, VO2MaxViewModel.accuracy]
+        words += LessonLibrary.all.flatMap { $0.paragraphs + [$0.title, $0.summary, $0.question.prompt, $0.question.ifRight, $0.question.ifWrong] }
+        words += (Source.vo2Max + Source.all).map(\.claim)
+        for goal in Goal.allCases {
+            app.choose(goal)
+            words += [PlanViewModel(app: app).overview, goal.summary] + PlanViewModel(app: app).personal
+        }
+        for text in words { #expect(!["live longer", "living longer", "long life", "lifespan", "death", "adds years"].contains { text.lowercased().contains($0) }, "\(text)") }
+    }
+}
