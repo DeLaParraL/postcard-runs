@@ -132,6 +132,14 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         #expect(!read.contains("coming-back"))
         for lesson in LessonLibrary.all { #expect(lesson.question.answers.indices.contains(lesson.question.correct)) }
     }
+    /// Links are identified by their address, so a repeated one would disappear from the list.
+    @Test func lessonSourcesAreUniqueSecureLinks() {
+        #expect(LessonLibrary.lesson(id: "breath-work")?.sources.isEmpty == false)
+        for lesson in LessonLibrary.all {
+            #expect(Set(lesson.sources.map(\.url)).count == lesson.sources.count)
+            for source in lesson.sources { #expect(source.url.hasPrefix("https://") && !source.claim.isEmpty && !source.name.isEmpty) }
+        }
+    }
 }
 
 @Suite struct RestDays {
@@ -536,7 +544,7 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         #expect(view.kicker == "VO2 max plan, week 6 of 12" && view.title == "Strong repeats for 36 minutes", "\(view.kicker) \(view.title)")
         #expect(view.planSteps == ["Warm up with a 5 minute walk", "Run 5 min", "3 times: faster 3 min, walk 3 min", "Faster 3 min"], "\(view.planSteps)")
         #expect(page.weeks.first(where: \.isNow)?.id == 6 && page.weeks.filter(\.isDone).count == 5)
-        #expect(page.isImproving && page.isMyGoal && page.lessons.count == 3 && page.minutesThisWeek != nil)
+        #expect(page.isImproving && page.isMyGoal && page.lessons.count == 4 && page.minutesThisWeek != nil)
         #expect(PlanViewModel(app: app).weeks == page.weeks)
     }
     @Test func beginnersAreToldTheyAreAlreadyBuildingIt() async {

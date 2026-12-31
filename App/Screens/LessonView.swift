@@ -36,6 +36,7 @@ struct LessonView: View {
             PostcardImage(art: model.lesson.art, description: "", height: 170).accessibilityHidden(true)
         }
         ForEach(model.lesson.paragraphs, id: \.self) { Text($0).lineSpacing(4) }
+        if !model.lesson.sources.isEmpty { SourceList(sources: model.lesson.sources) }
         Button("Next") { model.showQuestion() }.buttonStyle(.main)
     }
 

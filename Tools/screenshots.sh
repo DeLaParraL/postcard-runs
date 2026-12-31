@@ -39,6 +39,7 @@ shot vo2-plan -sample vo2Plan -page plan
 shot vo2-progress -sample vo2Plan -tab progress
 shot vo2-lesson -sample vo2Plan -open vo2Lesson
 shot build-lesson -sample vo2Plan -open buildLesson
+shot breath-lesson -sample vo2Plan -open breathLesson
 shot today-rest -sample tiredMorning
 shot today-numbers -sample weekNine
 for tab in progress postcards learn; do shot "$tab" -sample weekNine -tab "$tab"; done

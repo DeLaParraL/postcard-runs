@@ -9,6 +9,17 @@ extension Source {
         Source(claim: "How a Watch estimates VO2 max, and how far off it can be", name: "Apple", url: "https://www.apple.com/health/pdf/Using_Apple_Watch_and_iPhone_to_estimate_Cardio_Fitness_with_VO2_max.pdf"),
     ]
 
+    static let breathWork = [
+        Source(claim: "What limits VO2 max", name: "Bassett and Howley, Medicine & Science in Sports & Exercise, 2000", url: "https://www.unm.edu/~rrobergs/478LimitingFactorsReview.pdf"),
+        Source(claim: "Breathing devices: no clear rise in VO2 max across five studies", name: "Fernández-Lázaro and others, Int. J. of Environmental Research and Public Health, 2021", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8297193/"),
+        Source(claim: "Breathing training and better time trials in healthy people", name: "Illi and others, Sports Medicine, 2012", url: "https://link.springer.com/doi/10.1007/BF03262290"),
+        Source(claim: "Breathing training and better time trials in athletes", name: "Review of 21 trials, Journal of Strength and Conditioning Research, 2013", url: "https://pubmed.ncbi.nlm.nih.gov/22836606/"),
+        Source(claim: "16 runners, with and without breathing drills", name: "Wolff, Sherman and Horswill, Sports, 2025", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11860393/"),
+        Source(claim: "48 runners who all did breathing training", name: "Lee and Kim, Bioengineering, 2026", url: "https://www.mdpi.com/2306-5354/13/1/11"),
+        Source(claim: "Breath holds: no clear change in VO2 max across four studies", name: "de Asís-Fernández and others, Frontiers in Physiology, 2022", url: "https://www.frontiersin.org/articles/10.3389/fphys.2022.964144/full"),
+        Source(claim: "The danger of breath holds in water", name: "Australian Institute of Sport", url: "https://www.ausport.gov.au/ais/position_statements/breath-hold-training"),
+    ]
+
     static let zones = [
         Source(claim: "Estimating your highest heart rate, and how far off it can be", name: "Study by the University of Colorado", url: "https://webs.um.es/jlyuste/documts/tanaka.pdf"),
         Source(claim: "The talk test", name: "Centers for Disease Control and Prevention", url: "https://www.cdc.gov/physical-activity-basics/measuring/"),

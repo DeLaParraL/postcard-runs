@@ -20,6 +20,8 @@ public struct Lesson: Identifiable, Hashable, Sendable {
     public var moments: Set<Moment>
     public var figure: Figure?
     public var art: String
+    /// Shown under the lesson as links, for topics where the runner may want to check the research.
+    public var sources: [Source] = []
 }
 
 /// Drafts written for a general audience. A running coach or sports clinician
@@ -151,6 +153,16 @@ public enum LessonLibrary {
                                ifWrong: "You're not failing. Plenty of everyday things can hide progress. Try the other one.",
                                ifRight: "That's it. A flat week isn't a lost week."),
                moments: [.afterRun, .rest, .numbers], art: "card-pier"),
+        Lesson(id: "breath-work", title: "Does breath work help?", summary: "What the studies found about VO2 max",
+               paragraphs: ["Breathing drills are popular, and some people say they raise VO2 max. So far, studies don't clearly show that. In healthy people, the heart's pumping usually sets the limit, not the lungs.",
+                            "Some runners train with a small device that makes it harder to breathe in. When one review combined five studies, VO2 max didn't clearly rise. Other reviews did find better time trials, so it may help performance in another way.",
+                            "In one study, 16 runners followed the same running plan for four weeks, and half added breathing drills. VO2 max rose about 3 percent overall, with no clear difference between the groups. The study was small, so a small benefit is still possible.",
+                            "Comparison groups matter. In another study, VO2 max rose in 48 runners, but all of them did breathing training. Without a group that skipped it, nobody can say what caused the rise.",
+                            "Holding your breath as training didn't clearly raise VO2 max either. It can make you pass out, so never practice it in water. This app doesn't use it."],
+               question: .init(prompt: "What has the better evidence for raising VO2 max?", answers: ["Breathing drills", "Regular running"], correct: 1,
+                               ifWrong: "Studies haven't clearly shown that yet. Try the other one.",
+                               ifRight: "That's it. Breathing drills are optional, and running does the work."),
+               moments: [.numbers, .rest], art: "card-balloons", sources: Source.breathWork),
         Lesson(id: "coming-back", title: "Coming back after a break", summary: "You keep more than you think",
                paragraphs: ["Everyone misses a week or two. Some fitness fades, but you don't go back to the beginning.",
                             "The first run back can feel harder than you expect. That passes.",
