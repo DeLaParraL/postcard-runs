@@ -6,6 +6,7 @@ struct TodayView: View {
     let app: AppModel
     @State private var model: TodayViewModel
     @State private var vo2Max: VO2MaxViewModel
+    @State private var shoes: ShoesViewModel
     @State private var showsWhy = false
     @State private var showsSettings = false
     @State private var dimming = 0.0
@@ -24,6 +25,7 @@ struct TodayView: View {
         self.app = app
         _model = State(initialValue: TodayViewModel(app: app))
         _vo2Max = State(initialValue: VO2MaxViewModel(app: app))
+        _shoes = State(initialValue: ShoesViewModel(app: app))
     }
 
     var body: some View {
@@ -36,6 +38,9 @@ struct TodayView: View {
                     guidance
                     questions
                     TapRow(symbol: "lungs.fill", tint: Theme.teal, text: vo2Max.todayLine, link: "See how to build it") { showsVO2Max = true }
+                    if let reminder = shoes.reminder {
+                        TapRow(symbol: "shoe.2.fill", text: reminder.text, link: "Give them a quick look") { app.sheet = .shoes }
+                    }
                     if model.showsNumbers { numbers }
                     stamps
                     goal

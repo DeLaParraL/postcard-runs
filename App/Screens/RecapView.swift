@@ -7,11 +7,13 @@ struct RecapView: View {
     let app: AppModel
     @State private var model: RecapViewModel
     @State private var routes: RoutePostcardsViewModel
+    @State private var shoes: ShoesViewModel
     @State private var sending: RouteRun?
     init(day: Day, app: AppModel) {
         self.app = app
         _model = State(initialValue: RecapViewModel(day: day, app: app))
         _routes = State(initialValue: RoutePostcardsViewModel(app: app))
+        _shoes = State(initialValue: ShoesViewModel(app: app))
     }
 
     var body: some View {
@@ -42,6 +44,15 @@ struct RecapView: View {
                         RouteOffer(model: routes)
                     }
                     heartRate
+                    if let run = shoes.run(on: model.day) {
+                        Panel {
+                            HStack {
+                                Label(run.shoeName, systemImage: "shoe.2.fill").font(.headline)
+                                Spacer(minLength: 8)
+                                ShoeMenu(run: run, model: shoes, title: "Change")
+                            }
+                        }
+                    }
                     Panel(spacing: 6) {
                         Text("For next time").font(.headline)
                         Text(model.nextTime).foregroundStyle(Theme.textSoft)

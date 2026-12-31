@@ -17,6 +17,10 @@ public struct RunnerState: Sendable {
 
     /// Works out today's guidance and notes what it was, so the stamp can be judged against it later.
     public mutating func refresh(today: Day) -> (guidance: Guidance, rewards: [Reward]) {
+        if log.shoes != nil {
+            let runs = runsForShoes()
+            log.shoes?.count(runs)
+        }
         var rewards = moveToBuildIfReady(today: today)
         profile = engine.planner.coach(profile, log: log, history: history, today: today).updatedProfile()
         let guidance = engine.guidance(for: DayContext(today: today, profile: profile, log: log, history: history))

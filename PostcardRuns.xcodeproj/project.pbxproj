@@ -19,6 +19,7 @@
 		23E2A787813CC6A9699223B3 /* Widget.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A7360CF6CA5030C3392C7076 /* Widget.xcassets */; };
 		2618C4E08A9DF67FAD4D6F7A /* SnapshotPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87B55448F44CBC94ADBA9A22 /* SnapshotPublisher.swift */; };
 		355A2A685DFBDA6A0A550E5C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3ED1D02FF6A51CC9514EFEB /* SettingsView.swift */; };
+		5E5A2A685DFBDA6A0A550E5C /* ShoesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EED1D02FF6A51CC9514EFEB /* ShoesView.swift */; };
 		36D84635CF1AC79ACC7B8B56 /* WatchPlanSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC700D103BD525BEDB1B93C6 /* WatchPlanSender.swift */; };
 		46D06D25202FEF7EBBBDC9A4 /* Watch.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 321FDC24961FA3C68C2900AE /* Watch.xcassets */; };
 		4A6CD8ED7FFA82EB77A8BC8C /* App.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 73B9620606872E7F05107016 /* App.xcassets */; };
@@ -143,6 +144,7 @@
 		A7BAB0F158072B0226E7D27F /* App-iCloud.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "App-iCloud.entitlements"; sourceTree = "<group>"; };
 		B02737F9277AD32CCBDCD87C /* VO2MaxView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VO2MaxView.swift; sourceTree = "<group>"; };
 		B3ED1D02FF6A51CC9514EFEB /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		5EED1D02FF6A51CC9514EFEB /* ShoesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoesView.swift; sourceTree = "<group>"; };
 		B4680694255442963A108A38 /* TodayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		BBF5B7571CC5671F2E706D31 /* ProfileStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
 		BDA0CB5E02BC67FE14535A08 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -314,6 +316,7 @@
 				61554AA44C7ED10B9C1BF8A7 /* RecapView.swift */,
 				2A3C082FC1E6E2BD9E497F80 /* RootView.swift */,
 				B3ED1D02FF6A51CC9514EFEB /* SettingsView.swift */,
+				5EED1D02FF6A51CC9514EFEB /* ShoesView.swift */,
 				234F302338CACD6655A14382 /* SetupViews.swift */,
 				899A4D3A5B062E7F146830FC /* StartingPointView.swift */,
 				0E44FECAC6FB8C5099B8EB3A /* SupportView.swift */,
@@ -504,6 +507,7 @@
 				D04422393BF4CF2CD1D0481B /* RecapView.swift in Sources */,
 				9843A46DAE8939925FF4BBD4 /* RootView.swift in Sources */,
 				355A2A685DFBDA6A0A550E5C /* SettingsView.swift in Sources */,
+				5E5A2A685DFBDA6A0A550E5C /* ShoesView.swift in Sources */,
 				1E71AE2CAD2D6F9F9E99EF64 /* SetupViews.swift in Sources */,
 				7ECBC171C130E3905A5066EE /* StartingPointView.swift in Sources */,
 				E350850CA6BED23D80AA8FC2 /* SupportView.swift in Sources */,
