@@ -176,7 +176,8 @@ extension GuidanceEngine {
         let isLastWeek = days < 7
         guard Double(run.totalMinutes) > minutes || (isLastWeek && run.style.isHard) else { return guidance }
         // The walks at each end count toward the total.
-        eased.activity = .run(RunPlanner.easy(max(10, min(minutes, Double(run.totalMinutes)) - 10)))
+        let (running, cooldown) = CoolDown.split(total: max(20, min(minutes, Double(run.totalMinutes))), style: .easy)
+        eased.activity = .run(PlannedRun(name: "Easy run", blocks: [Block([Segment(.run, running)])], cooldown: cooldown))
         eased.reason = "Your race is in \(days) days. Shorter, easy runs help you arrive with fresh legs."
         return eased
     }

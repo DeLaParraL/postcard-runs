@@ -52,7 +52,7 @@ public final class TodayViewModel {
     }
     public var planSteps: [String] {
         guard case .run(let run) = activity, !isDone else { return [] }
-        return run.stepsWithWalks(cooldown: false)
+        return run.stepsWithWalks
     }
 
     public var mainAction: MainAction {

@@ -25,6 +25,13 @@ extension Source {
         Source(claim: "Warm up and cool down with 5 to 10 minutes of walking", name: "Mayo Clinic", url: "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/exercise/art-20045517"),
     ]
 
+    static let coolDown = [
+        Source(claim: "What cooling down does and doesn't do", name: "Van Hooren and Peake, Sports Medicine, 2018", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5999142"),
+        Source(claim: "5 to 10 minutes, and more important after intense exercise", name: "Houston Methodist Hospital", url: "https://www.houstonmethodist.org/blog/articles/2025/sep/if-youre-not-cooling-down-after-a-workout-you-should-be-heres-how-to-get-it-done/"),
+        Source(claim: "Why runners can collapse after stopping, and walking 10 to 15 minutes", name: "University of Utah Health", url: "https://healthcare.utah.edu/healthfeed/2024/08/why-runners-sometimes-collapse-post-race-and-how-recover-safely"),
+        Source(claim: "At least 3 minutes, longer after intervals", name: "Cleveland Clinic", url: "https://health.clevelandclinic.org/why-you-shouldnt-skip-cool-down-exercises"),
+    ]
+
     static let zones = [
         Source(claim: "Estimating your highest heart rate, and how far off it can be", name: "Study by the University of Colorado", url: "https://webs.um.es/jlyuste/documts/tanaka.pdf"),
         Source(claim: "The talk test", name: "Centers for Disease Control and Prevention", url: "https://www.cdc.gov/physical-activity-basics/measuring/"),

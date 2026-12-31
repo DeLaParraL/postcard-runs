@@ -75,7 +75,7 @@ private struct Journey {
         j.live(days: 0..<900)
         #expect(j.races[.marathon] == nil && !j.runDays.isEmpty)
         #expect(goal == .runFarther || j.races[.halfMarathon] != nil)
-        #expect(j.state.log.results.allSatisfy { $0.run.race?.isRace == true || $0.run.totalMinutes <= 220 })
+        #expect(j.state.log.results.allSatisfy { $0.run.race?.isRace == true || $0.run.segments.reduce(0) { $0 + $1.minutes } <= 210 })
     }
 
     @Test func aRunnerWithABaseStartsTheRightPlan() {

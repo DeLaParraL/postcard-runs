@@ -37,7 +37,13 @@ struct PlanSentView: View {
                 }
                 Panel(spacing: 10) {
                     Text(run.name).font(.headline(30, relativeTo: .title2))
-                    PlanStrip(segments: run.segments, steps: run.stepsWithWalks())
+                    PlanStrip(segments: run.segments, steps: run.stepsWithWalks)
+                }
+                if let why = CoolDown.why(run) {
+                    Panel(spacing: 6) {
+                        Label(run.isRealRace ? "After you finish" : "Cool down", systemImage: "figure.walk").font(.subheadline.bold()).foregroundStyle(Theme.teal)
+                        Text(why).foregroundStyle(Theme.textSoft)
+                    }
                 }
                 if app.state.log.onTreadmill(run) {
                     Panel(spacing: 6) {
