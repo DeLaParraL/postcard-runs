@@ -37,6 +37,8 @@ for screen in checkIn planSent feedback stamp; do shot "$screen" -sample freshMo
 shot rest-thanks -sample freshMorning -open rest
 shot rest-done -sample freshMorning -open restDone
 shot rest-gold -sample tiredMorning -open gold
+shot path -sample experiencedRunner -open path
+shot path-beginner -sample firstDay -open path
 shot today-goal -sample experiencedRunner -open today -scroll bottom
 shot refuel -sample freshMorning -open refuel
 shot fuel-line -sample longRunDay

@@ -181,6 +181,33 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
     }
 }
 
+@MainActor @Suite struct RacePathScreens {
+    private func start(_ sample: SampleData, _ goal: Goal) async -> AppModel {
+        let app = SampleServices(sample).makeApp()
+        app.choose(goal)
+        app.tellAbout(AboutRunner(birthYear: 1990))
+        app.finishScreening(needsDoctor: false)
+        await app.chooseHealth(true)
+        StartingPointViewModel(start: app.startingPoint!, app: app).begin(.suggested)
+        return app
+    }
+    @Test func pickingAMarathonExplainsTheFirstStep() async {
+        let app = await start(.experiencedRunner, .marathon)
+        let plan = PlanViewModel(app: app)
+        #expect(app.sheet == .racePath && plan.pathTitle == "First, the 10K plan")
+        #expect(plan.pathExplanation[0].contains("still the marathon") && plan.steps.contains { $0.status == .now })
+        #expect(TodayViewModel(app: app).kicker == "10K plan, toward your marathon")
+        let beginner = await start(.firstDay, .marathon)
+        #expect(beginner.sheet == .racePath && PlanViewModel(app: beginner).pathTitle == "First, build your base")
+    }
+    @Test func goalsThatStartDirectlySayNothing() async {
+        let direct = await start(.experiencedRunner, .tenK)
+        #expect(direct.sheet == nil && TodayViewModel(app: direct).kicker == "Good day to run")
+        let fitter = await start(.firstDay, .getFitter)
+        #expect(fitter.sheet == nil)
+    }
+}
+
 @Suite struct RacePaths {
     /// Picking a marathon can start a shorter plan, so the app has to say why.
     @Test func aShorterPlanIsExplained() {

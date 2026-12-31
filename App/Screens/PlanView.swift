@@ -16,7 +16,7 @@ struct PlanView: View {
                     Text(model.overview)
                     Panel { GoalBar(goal: model.progress) }
                     if let note = model.doctorNote { Panel { Label(note, systemImage: "stethoscope") } }
-                    if !model.steps.isEmpty { steps }
+                    if !model.steps.isEmpty { PathSteps(steps: model.steps) }
                     if !model.needs.isEmpty { needs }
                     if !model.weeks.isEmpty { weeks }
                     Panel(spacing: 12) {
@@ -60,24 +60,6 @@ struct PlanView: View {
         }
     }
 
-    private var steps: some View {
-        Panel(spacing: 14) {
-            Text("Your path").font(.headline)
-            ForEach(model.steps) { step in
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: step.status == .done ? "checkmark.circle.fill" : step.status == .now ? "figure.run.circle.fill" : "circle")
-                        .font(.title3).foregroundStyle(step.status == .ahead ? Theme.textSoft : step.status == .now ? Theme.gold : Theme.teal)
-                        .accessibilityLabel(step.status == .done ? "Done" : step.status == .now ? "You are here" : "Ahead")
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(step.name).font(.subheadline.bold())
-                        Text(step.summary).font(.subheadline).foregroundStyle(Theme.textSoft)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
     private var needs: some View {
         Panel(spacing: 10) {
             Text(model.needsTitle).font(.headline)
@@ -106,6 +88,52 @@ struct PlanView: View {
             } label: {
                 Text(model.weeksTitle).font(.headline).foregroundStyle(.white)
             }
+        }
+    }
+}
+
+/// The plans on the way to a race, with the current one marked.
+struct PathSteps: View {
+    let steps: [PlanViewModel.Step]
+
+    var body: some View {
+        Panel(spacing: 14) {
+            Text("Your path").font(.headline)
+            ForEach(steps) { step in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: step.status == .done ? "checkmark.circle.fill" : step.status == .now ? "figure.run.circle.fill" : "circle")
+                        .font(.title3).foregroundStyle(step.status == .ahead ? Theme.textSoft : step.status == .now ? Theme.gold : Theme.teal)
+                        .accessibilityLabel(step.status == .done ? "Done" : step.status == .now ? "You are here" : "Ahead")
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(step.name).font(.subheadline.bold())
+                        Text(step.summary).font(.subheadline).foregroundStyle(Theme.textSoft)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+/// Shown right after picking a race that starts with a shorter plan.
+struct RacePathView: View {
+    @State private var model: PlanViewModel
+    private let close: () -> Void
+    init(app: AppModel, close: @escaping () -> Void) {
+        _model = State(initialValue: PlanViewModel(app: app))
+        self.close = close
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Headline(model.pathTitle, size: 46).padding(.top, 12)
+                ForEach(model.pathExplanation, id: \.self) { Text($0).lineSpacing(3) }
+                PathSteps(steps: model.steps)
+                Text(model.pathEnding).foregroundStyle(Theme.textSoft)
+                Button("Got it") { close() }.buttonStyle(.main)
+            }
+            .padding(20)
         }
     }
 }

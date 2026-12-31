@@ -31,7 +31,12 @@ public final class TodayViewModel {
 
     public var isLoading: Bool { app.guidance == nil }
     public var isDone: Bool { state.profile.hasStamp(on: app.today) || activity == .done }
-    public var kicker: String { isResting ? "Good call" : Wording.kicker(activity) }
+    public var kicker: String { isResting ? "Good call" : stepLabel ?? Wording.kicker(activity) }
+    /// Names the shorter plan on its own run days, such as "10K plan, toward your marathon".
+    private var stepLabel: String? {
+        guard case .run(let run) = activity, !isDone, let plan = run.race?.plan, let goal = state.profile.goal, plan != goal else { return nil }
+        return "\(plan.shortName.prefix(1).uppercased())\(plan.shortName.dropFirst()) plan, toward your \(goal.shortName)"
+    }
     public var title: String { isResting ? "Resting today" : Wording.title(activity) }
     public var reason: String { isResting ? "Your plan will be here when you're ready." : app.guidance?.reason ?? "" }
 

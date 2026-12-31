@@ -6,13 +6,14 @@ import Observation
 @MainActor @Observable
 public final class AppModel {
     public enum Sheet: Identifiable, Equatable, Sendable {
-        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath
         public var id: String {
             switch self {
             case .checkIn: "checkIn"
             case .runFeedback: "runFeedback"
             case .planSent: "planSent"
             case .support: "support"
+            case .racePath: "racePath"
             case .lesson(let id): "lesson-\(id)"
             }
         }
@@ -120,6 +121,9 @@ public final class AppModel {
         if setupStep == .done { recalculate() } else { save() }
     }
 
+    /// True when the runner picked a race but a shorter plan, or base building, comes first.
+    public var startsWithShorterPlan: Bool { GoalProgress(state, today: today).path != nil }
+
     public func tellAbout(_ about: AboutRunner) {
         state.log.about = about
         if setupStep == .done { recalculate() } else { save() }
@@ -165,6 +169,8 @@ public final class AppModel {
         state.begin(at: start, choice: choice, today: today)
         startingPoint = nil
         recalculate()
+        // Right away, so a shorter plan never looks like a mistake.
+        if startsWithShorterPlan { sheet = .racePath }
     }
 
     // MARK: Today

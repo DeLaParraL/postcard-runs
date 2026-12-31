@@ -5,13 +5,17 @@ struct SettingsView: View {
     let app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var showsHealth = false
+    @State private var showsPath = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Your goal").font(.headline)
-                    GoalList(current: app.state.profile.goal) { app.choose($0) }
+                    GoalList(current: app.state.profile.goal) { goal in
+                        app.choose(goal)
+                        showsPath = app.startsWithShorterPlan
+                    }
                     Panel(spacing: 12) {
                         Text("Numbers on Today").font(.headline)
                         Picker("Numbers on Today", selection: Binding(get: { app.state.profile.detail }, set: { app.setDetail($0) })) {
@@ -42,6 +46,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .sheet(isPresented: $showsPath) { RacePathView(app: app) { showsPath = false }.presentationBackground { Theme.background } }
             .sheet(isPresented: $showsHealth) {
                 HealthChoiceView(app: app).presentationBackground { Theme.background }
             }

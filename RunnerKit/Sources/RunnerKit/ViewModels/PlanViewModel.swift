@@ -89,6 +89,19 @@ public final class PlanViewModel {
         return steps
     }
 
+    /// For the page shown right after picking a race that starts with something shorter.
+    public var pathTitle: String {
+        if coach.isFinished { return "Next, recover and build" }
+        return coach.activePlan.map { "First, the \($0.goal.shortName) plan" } ?? "First, build your base"
+    }
+    public var pathExplanation: [String] {
+        let race = state.profile.goal?.shortName ?? "race"
+        let first = coach.activePlan.map { "you're starting on the \($0.goal.shortName) plan" } ?? "you're starting with shorter runs"
+        return ["Your goal is still the \(race). This isn't a mistake: \(first) on purpose, based on what you've run so far.",
+                "The \(race) plan begins with long runs that could injure you without enough practice. Each step makes the next one safer."]
+    }
+    public var pathEnding: String { "The app moves you to the next plan as soon as you're ready. You don't need to change your goal." }
+
     /// What is still missing before the next plan can start.
     public var needs: [RaceCoach.Need] {
         guard state.profile.racePlan == nil || (coach.isFinished && !coach.hasFinishedGoal) else { return [] }
