@@ -21,6 +21,12 @@ shot() {
 for second in 0 0.15 0.5 0.9 1.5; do shot "opening-$second" -sample freshMorning -opening "$second"; done
 # A film of the opening, from tapping the icon to Today.
 if wanted opening-film; then
+  for n in 1 2 3 4 5; do
+    xcrun simctl terminate "$phone" "$id" || true
+    sleep 2
+    xcrun simctl launch --stderr="$PWD/screenshots/opening-log-$n.txt" "$phone" "$id" -sample freshMorning
+    sleep 8
+  done
   xcrun simctl terminate "$phone" "$id" || true
   xcrun simctl io "$phone" recordVideo --codec h264 --force screenshots/opening-film.mp4 &
   film=$!
