@@ -63,7 +63,7 @@ public final class PlanViewModel {
         switch state.profile.goal {
         case .tenK, .halfMarathon, .marathon:
             guard let plan = goalPlan else { return "" }
-            return "\(plan.weeks.count) weeks, with \(plan.runsPerWeek) runs a week. The longest training run is \(GoalProgress.kilometers(plan.longestTraining)). Every training run is easy, and walking is always allowed."
+            return "The \(plan.goal.shortName) plan itself is \(plan.weeks.count) weeks, with \(plan.runsPerWeek) runs a week. The longest training run is \(GoalProgress.kilometers(plan.longestTraining)). Every training run is easy, and walking is always allowed."
         case .comfortable, .feelBetter:
             return "\(runs == 2 ? "Two" : "Two or three") short sessions a week, with walking whenever you want. There is no end date. In a large study, people who ran even less than 51 minutes a week tended to live longer than people who didn't run."
         default:
@@ -110,7 +110,7 @@ public final class PlanViewModel {
     }
     public var weeksTitle: String {
         guard let plan = coach.activePlan ?? goalPlan else { return "" }
-        return "The \(plan.goal.shortName) plan"
+        return coach.activePlan != nil && plan.goal != state.profile.goal ? "Your plan now: \(plan.goal.shortName)" : "The \(plan.goal.shortName) plan"
     }
 
     public var doctorNote: String? {

@@ -7,6 +7,7 @@ struct TodayView: View {
     @State private var model: TodayViewModel
     @State private var showsWhy = false
     @State private var showsSettings = false
+    @State private var dimming = 0.0
     /// The launch argument "-page plan" opens the plan, for screenshots.
     @State private var showsPlan = UserDefaults.standard.string(forKey: "page") == "plan"
     @State private var showsFuel = UserDefaults.standard.string(forKey: "page") == "fuel"
@@ -37,7 +38,9 @@ struct TodayView: View {
         // The launch argument "-scroll bottom" shows the end of the page, for screenshots.
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
         #endif
-        .background { SceneBackground(name: model.scene.rawValue) }
+        .background { SceneBackground(name: model.scene.rawValue, dimming: dimming) }
+        // Darkens the scene as text scrolls up over it.
+        .onScrollGeometryChange(for: Double.self) { min(max(($0.contentOffset.y + $0.contentInsets.top) / 260, 0), 0.9) } action: { dimming = $1 }
         .overlay(alignment: .topTrailing) {
             Button("Settings", systemImage: "gearshape.fill") { showsSettings = true }
                 .labelStyle(.iconOnly).font(.title3).foregroundStyle(.white)

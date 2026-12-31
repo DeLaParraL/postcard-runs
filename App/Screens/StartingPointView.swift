@@ -70,7 +70,7 @@ struct StartingPointView: View {
             .padding(20)
         }
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
-        .background { SceneBackground(name: "scene-morning") }
+        .background { SceneBackground(name: "scene-morning", dimming: 0.8) }
         .sheet(isPresented: $picksGoal) {
             ScrollView {
                 GoalList(current: model.currentGoal) {
@@ -155,6 +155,7 @@ struct GoalBar: View {
                     .accessibilityValue("\(Int(fraction * 100)) percent")
             }
             if let next = goal.next { Text(next).font(.caption).foregroundStyle(Theme.gold) }
+            if let path = goal.path { Text(path).font(.subheadline) }
         }
     }
 }

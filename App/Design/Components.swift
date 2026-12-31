@@ -91,6 +91,8 @@ struct ChoiceButton: View {
 /// A scene behind the top of a screen that fades into the night color.
 struct SceneBackground: View {
     let name: String
+    /// How strongly to darken the scene behind text, from 0 to 1.
+    var dimming = 0.0
     var body: some View {
         VStack(spacing: 0) {
             Image(name).resizable().scaledToFit().frame(maxWidth: .infinity)
@@ -99,6 +101,10 @@ struct SceneBackground: View {
                         .containerRelativeFrame(.vertical) { height, _ in height * 0.32 }
                 }
             Spacer(minLength: 0)
+        }
+        .overlay {
+            LinearGradient(stops: [.init(color: Theme.night.opacity(0), location: 0.04), .init(color: Theme.night, location: 0.36)], startPoint: .top, endPoint: .bottom)
+                .opacity(dimming)
         }
         .background(Theme.night)
         .ignoresSafeArea()

@@ -53,7 +53,7 @@ struct GoalView: View {
         }
         .defaultScrollAnchor(UserDefaults.standard.string(forKey: "scroll") == "bottom" ? .bottom : .top)
         .scrollBounceBehavior(.basedOnSize)
-        .background { SceneBackground(name: "scene-run") }
+        .background { SceneBackground(name: "scene-run", dimming: 0.8) }
     }
 }
 

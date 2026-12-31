@@ -135,7 +135,9 @@ struct RewardView: View {
         switch reward { case .stamp(let filled, _), .goldEdge(let filled): filled; default: nil }
     }
 
-    private var isRest: Bool { if case .stamp(_, .rest) = reward { true } else { false } }
+    private var isRest: Bool {
+        switch reward { case .stamp(_, .rest), .goldEdge: true; default: false }
+    }
 
     private var title: String {
         switch reward {

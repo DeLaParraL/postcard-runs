@@ -8,6 +8,9 @@ public struct GoalProgress: Equatable, Sendable {
     /// From 0 to 1. Nil when there is nothing fair to measure yet.
     public var fraction: Double?
 
+    /// Why the runner may be on a shorter plan than the race they picked.
+    public var path: String?
+
     public init(_ state: RunnerState, today: Day) {
         let record = state.record
         switch state.profile.goal {
@@ -31,9 +34,10 @@ public struct GoalProgress: Equatable, Sendable {
             if coach.hasFinishedGoal || recorded >= target - 0.2 {
                 (line, next, fraction) = ("You've covered \(Self.kilometers(target))", "Pick a new goal when you're ready", 1)
             } else {
+                path = Self.path(state.profile, coach: coach)
                 if let plan = coach.activePlan, !coach.isFinished {
                     let isStep = plan.goal != state.profile.goal
-                    line = "Week \(state.profile.raceWeek + 1) of \(plan.weeks.count)" + (isStep ? " in the \(plan.goal.shortName) plan, your next step" : "")
+                    line = "Week \(state.profile.raceWeek + 1) of \(plan.weeks.count)" + (isStep ? " in the \(plan.goal.shortName) plan" : "")
                     if !coach.isReady(for: plan), plan.weeks[state.profile.raceWeek].kind == .race {
                         next = "Your longest run is short for this race. Choose a shorter race or a later date."
                     }
@@ -70,6 +74,16 @@ public struct GoalProgress: Equatable, Sendable {
         case nil:
             line = ""
         }
+    }
+
+    private static func path(_ profile: RunnerProfile, coach: RaceCoach) -> String? {
+        guard let goal = profile.goal else { return nil }
+        let plans = RaceCoach.path(to: goal).map(\.goal)
+        let current = plans.firstIndex { $0 == profile.racePlan }
+        let ahead = plans.dropFirst(current.map { $0 + 1 } ?? 0).map(\.shortName)
+        guard !ahead.isEmpty else { return nil }
+        let now = if let current { coach.isFinished ? "recovery and base building" : "the \(plans[current].shortName) plan" } else { "building your base" }
+        return "Your path to the \(goal.shortName): \(now) now, then the \(ahead.joined(separator: " plan, then the ")) plan. Each step gets your legs ready for the next."
     }
 
     static func kilometers(_ value: Double) -> String {

@@ -181,6 +181,20 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
     }
 }
 
+@Suite struct RacePaths {
+    /// Picking a marathon can start a shorter plan, so the app has to say why.
+    @Test func aShorterPlanIsExplained() {
+        var s = RunnerState(profile: RunnerProfile(goal: .marathon), history: normalHistory())
+        #expect(GoalProgress(s, today: today).path?.contains("building your base now, then the 10K plan, then the half marathon plan, then the marathon plan") == true)
+        (s.profile.stage, s.profile.racePlan, s.profile.raceWeekStarted) = (.build, .tenK, today)
+        #expect(GoalProgress(s, today: today).path?.contains("the 10K plan now, then the half marathon plan, then the marathon plan") == true)
+        s.profile.racePlan = .marathon
+        #expect(GoalProgress(s, today: today).path == nil)
+        s.profile.goal = .getFitter
+        #expect(GoalProgress(s, today: today).path == nil)
+    }
+}
+
 @Suite struct Support {
     private func state(_ results: [RunResult], history: HealthHistory = normalHistory(runsDaysAgo: [])) -> RunnerState {
         var s = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: history)
