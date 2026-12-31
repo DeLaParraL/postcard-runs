@@ -10,12 +10,10 @@ struct OpeningView: View {
     @Environment(\.scenePhase) private var phase
     @State private var start: Date?
 
-    private func note(_ t: String) { FileHandle.standardError.write(Data("OPENING \(Date().timeIntervalSince1970) \(t)\n".utf8)) }
     var body: some View {
         let timeline = OpeningTimeline(reduceMotion: reduceMotion)
         TimelineView(.animation(paused: start == nil)) { context in
             let time = held ?? start.map { context.date.timeIntervalSince($0) } ?? 0
-            let _ = note("frame \(time)")
             OpeningScene(frame: timeline.frame(at: time), scroll: reduceMotion ? 0.8 : max(time, 0))
         }
         .ignoresSafeArea()
@@ -23,7 +21,7 @@ struct OpeningView: View {
         .onTapGesture(perform: onFinish)
         .accessibilityHidden(true)
         // iOS can start an app in the background, so the clock starts when the runner can see it.
-        .onChange(of: phase, initial: true) { note("phase \(phase)"); play(for: timeline.length - OpeningTimeline.fadeOut) }
+        .onChange(of: phase, initial: true) { play(for: timeline.length - OpeningTimeline.fadeOut) }
     }
 
     /// Once started it always runs to the end. The phase can flicker while an app opens, and that must not cut it short.
@@ -35,7 +33,6 @@ struct OpeningView: View {
         start = .now
         Task {
             try? await Task.sleep(for: .seconds(seconds))
-            note("finish")
             onFinish()
         }
     }
