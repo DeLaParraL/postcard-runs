@@ -74,7 +74,8 @@ jobs:
 
   save-screenshots:
     name: Save the screenshots on their own branch
-    if: inputs.screenshots
+    # Pictures matter most when a tap test fails.
+    if: inputs.screenshots && !cancelled() && needs.apps.result != 'skipped'
     needs: apps
     runs-on: ubuntu-latest
     timeout-minutes: 5

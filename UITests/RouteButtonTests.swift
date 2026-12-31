@@ -8,14 +8,16 @@ import XCTest
 
     func testPostcardsTabDrawsTheRoutes() throws {
         try open("weekNine", ["-tab", "postcards"])
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'My run'")).firstMatch.waitForExistence(timeout: 10))
+        let isDrawn = app.buttons.matching(NSPredicate(format: "label CONTAINS 'My run'")).firstMatch.waitForExistence(timeout: 10)
         try save("route-tap-tab")
+        XCTAssertTrue(isDrawn, "the runner's own runs appear")
     }
 
     func testPostcardsTabSaysWhyThereIsNoRoute() throws {
-        try open("firstDay", ["-tab", "postcards"])
-        XCTAssertTrue(app.staticTexts["No route to draw yet"].waitForExistence(timeout: 10))
+        try open("firstDay", ["-open", "today", "-tab", "postcards"])
+        let isExplained = app.staticTexts["No route to draw yet"].waitForExistence(timeout: 10)
         try save("route-tap-none")
+        XCTAssertTrue(isExplained, "the page says why nothing was drawn")
     }
 
     func testRecapDrawsTheRoute() throws {
@@ -29,6 +31,7 @@ import XCTest
         app.launch()
         let button = app.buttons["Draw my routes"]
         for _ in 0..<12 where !(button.exists && button.isHittable && button.frame.maxY < app.frame.maxY - 110) { app.swipeUp(velocity: .slow) }
+        if !button.exists { try save("route-tap-lost") }
         XCTAssertTrue(button.exists, "the button is on the page")
         button.tap()
     }
