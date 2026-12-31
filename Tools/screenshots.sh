@@ -2,6 +2,8 @@
 # Opens the built app on a simulator with each sample runner and saves a picture of each tab.
 set -euo pipefail
 mkdir -p screenshots
+# Set ONLY to a pattern, such as 'opening|today', to take just those pictures.
+wanted() { [[ -z "${ONLY:-}" || "$1" =~ $ONLY ]]; }
 if [ "${1:-all}" != watch ]; then
 app=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name PostcardRuns.app)
 id=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
@@ -10,8 +12,6 @@ xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b > /dev/null
 xcrun simctl status_bar "$phone" override --time 9:41 || true
 xcrun simctl install "$phone" "$app"
-# Set ONLY to a pattern, such as 'opening|today', to take just those pictures.
-wanted() { [[ -z "${ONLY:-}" || "$1" =~ $ONLY ]]; }
 shot() {
   wanted "$1" || return 0
   name=$1; shift
