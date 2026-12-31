@@ -24,10 +24,12 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
     public var isDone: Bool
     /// Optional, so a snapshot saved by an earlier version still opens.
     public var earned: [Stamp]?
+    /// True when the runner chose a treadmill. Nil means outdoors.
+    public var onTreadmill: Bool?
     /// Nil when the runner uses the app without Apple Health, because recording a run needs it.
     public var watch: WatchGuide?
 
-    public init(day: Day, title: String, detail: String, kind: Activity.Kind, run: PlannedRun? = nil, stamps: Int, isDone: Bool, earned: [Stamp]? = nil) {
+    public init(day: Day, title: String, detail: String, kind: Activity.Kind, run: PlannedRun? = nil, stamps: Int, isDone: Bool, earned: [Stamp]? = nil, onTreadmill: Bool? = nil) {
         self.day = day
         self.title = title
         self.detail = detail
@@ -36,6 +38,7 @@ public struct TodaySnapshot: Codable, Equatable, Sendable {
         self.stamps = stamps
         self.isDone = isDone
         self.earned = earned
+        self.onTreadmill = onTreadmill
     }
 
     /// Anyone can see a Home Screen, so heart rate numbers stay out of the widget's file.

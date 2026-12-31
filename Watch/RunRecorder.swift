@@ -48,6 +48,8 @@ final class RunRecorder: NSObject {
             let now = Date()
             session.startActivity(with: now)
             try await builder?.beginCollection(at: now)
+            // The iPhone reads this to give treadmill runs their own postcard.
+            if onTreadmill { try await builder?.addMetadata([HKMetadataKeyIndoorWorkout: true]) }
             if let data = try? JSONEncoder().encode(Saved(run: run, edges: edges)) { WatchStore.write(data, to: .currentRun) }
             begin(run, edges: edges)
         } catch {

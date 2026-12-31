@@ -61,7 +61,7 @@ public final class LiveRunViewModel {
     }
 
     public var hint: String? {
-        if shouldEaseOff { return "Slow down until you can chat" }
+        if shouldEaseOff { return "Slow until you can chat" }
         if let move { return move.how }
         if coach.step == nil { return "Swipe right to finish" }
         if coach.edges == nil { return coach.step?.kind == .walk ? nil : "Effort \(feel.effort) out of 10" }

@@ -23,8 +23,8 @@ struct WatchTodayView: View {
                         Text("Today").font(.footnote.bold()).foregroundStyle(Theme.gold)
                         Text(today.title).font(.headline(32)).fixedSize(horizontal: false, vertical: true)
                         Text(today.detail).font(.footnote).foregroundStyle(Theme.textSoft)
-                        StampRow(stamps: today.newestStamps, width: 27, spacing: 5).padding(.vertical, 4)
                         if today.run != nil { buttons(today.watch) }
+                        StampRow(stamps: today.newestStamps, width: 27, spacing: 5).padding(.vertical, 4)
                     } else {
                         Text("Open the iPhone app once to get today's plan.")
                     }
@@ -46,20 +46,25 @@ struct WatchTodayView: View {
     }
 
     @ViewBuilder private func buttons(_ guide: WatchGuide?) -> some View {
-        Button { model.onTreadmill.toggle() } label: {
-            Label(model.onTreadmill ? "Treadmill" : "Outdoors", systemImage: model.onTreadmill ? "figure.run.treadmill" : "figure.run")
-        }
-        .buttonStyle(WatchSecondButton())
-        .accessibilityHint("Switches between outdoors and treadmill")
         // Recording here needs Apple Health, so a runner who said no to it only sees Apple's app.
         if let guide {
             Button(model.recorder.phase == .starting ? "Starting" : "Start run") { Task { await model.startRun() } }
                 .buttonStyle(WatchMainButton()).disabled(model.recorder.phase != .idle)
+            place
             if let hint = guide.hint { Text(hint).font(.footnote).foregroundStyle(Theme.textSoft) }
             Button("Feel the alerts") { showsAlerts = true }.buttonStyle(WatchSecondButton())
             Button("Use Apple's Workout app") { Task { await model.openWorkout() } }.buttonStyle(WatchSecondButton())
         } else {
             Button("Open Workout") { Task { await model.openWorkout() } }.buttonStyle(WatchMainButton())
+            place
         }
+    }
+
+    private var place: some View {
+        Button { model.onTreadmill.toggle() } label: {
+            Label(model.onTreadmill ? "Treadmill" : "Outdoors", systemImage: model.onTreadmill ? "figure.run.treadmill" : "figure.run")
+        }
+        .buttonStyle(WatchSecondButton())
+        .accessibilityHint("Switches between outdoors and treadmill")
     }
 }

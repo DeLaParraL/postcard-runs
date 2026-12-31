@@ -27,10 +27,8 @@ final class WatchModel {
     private(set) var snapshot: TodaySnapshot?
     var errorMessage: String?
     let recorder = RunRecorder()
-    /// Remembered, because someone who runs on a treadmill today probably will next time too.
-    var onTreadmill = UserDefaults.standard.bool(forKey: "treadmill") {
-        didSet { UserDefaults.standard.set(onTreadmill, forKey: "treadmill") }
-    }
+    /// Starts as the choice made on the iPhone, and can be switched here just before the run.
+    var onTreadmill = false
     @ObservationIgnored private let link = PhoneLink()
 
     init() {
@@ -73,6 +71,7 @@ final class WatchModel {
 
     private func read(_ data: Data) {
         guard let new = try? JSONDecoder().decode(TodaySnapshot.self, from: data) else { return }
+        if new.day != snapshot?.day || new.onTreadmill != snapshot?.onTreadmill { onTreadmill = new.onTreadmill == true }
         snapshot = new
         WatchStore.write(data, to: .today)
     }

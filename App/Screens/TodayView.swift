@@ -114,6 +114,13 @@ struct TodayView: View {
         }
         switch model.mainAction {
         case .sendToWatch:
+            if model.run?.race?.isRace != true {
+                RunPlacePicker(app: app)
+                if app.usesTreadmill {
+                    Text("Treadmill runs build your engine too, but Apple only updates your VO2 max after outdoor walks, runs and hikes.")
+                        .font(.subheadline).foregroundStyle(Theme.textSoft)
+                }
+            }
             Button { Task { await app.sendToWatch() } } label: { Label("Send to Watch", systemImage: "applewatch") }.buttonStyle(.main)
         case .rest:
             Button("I'm resting today") { app.restToday() }.buttonStyle(.main)

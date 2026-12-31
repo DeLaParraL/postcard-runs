@@ -51,12 +51,28 @@ struct ZoneColorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(isPaused ? "Paused" : live.stepName)
-                Spacer()
-                Text(live.clock).monospacedDigit()
-            }
-            .font(.system(.body, weight: .bold))
+            // A dark strip, so Apple's own clock in the corner stays readable on every color.
+            Text((isPractice ? "Practice: " : "") + (isPaused ? "Paused" : live.stepName))
+                .font(.system(.body, weight: .bold)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(.white)
+                .frame(maxWidth: 120, maxHeight: .infinity, alignment: .leading)
+                .padding(.top, 10).padding(.leading, 20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: 44).background(.black)
+            zoneArea
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { if isFilled, let color { color } else { Color.black } }
+        .overlay {
+            if isDimmed, let color { RoundedRectangle(cornerRadius: 44).strokeBorder(color, lineWidth: 12) }
+        }
+        .ignoresSafeArea()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(live.accessibilityLabel)
+    }
+
+    private var zoneArea: some View {
+        VStack(spacing: 0) {
+            Text(live.clock).font(.system(.title3, weight: .bold)).monospacedDigit()
             Spacer(minLength: 0)
             if live.shouldEaseOff { Image(systemName: "arrow.down").font(.system(size: 30, weight: .black)) }
             else if let move = live.move { Image(systemName: move.symbol).font(.system(size: 34, weight: .bold)) }
@@ -69,22 +85,13 @@ struct ZoneColorView: View {
                     Label("\(rate)", systemImage: "heart.fill")
                     if live.shouldEaseOff || live.move != nil { Text("Zone \(zone)") }
                 }
-                if isPractice { Text("Practice") }
             }
-            .font(.system(.body, weight: .bold)).monospacedDigit()
+            .font(.system(.body, weight: .bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
         }
         .multilineTextAlignment(.center)
         .foregroundStyle(ink)
-        // Clears the time at the top and the rounded corners.
-        .padding(.top, 34).padding(.bottom, 14).padding(.horizontal, 18)
+        .padding(.top, 6).padding(.bottom, 12).padding(.horizontal, 18)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { if isFilled, let color { color } else { Color.black } }
-        .overlay {
-            if isDimmed, let color { RoundedRectangle(cornerRadius: 44).strokeBorder(color, lineWidth: 12) }
-        }
-        .ignoresSafeArea()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(live.accessibilityLabel)
     }
 }
 
