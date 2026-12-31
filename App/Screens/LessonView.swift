@@ -95,6 +95,13 @@ struct LessonFigure: View {
                         let bar = CGRect(x: slot * Double(day) + slot * 0.16, y: size.height - tall, width: slot * 0.68, height: tall)
                         context.fill(Path(roundedRect: bar, cornerRadius: 7), with: .color(height > 0.8 ? Theme.pink : height > 0 ? Theme.teal : Theme.dash))
                     }
+                case .zones:
+                    // Five steps that climb, one for each zone.
+                    for zone in HeartZones.all {
+                        let slot = size.width / 5, tall = size.height * (0.12 + 0.17 * Double(zone.number))
+                        let bar = CGRect(x: slot * Double(zone.number - 1) + slot * 0.08, y: size.height - tall, width: slot * 0.84, height: tall)
+                        context.fill(Path(roundedRect: bar, cornerRadius: 8), with: .color(Theme.zone(zone.number)))
+                    }
                 }
             }
             .frame(height: 130)
@@ -110,6 +117,7 @@ struct LessonFigure: View {
         case .walkBreaks: [("No breaks: effort climbs until you stop", Theme.softPink), ("With walks: effort settles and you keep going", Theme.teal)]
         case .biggerEngine: [("Your usual pace", Theme.gold), ("Your engine, before and after training", Theme.teal)]
         case .easyAndHard: [("One hard day", Theme.pink), ("Easy runs", Theme.teal), ("Rest or a walk", Theme.dash)]
+        case .zones: [("Zones 1 and 2: easy", Theme.zone(2)), ("Zone 3: steady", Theme.zone(3)), ("Zones 4 and 5: hard and all out", Theme.zone(4))]
         case .recovery: [("After a run you dip, then recover a little stronger", Theme.teal), ("Where you started", Theme.dash)]
         }
     }

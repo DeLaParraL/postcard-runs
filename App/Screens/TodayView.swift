@@ -18,6 +18,7 @@ struct TodayView: View {
     /// The launch argument "-page vo2" opens the VO2 max page, for screenshots.
     @State private var showsVO2Max = UserDefaults.standard.string(forKey: "page") == "vo2"
     @State private var showsFuel = UserDefaults.standard.string(forKey: "page") == "fuel"
+    @State private var showsFeel = UserDefaults.standard.string(forKey: "page") == "feel"
 
     init(app: AppModel) {
         self.app = app
@@ -63,6 +64,7 @@ struct TodayView: View {
         .sheet(isPresented: $showsWhy) { WhyView(model: model).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsPlan) { PlanView(app: app).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsVO2Max) { VO2MaxView(app: app).presentationBackground { Theme.background } }
+        .sheet(isPresented: $showsFeel) { HeartZonesView(app: app, run: model.run).presentationBackground { Theme.background } }
         .sheet(isPresented: $showsFuel) { if let fuel = model.fuel { FuelView(guide: fuel).presentationBackground { Theme.background } } }
         .sheet(isPresented: $showsSettings) { SettingsView(app: app).presentationBackground { Theme.background } }
     }
@@ -81,6 +83,9 @@ struct TodayView: View {
         TapRow(text: model.reason, link: "See why") { showsWhy = true }
         if let note = model.doctorNote { Panel { Text(note) } }
         if !model.plan.isEmpty { PlanStrip(segments: model.plan, steps: model.planSteps) }
+        if let run = model.run, let line = HeartZonesViewModel(app: app, run: run).todayLine {
+            TapRow(symbol: "heart.fill", tint: Theme.pink, text: line, link: "How it should feel") { showsFeel = true }
+        }
         if let fuel = model.fuel {
             TapRow(symbol: "fork.knife", text: fuel.line, link: "Fuel guide") { showsFuel = true }
         }
@@ -89,6 +94,9 @@ struct TodayView: View {
                 Label("Done for today", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Theme.teal)
                 Text(model.doneText).foregroundStyle(Theme.textSoft)
             }
+        }
+        if model.hasRecap {
+            TapRow(symbol: "chart.xyaxis.line", tint: Theme.teal, text: "Look back at today's run", link: "See your recap") { app.sheet = .recap(app.today) }
         }
         if let tip = model.refuelTip {
             Panel(spacing: 8) {

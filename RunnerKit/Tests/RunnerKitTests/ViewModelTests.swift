@@ -133,3 +133,52 @@ import Testing
         #expect(try JSONDecoder().decode(RunnerProfile.self, from: JSONEncoder().encode(state.profile)) == state.profile)
     }
 }
+
+@MainActor @Suite struct Recap {
+    private func finished(_ feeling: RunFeeling = .good, everyPart: Bool = true, uses: Bool = true) async -> (AppModel, SampleServices) {
+        let services = SampleServices(.freshMorning)
+        let app = services.makeApp()
+        // The day starts with a suggestion, and the Watch records the run later.
+        await app.refresh()
+        services.recordRun(minutes: 40)
+        await app.refresh()
+        app.finishRun(finishedEveryPart: everyPart, feeling: feeling)
+        return (app, services)
+    }
+
+    @Test func itWaitsForTheStamp() async {
+        let (app, _) = await finished()
+        #expect(!app.rewards.isEmpty && app.sheet == nil)
+        while !app.rewards.isEmpty { app.dismissReward() }
+        #expect(app.sheet == .recap(app.today))
+        app.sheet = nil
+        app.dismissReward()
+        #expect(app.sheet == nil, "it opens by itself only once")
+        #expect(TodayViewModel(app: app).hasRecap && ProgressViewModel(app: app).recentRuns.first == app.today)
+    }
+    @Test func itShowsWhatTheWatchRecorded() async {
+        let (app, _) = await finished()
+        let recap = RecapViewModel(day: app.today, app: app)
+        #expect(!recap.stats.contains { $0.name.contains("heart") })
+        await recap.load()
+        let stats = Dictionary(uniqueKeysWithValues: recap.stats.map { ($0.name, $0.value) })
+        #expect(stats["Time"] == "40:00" && stats["Distance"] == "4.7 km" && stats["Average pace, walks included"] == "8:30 /km", "\(stats)")
+        #expect(stats["Average heart rate"] != nil && recap.showsChart && recap.missingChart == nil && recap.note == nil)
+        #expect(recap.highlights.contains("The farthest you've gone.") && recap.highlights.contains("You finished every part of the plan."))
+    }
+    @Test func aHardOrShortRunStaysKind() async {
+        let (app, _) = await finished(.veryHard, everyPart: false)
+        let recap = RecapViewModel(day: app.today, app: app)
+        #expect(recap.nextTime.contains("slower") && recap.highlights.contains { $0.hasPrefix("You got out there") })
+    }
+    @Test func withoutHealthItShowsThePlan() async {
+        let services = SampleServices(.freshMorning)
+        services.log.usesHealth = false
+        let app = services.makeApp()
+        await app.refresh()
+        app.finishRun(finishedEveryPart: true, feeling: .good)
+        let recap = RecapViewModel(day: app.today, app: app)
+        await recap.load()
+        #expect(recap.note != nil && recap.stats.map(\.name) == ["Planned time"] && !recap.showsChart && recap.missingChart == nil)
+    }
+}

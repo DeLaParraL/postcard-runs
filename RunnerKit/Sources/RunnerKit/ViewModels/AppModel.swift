@@ -6,7 +6,7 @@ import Observation
 @MainActor @Observable
 public final class AppModel {
     public enum Sheet: Identifiable, Equatable, Sendable {
-        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath
+        case checkIn, runFeedback, planSent(PlannedRun), lesson(id: String), support, racePath, recap(Day)
         public var id: String {
             switch self {
             case .checkIn: "checkIn"
@@ -14,6 +14,7 @@ public final class AppModel {
             case .planSent: "planSent"
             case .support: "support"
             case .racePath: "racePath"
+            case .recap(let day): "recap-\(day.number)"
             case .lesson(let id): "lesson-\(id)"
             }
         }
@@ -31,6 +32,8 @@ public final class AppModel {
     public var sheet: Sheet?
     public var errorMessage: String?
     private var sendAfterCheckIn = false
+    /// The recap opens once the stamp has had its moment.
+    private var recapWaiting: Day?
 
     @ObservationIgnored private let health: any HealthReading
     @ObservationIgnored private let planSender: any PlanSending
@@ -146,10 +149,17 @@ public final class AppModel {
     public func finishScreening(needsDoctor: Bool) {
         state.log.finishedScreening = true
         state.log.needsDoctor = needsDoctor
+        // Those conditions can make heart rate zones misleading.
+        if needsDoctor { state.log.goesByFeel = true }
         save()
     }
 
     public var usesHealth: Bool { state.log.usesHealth == true }
+
+    public func setGoesByFeel(_ byFeel: Bool) {
+        state.log.goesByFeel = byFeel
+        save()
+    }
 
     /// The runner's own choice, before Apple's sheet. Choosing no means Health is never opened,
     /// and it can be changed either way in settings.
@@ -223,7 +233,18 @@ public final class AppModel {
         sheet = nil
         rewards += state.finishRun(finishedEveryPart: finishedEveryPart, feeling: feeling, today: today)
         recalculate()
+        recapWaiting = today
+        openRecapIfReady()
     }
+
+    private func openRecapIfReady() {
+        guard rewards.isEmpty, sheet == nil, let day = recapWaiting else { return }
+        recapWaiting = nil
+        sheet = .recap(day)
+    }
+
+    /// Nil when Health can't be read. The recap then shows what it has.
+    func detail(of run: WorkoutRecord) async -> RunDetail? { try? await health.detail(of: run) }
 
     /// "I'm resting today", or "I need a rest day" when the app suggested something else.
     public func restToday() {
@@ -274,6 +295,7 @@ public final class AppModel {
 
     public func dismissReward() {
         if !rewards.isEmpty { rewards.removeFirst() }
+        openRecapIfReady()
     }
 
     // MARK: Lessons

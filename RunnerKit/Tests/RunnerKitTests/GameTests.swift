@@ -559,9 +559,9 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
     @Test func nothingMentionsIt() async {
         let app = SampleServices(.vo2Plan).makeApp()
         await app.refresh()
-        var words = VO2MaxViewModel.whyItMatters + VO2MaxViewModel.howToBuild + [VO2MaxViewModel.whyHonesty, VO2MaxViewModel.accuracy]
+        var words = VO2MaxViewModel.whyItMatters + VO2MaxViewModel.howToBuild + [VO2MaxViewModel.whyHonesty, VO2MaxViewModel.accuracy] + HeartZonesViewModel.honesty
         words += LessonLibrary.all.flatMap { $0.paragraphs + [$0.title, $0.summary, $0.question.prompt, $0.question.ifRight, $0.question.ifWrong] }
-        words += (Source.vo2Max + Source.all).map(\.claim)
+        words += (Source.vo2Max + Source.zones + Source.all).map(\.claim)
         for goal in Goal.allCases {
             app.choose(goal)
             words += [PlanViewModel(app: app).overview, goal.summary] + PlanViewModel(app: app).personal

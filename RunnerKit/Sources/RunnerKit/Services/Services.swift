@@ -5,6 +5,8 @@ import Foundation
 public protocol HealthReading: Sendable {
     func requestAccess() async throws
     func history(through date: Date) async throws -> HealthHistory
+    /// Heart rate during one run, for its recap.
+    func detail(of run: WorkoutRecord) async throws -> RunDetail
 }
 
 public protocol PlanSending: Sendable {

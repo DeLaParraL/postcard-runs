@@ -26,6 +26,7 @@ struct RootView: View {
                 case .runFeedback: RunFeedbackView(app: app)
                 case .racePath: RacePathView(app: app) { app.sheet = nil }
                 case .support: SupportView(app: app, topic: UserDefaults.standard.string(forKey: "topic").flatMap(SupportViewModel.Topic.init))
+                case .recap(let day): RecapView(day: day, app: app)
                 case .planSent(let run): PlanSentView(app: app, run: run)
                 case .lesson(let id): LessonView(id: id, app: app)
                 }

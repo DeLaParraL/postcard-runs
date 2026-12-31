@@ -38,6 +38,12 @@ struct ProgressScreen: View {
                     GoalBar(goal: model.goal)
                     Text("Runs finished: \(model.runsFinished)").foregroundStyle(Theme.textSoft)
                 }
+                if !model.recentRuns.isEmpty {
+                    Text("Your latest runs").font(.headline)
+                    ForEach(model.recentRuns, id: \.self) { day in
+                        TapRow(symbol: "figure.run", tint: Theme.teal, text: day.longText, link: "See the recap") { app.sheet = .recap(day) }
+                    }
+                }
                 Button("Feeling discouraged?") { app.openSupport() }.buttonStyle(.second)
             }
             .padding(20)

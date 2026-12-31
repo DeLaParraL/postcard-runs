@@ -106,9 +106,16 @@ final class AppSetup {
                 await app.refresh()
                 app.finishRun(finishedEveryPart: true, feeling: .good)
                 while !app.rewards.isEmpty { app.dismissReward() }
+                app.sheet = nil
+            case "recap":
+                sample?.recordRun(minutes: 40)
+                await app.refresh()
+                app.finishRun(finishedEveryPart: true, feeling: .good)
+                while !app.rewards.isEmpty { app.dismissReward() }
             case "support": app.openSupport()
             case "refuelLesson": app.sheet = .lesson(id: "refuel")
             case "vo2Lesson": app.sheet = .lesson(id: "vo2-max")
+            case "zonesLesson": app.sheet = .lesson(id: "heart-zones")
             case "buildLesson": app.sheet = .lesson(id: "build-vo2-max")
             case "feedback", "stamp":
                 sample?.recordRun(minutes: 30)

@@ -31,6 +31,12 @@ public final class ProgressViewModel {
     }
 
     public var stage: Stage { app.state.profile.stage }
+    /// The latest runs, newest first, for opening their recaps.
+    public var recentRuns: [Day] {
+        let days = Set(app.state.history.workouts.filter { $0.kind == .run && $0.day <= app.today }.map(\.day) + app.state.log.results.map(\.day))
+        return Array(days.sorted(by: >).prefix(5))
+    }
+
     public var runsFinished: Int { DayContext(today: app.today, profile: app.state.profile, log: app.state.log, history: app.state.history).runDays.count }
     public var goalName: String { app.state.profile.goal?.name ?? "" }
     public var goal: GoalProgress { GoalProgress(app.state, today: app.today) }

@@ -78,6 +78,12 @@ public final class TodayViewModel {
         return SupportViewModel(app: app).message(for: reason)
     }
 
+    /// Today's run, while it is still to come.
+    public var run: PlannedRun? {
+        guard case .run(let run) = activity, !isDone else { return nil }
+        return run
+    }
+
     /// Before and during advice, only while a run is still to come.
     public var fuel: FuelGuide? {
         guard case .run(let run) = activity, !isDone else { return nil }
@@ -102,6 +108,9 @@ public final class TodayViewModel {
         guard !isDone, state.log.entries[app.today]?.run != nil else { return false }
         return !state.log.results.contains { $0.day == app.today }
     }
+
+    /// Today's run can be looked at again for the rest of the day.
+    public var hasRecap: Bool { !isPaused && state.log.results.contains { $0.day == app.today } }
 
     public var canRunAnyway: Bool { !isDone && app.guidance?.canChooseRun == true }
     public var asksHowYouFeel: Bool { !isDone && state.log.checkIns[app.today] == nil }

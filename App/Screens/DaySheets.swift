@@ -38,7 +38,16 @@ struct PlanSentView: View {
                 if run.totalMinutes > 60 {
                     Label("Bring a drink and some carbs, and start on them early.", systemImage: "fork.knife").font(.subheadline.weight(.semibold))
                 }
-                Text("Go slowly enough to talk. If you feel chest pain, dizziness or unusual breathlessness, stop and call emergency services.")
+                let zones = HeartZonesViewModel(app: app, run: run)
+                if let feel = zones.feel {
+                    Panel(spacing: 8) {
+                        Label("How it should feel", systemImage: "heart.fill").font(.subheadline.bold()).foregroundStyle(Theme.pink)
+                        Text(feel.title).font(.headline)
+                        Text(feel.talk).foregroundStyle(Theme.textSoft)
+                        if let range = zones.range { Text(range).font(.subheadline.bold()) }
+                    }
+                }
+                Text("If you feel chest pain, dizziness or unusual breathlessness, stop and call emergency services.")
                     .font(.subheadline).foregroundStyle(Theme.textSoft)
                 Button("Got it") { app.sheet = nil }.buttonStyle(.main)
                 #if DEBUG

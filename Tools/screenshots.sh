@@ -51,6 +51,15 @@ shot path -sample experiencedRunner -open path
 shot path-beginner -sample firstDay -open path
 shot today-goal -sample experiencedRunner -open today -scroll bottom
 shot refuel -sample freshMorning -open refuel
+shot recap -sample freshMorning -open recap
+shot recap-bottom -sample freshMorning -open recap -scroll bottom
+shot feel -sample freshMorning -page feel
+shot feel-bottom -sample freshMorning -page feel -scroll bottom
+shot feel-hard -sample vo2Plan -page feel
+shot feel-ask -sample experiencedRunner -open today -page feel
+shot recap-middle -sample freshMorning -open recap -scroll middle
+shot plan-sent-hard -sample vo2Plan -open planSent
+shot zones-lesson -sample freshMorning -open zonesLesson
 shot fuel-line -sample longRunDay
 shot fuel-guide -sample longRunDay -page fuel
 shot refuel-lesson -sample freshMorning -open refuelLesson

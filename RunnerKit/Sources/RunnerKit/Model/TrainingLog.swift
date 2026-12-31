@@ -58,6 +58,8 @@ public struct TrainingLog: Codable, Equatable, Sendable {
     /// False when the runner chose to use the app without Apple Health.
     public var usesHealth: Bool?
     public var choseStartingPoint: Bool?
+    /// True hides heart rate zones, and nil means the runner hasn't been asked. It hints at health, so it stays here.
+    public var goesByFeel: Bool?
 
     public init() {}
 }

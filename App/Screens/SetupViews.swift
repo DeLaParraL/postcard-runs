@@ -208,7 +208,8 @@ struct HealthUses: View {
     private let uses = [
         ("figure.run", "Workouts, steps and distance", "Find your starting point, see finished runs and keep your longest run from growing too fast."),
         ("bed.double", "Sleep", "Suggest an easier day after a short night."),
-        ("heart", "Resting heart rate and heart rate variability", "Notice when your body may need rest."),
+        ("heart", "Resting heart rate and heart rate variability", "Notice when your body may need rest, and work out your own heart rate zones."),
+        ("waveform.path.ecg", "Heart rate during runs", "Show how hard your heart worked in each run's recap."),
         ("lungs", "VO2 max", "Show how your fitness changes over time."),
         ("timer", "Exercise minutes", "Show how active your week was."),
     ]

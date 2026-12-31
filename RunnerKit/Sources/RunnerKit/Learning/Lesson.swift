@@ -2,7 +2,7 @@ import Foundation
 
 public struct Lesson: Identifiable, Hashable, Sendable {
     public enum Moment: Hashable, Sendable { case afterRun, rest, walk, strength, numbers, welcomeBack }
-    public enum Figure: Hashable, Sendable { case walkBreaks, recovery, biggerEngine, easyAndHard }
+    public enum Figure: Hashable, Sendable { case walkBreaks, recovery, biggerEngine, easyAndHard, zones }
 
     public struct Question: Hashable, Sendable {
         public var prompt: String
@@ -50,6 +50,16 @@ public enum LessonLibrary {
                                ifWrong: "That's a hard run. On an easy one you can hold a conversation. Try the other one.",
                                ifRight: "That's it. If you can chat, the pace is right."),
                moments: [.afterRun, .walk], art: "card-morning"),
+        Lesson(id: "heart-zones", title: "What are heart rate zones?", summary: "Your own ranges, and how each one feels",
+               paragraphs: ["Your heart beats faster as you work harder. Zones split that climb into five steps, from very easy to all out.",
+                            "The numbers differ for everyone. Two people the same age can have very different resting heart rates, so 150 can be easy for one and hard for the other.",
+                            "Zone 2 is easy: you can talk in sentences. Most of your running belongs there or in zone 1, because it's gentle enough to do again soon. Zone 3 is steady: only short sentences. It's fine now and then, but tiring if every run ends up there.",
+                            "Zone 4 is for hard repeats, when you can only say a few words. Zone 5 is all out, and your plan never asks for it.",
+                            "The ranges are an estimate, so how you feel always comes first. New runners often go above zone 2 at a slow jog. If you can still chat, that's fine. If not, take a short walk."],
+               question: .init(prompt: "Your Watch says zone 3 on an easy run, but you're chatting comfortably. What do you do?", answers: ["Keep going, it feels easy", "Stop, I've failed the run"], correct: 0,
+                               ifWrong: "You haven't failed anything. The zone is an estimate, and chatting means it's easy. Try the other one.",
+                               ifRight: "That's it. The feeling wins, and the number is only a guide."),
+               moments: [.afterRun, .numbers], figure: .zones, art: "card-morning"),
         Lesson(id: "sleep", title: "Why sleep changes your plan", summary: "What a short night does to a run",
                paragraphs: ["Sleep is when a lot of your body's repair work happens.",
                             "After a short night, the same run usually feels harder, even if your legs are fine.",

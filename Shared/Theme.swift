@@ -15,6 +15,9 @@ enum Theme {
     static let paper = Color(red: 1.0, green: 0.969, blue: 0.925)
     static let dash = Color(red: 0.647, green: 0.525, blue: 0.8)
 
+    /// One color for each heart rate zone, from calm to hot. The number always appears with it.
+    static func zone(_ number: Int) -> Color { [lilac, teal, gold, orange, pink][min(max(number, 1), 5) - 1] }
+
     static let action = LinearGradient(colors: [pink, orange], startPoint: .leading, endPoint: .trailing)
     static let background = RadialGradient(colors: [glow, plum, night], center: UnitPoint(x: 0.85, y: -0.08), startRadius: 0, endRadius: 620)
 }

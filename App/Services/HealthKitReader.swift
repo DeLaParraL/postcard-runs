@@ -8,6 +8,7 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
     // HKHealthStore is safe to use from any thread, which is what makes "unchecked" true here.
     private let store = HKHealthStore()
 
+    private let heartRate = HKQuantityType(.heartRate)
     private let resting = HKQuantityType(.restingHeartRate)
     private let variability = HKQuantityType(.heartRateVariabilitySDNN)
     private let vo2 = HKQuantityType(.vo2Max)
@@ -18,7 +19,7 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
     private let sleep = HKCategoryType(.sleepAnalysis)
 
     private var readTypes: Set<HKObjectType> {
-        [resting, variability, vo2, exercise, distance, steps, sleep, HKObjectType.workoutType()]
+        [heartRate, resting, variability, vo2, exercise, distance, steps, sleep, HKObjectType.workoutType()]
     }
 
     /// Apple never tells an app whether reading was refused. Refused data just looks empty.
@@ -156,6 +157,28 @@ final class HealthKitReader: HealthReading, @unchecked Sendable {
         }
         await stretches.add(settled)
         return known
+    }
+
+    /// Heart rate through one run. It is read when a recap opens and nothing is kept.
+    func detail(of run: WorkoutRecord) async throws -> RunDetail {
+        let find = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForObject(with: run.id))], sortDescriptors: [], limit: 1)
+        guard let workout = try await find.result(for: store).first else { return RunDetail() }
+        let (start, end) = (workout.startDate, workout.endDate)
+        let count = Int((end.timeIntervalSince(start) / 60).rounded(.up))
+        guard (1...360).contains(count) else { return RunDetail() }
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        let query = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: heartRate, predicate: HKQuery.predicateForSamples(withStart: start, end: end)),
+            options: .discreteAverage, anchorDate: start, intervalComponents: DateComponents(minute: 1)
+        )
+        let collection = try await query.result(for: store)
+        let beats = (0..<count).compactMap { minute in
+            collection.statistics(for: start.addingTimeInterval(Double(minute) * 60 + 1))?.averageQuantity()
+                .map { RunDetail.Beat(minute: minute, rate: $0.doubleValue(for: bpm)) }
+        }
+        let whole = workout.statistics(for: heartRate)
+        return RunDetail(heartRate: beats, averageHeartRate: whole?.averageQuantity()?.doubleValue(for: bpm),
+                         highestHeartRate: whole?.maximumQuantity()?.doubleValue(for: bpm))
     }
 
     /// One total for each minute since the run began. Health removes steps that both

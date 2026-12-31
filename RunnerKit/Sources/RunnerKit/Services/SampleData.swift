@@ -37,6 +37,7 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         state.log.finishedScreening = true
         state.log.usesHealth = true
         state.log.about = AboutRunner(birthYear: today.year - 34)
+        state.log.goesByFeel = false
         if self == .vo2Plan {
             state.history = Self.pastRuns([3, 5, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29], today: today) { $0 % 3 == 0 ? 36 : 30 }
             state.history.vo2Max = (0..<16).map { Reading(day: today.adding(-3 - $0 * 7), value: 37.4 - Double($0) * 0.32 + ($0 % 3 == 1 ? 0.6 : -0.3)) }
@@ -123,6 +124,8 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
     public var sent: [PlannedRun] = []
     public var snapshot: TodaySnapshot?
     public var sendError: PlanSendingError?
+    /// Set to give every minute of a run the same heart rate.
+    public var heartRate: Double?
 
     public init(_ sample: SampleData, today: Day = Day(Date())) {
         let state = sample.state(today: today)
@@ -132,6 +135,15 @@ public final class SampleServices: HealthReading, PlanSending, ProfileStoring, L
     public var accessRequests = 0
     public func requestAccess() async throws { accessRequests += 1 }
     public func history(through date: Date) async throws -> HealthHistory { health }
+    /// A made-up heart rate: a warm-up, gentle waves and a cool-down.
+    public func detail(of run: WorkoutRecord) async throws -> RunDetail {
+        let count = max(Int(run.minutes), 1)
+        let beats = (0..<count).map { minute -> RunDetail.Beat in
+            let start = min(Double(minute) / 7, 1), end = min(Double(count - minute) / 5, 1)
+            return RunDetail.Beat(minute: minute, rate: heartRate ?? (104 + 40 * min(start, end) + 5 * sin(Double(minute) / 2.4)).rounded())
+        }
+        return RunDetail(heartRate: beats, averageHeartRate: beats.map(\.rate).reduce(0, +) / Double(count), highestHeartRate: beats.map(\.rate).max().map { $0 + 3 })
+    }
     public func send(_ run: PlannedRun) async throws {
         if let sendError { throw sendError }
         sent.append(run)

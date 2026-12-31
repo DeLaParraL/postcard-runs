@@ -9,6 +9,16 @@ extension Source {
         Source(claim: "How a Watch estimates VO2 max, and how far off it can be", name: "Apple", url: "https://www.apple.com/health/pdf/Using_Apple_Watch_and_iPhone_to_estimate_Cardio_Fitness_with_VO2_max.pdf"),
     ]
 
+    static let zones = [
+        Source(claim: "Estimating your highest heart rate, and how far off it can be", name: "Study by the University of Colorado", url: "https://webs.um.es/jlyuste/documts/tanaka.pdf"),
+        Source(claim: "The talk test", name: "Centers for Disease Control and Prevention", url: "https://www.cdc.gov/physical-activity-basics/measuring/"),
+        Source(claim: "How each zone feels", name: "Houston Methodist Hospital", url: "https://www.houstonmethodist.org/blog/articles/2025/oct/how-heart-rate-zones-can-help-maximize-your-workouts/"),
+        Source(claim: "Another way to count zones, with different numbers", name: "Cleveland Clinic", url: "https://health.clevelandclinic.org/exercise-heart-rate-zones-explained"),
+        Source(claim: "Why the same zone can feel different to two people", name: "Study of 50 cyclists", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11986187/"),
+        Source(claim: "Is zone 2 the best intensity? The evidence is mixed", name: "2025 review", url: "https://pubmed.ncbi.nlm.nih.gov/40560504/"),
+        Source(claim: "Beta blockers and heart rate during exercise", name: "Mayo Clinic", url: "https://www.mayoclinic.org/diseases-conditions/high-blood-pressure/expert-answers/beta-blockers/faq-20058369"),
+    ]
+
     static let all = [
         Source(claim: "10K plan: three runs a week, up to 9 km", name: "University of Sussex", url: "https://www.sussex.ac.uk/about/documents/10k-beginner-sussex-training-guide.pdf"),
         Source(claim: "Half marathon plan: 12 weeks, with walking allowed", name: "University of Cincinnati", url: "https://uc.edu/content/dam/refresh/campus-rec/things-to-do/fitness/UC%20CAMPUS%20RECREATION%20HALF%20MARATHON%20TRAINING%20PLAN.pdf"),
