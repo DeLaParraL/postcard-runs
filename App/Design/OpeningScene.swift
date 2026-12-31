@@ -22,16 +22,19 @@ struct OpeningScene: View {
         Canvas { context, size in
             // Starts as the plain color of Apple's launch screen, so there is no flash between the two.
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.night))
+            // Fades in as one picture. Fading each shape by itself would show the sun through the palms.
             context.opacity = frame.picture
-            let ground = size.height * 0.69
-            drawSky(context, size, ground)
-            drawSun(context, size, ground)
-            drawHills(context, size, ground)
-            drawPalms(context, size, ground)
-            drawRoad(context, size, ground)
-            let height = size.height * 0.27
-            Runner(context: context, pose: RunnerPose(stride: frame.stride), stride: frame.stride, height: height,
-                   feet: CGPoint(x: size.width / 2 + frame.place * (size.width / 2 + height * 0.55), y: ground + size.height * 0.035)).draw()
+            context.drawLayer { context in
+                let ground = size.height * 0.69
+                drawSky(context, size, ground)
+                drawSun(context, size, ground)
+                drawHills(context, size, ground)
+                drawPalms(context, size, ground)
+                drawRoad(context, size, ground)
+                let height = size.height * 0.27
+                Runner(context: context, pose: RunnerPose(stride: frame.stride), stride: frame.stride, height: height,
+                       feet: CGPoint(x: size.width / 2 + frame.place * (size.width / 2 + height * 0.55), y: ground + size.height * 0.035)).draw()
+            }
         }
     }
 
