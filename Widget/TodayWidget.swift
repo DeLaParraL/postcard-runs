@@ -53,7 +53,7 @@ struct TodayWidgetView: View {
             Text(snapshot.detail).font(.caption.weight(.semibold)).lineLimit(2)
             Spacer(minLength: 0)
             Text(snapshot.stampLine).font(.caption2.weight(.semibold))
-            StampRow(filled: snapshot.stamps, gold: snapshot.gold ?? [], width: 24, spacing: 5)
+            StampRow(art: snapshot.stampArt, width: 24, spacing: 5)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

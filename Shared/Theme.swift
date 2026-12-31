@@ -12,6 +12,7 @@ enum Theme {
     static let teal = Color(red: 0.435, green: 0.941, blue: 0.886)
     static let lilac = Color(red: 0.718, green: 0.608, blue: 1.0)
     static let textSoft = Color(red: 0.89, green: 0.847, blue: 0.949)
+    static let paper = Color(red: 1.0, green: 0.969, blue: 0.925)
     static let dash = Color(red: 0.647, green: 0.525, blue: 0.8)
 
     static let action = LinearGradient(colors: [pink, orange], startPoint: .leading, endPoint: .trailing)
@@ -27,17 +28,18 @@ extension Font {
 
 /// The five stamps toward a postcard.
 struct StampRow: View {
-    let filled: Int
-    var gold: Set<Int> = []
+    /// The pictures of the stamps earned so far, up to five.
+    let art: [String]
     var width: CGFloat = 52
     var spacing: CGFloat = 10
+    private var gold: Int { art.count { $0.contains("gold") } }
 
     var body: some View {
         HStack(spacing: spacing) {
             ForEach(1...5, id: \.self) { number in
                 Group {
-                    if number <= filled {
-                        Image(gold.contains(number) ? "stamp-gold-\(number)" : "stamp-\(number)").resizable().scaledToFit()
+                    if number <= art.count {
+                        Image(art[number - 1]).resizable().scaledToFit()
                             .rotationEffect(.degrees([-3, 2, -2, 3, -2][number - 1]))
                     } else {
                         RoundedRectangle(cornerRadius: width * 0.12)
@@ -49,6 +51,6 @@ struct StampRow: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(filled) of 5 stamps" + (gold.isEmpty ? "" : ", \(gold.count) with a gold edge"))
+        .accessibilityLabel("\(art.count) of 5 stamps" + (gold == 0 ? "" : ", \(gold) with a gold edge"))
     }
 }

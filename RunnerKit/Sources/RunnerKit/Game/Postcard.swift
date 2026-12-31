@@ -12,23 +12,38 @@ public struct Postcard: Identifiable, Hashable, Sendable {
 
 public enum PostcardCatalog {
     /// Earned once each, for something the runner did for the first time.
-    public static let milestones: [Postcard] = [
+    public static let runningFirsts: [Postcard] = [
         Postcard(id: "first-run", name: "First Light", how: "Finish your first run", art: "card-morning", artDescription: "A skyline on a clear morning"),
         Postcard(id: "nonstop-5", name: "First 5 Minutes", how: "Run 5 minutes without stopping", art: "card-beach", artDescription: "A palm tree on a sandy beach"),
         Postcard(id: "nonstop-10", name: "Ten Minutes", how: "Run 10 minutes without stopping", art: "card-city", artDescription: "A skyline at sunset"),
-        Postcard(id: "nonstop-20", name: "Twenty Nonstop", how: "Run 20 minutes without stopping", art: "card-pier-dawn", artDescription: "A pier house at dawn"),
-        Postcard(id: "nonstop-30", name: "Thirty Nonstop", how: "Run 30 minutes without stopping", art: "card-morning-violet", artDescription: "A skyline under a violet sky"),
-        Postcard(id: "first-5k", name: "First 5K", how: "Run 5 km without stopping", art: "card-beach-night", artDescription: "A palm tree on a beach at night"),
-        Postcard(id: "first-10k", name: "Ten K Tower", how: "Cover 10 km in one run", art: "card-city-gold", artDescription: "A skyline in golden light"),
-        Postcard(id: "first-half", name: "Halfway Harbor", how: "Cover a half marathon in one run", art: "card-pier-violet", artDescription: "A pier house under a violet sky"),
-        Postcard(id: "first-marathon", name: "The Long Shore", how: "Cover a marathon in one run", art: "card-beach-dawn", artDescription: "A palm tree on a beach at dawn"),
+        Postcard(id: "nonstop-20", name: "Windmill Hill", how: "Run 20 minutes without stopping", art: "card-windmills", artDescription: "Windmills over rows of tulips"),
+        Postcard(id: "nonstop-30", name: "Up and Away", how: "Run 30 minutes without stopping", art: "card-balloons", artDescription: "Hot air balloons over green hills"),
+        Postcard(id: "first-5k", name: "First 5K", how: "Run 5 km without stopping", art: "card-finish", artDescription: "A finish line with confetti and a sign that says you did it"),
+        Postcard(id: "first-10k", name: "Canyon Ten", how: "Cover 10 km in one run", art: "card-canyon", artDescription: "A desert road between red cliffs"),
+        Postcard(id: "first-half", name: "Halfway Bridge", how: "Cover a half marathon in one run", art: "card-bridge", artDescription: "A sailboat under a red suspension bridge"),
+        Postcard(id: "first-marathon", name: "Northern Lights", how: "Cover a marathon in one run", art: "card-aurora", artDescription: "Green northern lights over a mountain cabin"),
     ]
+
+    /// Earned for looking after yourself. None of them rewards a streak or an extra run.
+    public static let careFirsts: [Postcard] = [
+        Postcard(id: "care-rest", name: "Hammock Cove", how: "Rest on 5 days when you need it", art: "card-hammock", artDescription: "A hammock between two palm trees"),
+        Postcard(id: "care-lessons", name: "Guiding Light", how: "Finish 5 different lessons", art: "card-lighthouse", artDescription: "A lighthouse shining over the sea at night"),
+        Postcard(id: "care-food", name: "Neon Diner", how: "Finish both food lessons", art: "card-diner", artDescription: "A neon diner with a sign that says refuel"),
+        Postcard(id: "care-comeback", name: "Flamingo Lagoon", how: "Run again after 10 days or more away", art: "card-flamingos", artDescription: "Flamingos in a lagoon at sunset"),
+        Postcard(id: "care-every-kind", name: "All the Fun", how: "Earn a stamp for a run, a walk, strength, a lesson and rest", art: "card-funfair", artDescription: "A lit ferris wheel on a pier"),
+    ]
+
+    public static let milestones = runningFirsts + careFirsts
 
     /// Earned with every five stamps, in this order, and then again from the start.
     public static let stampCards: [Postcard] = [
         Postcard(id: "sunset-pier", name: "Sunset Pier", how: "Earn five stamps", art: "card-pier", artDescription: "A pier house over the sea at sunset"),
-        Postcard(id: "palm-boulevard", name: "Palm Boulevard", how: "Earn five stamps", art: "card-city-teal", artDescription: "A skyline in teal evening light"),
-        Postcard(id: "neon-harbor", name: "Neon Harbor", how: "Earn five stamps", art: "card-pier-night", artDescription: "A pier house at night"),
+        Postcard(id: "palm-boulevard", name: "Palm Boulevard", how: "Earn five stamps", art: "card-boulevard", artDescription: "A pink car on a road lined with palm trees"),
+        Postcard(id: "neon-harbor", name: "Neon Harbor", how: "Earn five stamps", art: "card-marina", artDescription: "Three sailboats in a city harbor at night"),
+        Postcard(id: "big-wave", name: "The Big Wave", how: "Earn five stamps", art: "card-wave", artDescription: "A surfer riding a tall wave"),
+        Postcard(id: "rainbow-falls", name: "Rainbow Falls", how: "Earn five stamps", art: "card-waterfall", artDescription: "A jungle waterfall with a rainbow"),
+        Postcard(id: "star-hill", name: "Star Hill", how: "Earn five stamps", art: "card-observatory", artDescription: "An observatory under the Milky Way"),
+        Postcard(id: "turtle-reef", name: "Turtle Reef", how: "Earn five stamps", art: "card-reef", artDescription: "A sea turtle over a coral reef"),
         Postcard(id: "golden-shore", name: "Golden Shore", how: "Earn five stamps", art: "card-beach-gold", artDescription: "A palm tree on a golden beach"),
     ]
 
@@ -87,6 +102,8 @@ public enum Reward: Equatable, Sendable {
 
 extension RunnerProfile {
     public static let stampsPerPostcard = 5
+    /// A run after this many days away earns the welcome-back postcard.
+    static let comebackDays = 10
 
     /// Stamps on the postcard being filled now, 0 to 4.
     public var stampsOnCard: Int { stamps.count % Self.stampsPerPostcard }
@@ -95,10 +112,18 @@ extension RunnerProfile {
 
     public func stamp(on day: Day) -> Stamp? { stamps.first { $0.day == day } }
 
-    /// Which places on the postcard shown today are gold, counted from 1.
-    public func goldPlaces(filled: Int) -> Set<Int> {
-        Set(stamps.suffix(filled).enumerated().filter { $1.isGold }.map { $0.offset + 1 })
+    /// The picture of every stamp, oldest first. The picture shows how the stamp was earned,
+    /// and stamps earned the same way take turns, so two runs in a row look different.
+    public var stampArt: [String] {
+        var seen: [Stamp.Source: Int] = [:]
+        return stamps.map { stamp in
+            let number = seen[stamp.source, default: 0] % stamp.source.pictures + 1
+            seen[stamp.source, default: 0] += 1
+            return "stamp-\(stamp.isGold ? "gold-" : "")\(stamp.source.rawValue)-\(number)"
+        }
     }
+    /// The pictures of the newest stamps, for a postcard showing this many.
+    public func stampArt(filled: Int) -> [String] { Array(stampArt.suffix(filled)) }
 
     /// Adds at most one stamp a day, and the postcard when the fifth lands.
     mutating func addStamp(_ source: Stamp.Source, on day: Day) -> [Reward] {

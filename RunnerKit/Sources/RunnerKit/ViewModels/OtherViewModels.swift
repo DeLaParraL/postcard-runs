@@ -44,14 +44,125 @@ public final class PostcardsViewModel {
     private let app: AppModel
     public init(app: AppModel) { self.app = app }
 
+    private var profile: RunnerProfile { app.state.profile }
+
     /// Newest first.
-    public var earned: [Postcard] { app.state.profile.postcards.reversed().compactMap { PostcardCatalog.postcard(id: $0.id) } }
+    public var earned: [Keepsake] {
+        let stamps = datedStamps
+        return profile.postcards.reversed().compactMap { earned in
+            guard let card = PostcardCatalog.postcard(id: earned.id) else { return nil }
+            var five: [DatedStamp] = []
+            let isStampCard = !PostcardCatalog.milestones.contains { $0.id == card.id }
+            // A stamp card is earned on the day its fifth stamp lands.
+            if isStampCard, let last = stamps.firstIndex(where: { $0.day == earned.day }), last % RunnerProfile.stampsPerPostcard == RunnerProfile.stampsPerPostcard - 1 {
+                five = Array(stamps[(last - RunnerProfile.stampsPerPostcard + 1)...last])
+            }
+            return Keepsake(card: card, day: earned.day, stamps: five)
+        }
+    }
 
     public var upcoming: [Postcard] {
-        var stampCard = app.state.profile.cardInProgress
-        stampCard.how = "\(app.state.profile.stampsOnCard) of \(RunnerProfile.stampsPerPostcard) stamps"
-        let have = Set(app.state.profile.postcards.map(\.id))
-        return [stampCard] + PostcardCatalog.milestones.filter { !have.contains($0.id) }.prefix(3)
+        var stampCard = profile.cardInProgress
+        stampCard.how = "\(profile.stampsOnCard) of \(RunnerProfile.stampsPerPostcard) stamps"
+        let have = Set(profile.postcards.map(\.id))
+        let running = Array(PostcardCatalog.runningFirsts.filter { !have.contains($0.id) }.prefix(3))
+        return [stampCard] + running + PostcardCatalog.careFirsts.filter { !have.contains($0.id) }
+    }
+
+    // MARK: Stamp calendar
+
+    private var datedStamps: [DatedStamp] { zip(profile.stamps, profile.stampArt).map { DatedStamp(stamp: $0, art: $1) } }
+
+    /// The month on show, counted back from this one.
+    public private(set) var monthsBack = 0
+
+    public var month: StampMonth { StampMonth(monthsBack: monthsBack, from: app.today, stamps: datedStamps) }
+    public var canGoBack: Bool { profile.stamps.first.map { $0.day < month.first } ?? false }
+    public var canGoForward: Bool { monthsBack > 0 }
+    public func goBack() { if canGoBack { monthsBack += 1 } }
+    public func goForward() { if canGoForward { monthsBack -= 1 } }
+
+    /// Counts what is there, and never what is missing.
+    public var monthSummary: String {
+        let stamps = month.stamps.count
+        let cards = profile.postcards.filter { month.contains($0.day) }.count
+        guard stamps > 0 || cards > 0 else { return "Your stamps will show up here" }
+        return "\(stamps) \(stamps == 1 ? "stamp" : "stamps"), \(cards) \(cards == 1 ? "postcard" : "postcards")"
+    }
+
+    /// What the runner did for a stamp, and where it went.
+    public func story(of stamp: DatedStamp) -> String {
+        let did = switch stamp.source {
+        case .run:
+            if let minutes = minutes(of: .run, on: stamp.day) { "You ran, with \(minutes) minutes in all." } else { "You went for your run." }
+        case .walk: "You went for a walk."
+        case .strength: "You did your strength exercises."
+        case .lesson: "You learned something new."
+        case .rest: stamp.isGold ? "You listened to your body, and learned something too." : "You listened to your body and rested."
+        }
+        guard let index = profile.stamps.firstIndex(where: { $0.day == stamp.day }) else { return did }
+        let size = RunnerProfile.stampsPerPostcard
+        let last = index / size * size + size - 1
+        let card = last < profile.stamps.count
+            ? profile.postcards.last { earned in earned.day == profile.stamps[last].day && !PostcardCatalog.milestones.contains { $0.id == earned.id } }
+                .flatMap { PostcardCatalog.postcard(id: $0.id) }
+            : profile.cardInProgress
+        guard let card else { return did }
+        return "\(did) Stamp \(index % size + 1) of \(size) for \(card.name)."
+    }
+
+    private func minutes(of kind: WorkoutRecord.Kind, on day: Day) -> Int? {
+        let total = app.state.history.workouts(kind, from: day, through: day).reduce(0) { $0 + $1.minutes }
+        return total >= 1 ? Int(total.rounded()) : nil
+    }
+}
+
+/// An earned postcard, with what goes on its back.
+public struct Keepsake: Identifiable, Equatable, Sendable {
+    public var card: Postcard
+    public var day: Day
+    /// The five stamps that earned it, or none for a first.
+    public var stamps: [DatedStamp]
+    public var id: String { card.id }
+
+    public var backLine: String {
+        guard let first = stamps.first else { return card.how }
+        return "Five stamps, \(first.day.shortText) to \(day.shortText)"
+    }
+}
+
+public struct DatedStamp: Identifiable, Equatable, Sendable {
+    public var stamp: Stamp
+    public var art: String
+    public var day: Day { stamp.day }
+    public var source: Stamp.Source { stamp.source }
+    public var isGold: Bool { stamp.isGold }
+    public var id: Int { stamp.day.number }
+}
+
+/// One page of the stamp calendar.
+public struct StampMonth: Equatable, Sendable {
+    public var first: Day
+    public var days: [Day]
+    public var stamps: [Int: DatedStamp]
+
+    init(monthsBack: Int, from today: Day, stamps all: [DatedStamp]) {
+        let calendar = Day.utc
+        let start = calendar.dateInterval(of: .month, for: today.date)!.start
+        let month = calendar.date(byAdding: .month, value: -monthsBack, to: start)!
+        let first = Day(month, calendar: calendar)
+        self.first = first
+        days = calendar.range(of: .day, in: .month, for: month)!.map { first.adding($0 - 1) }
+        let lastDay = days[days.count - 1]
+        stamps = Dictionary(all.filter { $0.day >= first && $0.day <= lastDay }.map { ($0.id, $0) }) { a, _ in a }
+    }
+
+    public func contains(_ day: Day) -> Bool { days.first! <= day && day <= days.last! }
+    public func number(of day: Day) -> Int { day - first + 1 }
+
+    /// Empty places before the 1st. Weeks start on Sunday in some countries and Monday in others.
+    public func leadingBlanks(firstWeekday: Int) -> Int {
+        (Day.utc.component(.weekday, from: first.date) - firstWeekday + 7) % 7
     }
 }
 

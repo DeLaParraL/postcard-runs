@@ -49,6 +49,11 @@ shot support -sample toughWeek -open support
 shot support-slow -sample toughWeek -open support -topic slow
 shot support-talk -sample toughWeek -open support -topic hardTime
 shot lesson -sample tiredMorning -open lesson
+shot cards -sample collector -tab postcards
+shot cards-front -sample collector -tab postcards -card front
+shot cards-back -sample collector -tab postcards -card back
+shot stamps -sample collector -tab postcards -collection stamps
+shot stamps-new -sample firstDay -open today -tab postcards -collection stamps
 # The largest everyday text size, to check that nothing is cut off.
 xcrun simctl ui "$phone" content_size accessibility-large
 shot large-text-start -sample experiencedRunner -open start

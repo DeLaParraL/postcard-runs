@@ -161,14 +161,14 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         var s = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory(runsDaysAgo: [1], sleep: 4, restingYesterday: 75))
         #expect(s.refresh(today: today).guidance.activity == .rest)
         #expect(s.finishLesson("rest-day", today: today) == [.stamp(filled: 1, source: .rest)])
-        #expect(s.profile.goldPlaces(filled: 1) == [1] && s.restDaysInARow(today: today) == 1)
+        #expect(s.profile.stampArt(filled: 1) == ["stamp-gold-rest-1"] && s.restDaysInARow(today: today) == 1)
     }
     @Test func goldKeepsItsPlaceOnTheCard() {
         var profile = RunnerProfile()
         profile.stamps = (0..<7).map { Stamp(day: today.adding($0), source: .rest, isGold: $0 == 1 || $0 == 6) }
-        #expect(profile.goldPlaces(filled: 2) == [2])
+        #expect(profile.stampArt(filled: 2) == ["stamp-rest-2", "stamp-gold-rest-1"])
         profile.stamps.removeLast(2)
-        #expect(profile.goldPlaces(filled: 5) == [2])
+        #expect(profile.stampArt(filled: 5)[1] == "stamp-gold-rest-2")
     }
     @Test func noRestStampAfterARunOrInAnEmergency() {
         var ran = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory(runsDaysAgo: [0]))
@@ -388,7 +388,7 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
         #expect(!page.canAskForRest && !page.canReportRun && page.plan.isEmpty && !page.asksAboutRest)
         #expect(services.snapshot?.title == "Resting today" && services.snapshot?.run == nil)
         app.finishLesson("sleep")
-        #expect(!page.offersGoldLesson && page.goldStamps == [page.stampsFilled])
+        #expect(!page.offersGoldLesson && page.stampArt.last?.hasPrefix("stamp-gold-rest") == true)
     }
     @Test func anEmergencyAfterRestingIsNotHidden() async {
         let services = SampleServices(.freshMorning), app = services.makeApp()
@@ -427,5 +427,81 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
             Day(calendar.date(byAdding: .day, value: offset, to: calendar.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: 23, minute: 30))!)!, calendar: calendar).number
         }
         #expect(zip(days, days.dropFirst()).allSatisfy { $1 - $0 == 1 })
+    }
+}
+
+@MainActor @Suite struct Collection {
+    private func model(_ edit: (inout RunnerProfile) -> Void) -> PostcardsViewModel {
+        let services = SampleServices(.freshMorning, today: Day(Date()))
+        services.profile.stamps = []
+        services.profile.postcards = []
+        edit(&services.profile)
+        return PostcardsViewModel(app: services.makeApp())
+    }
+
+    @Test func stampsShowHowTheyWereEarnedAndTakeTurns() {
+        var profile = RunnerProfile()
+        for (i, source) in [Stamp.Source.run, .rest, .run, .run, .run, .lesson].enumerated() { _ = profile.addStamp(source, on: today.adding(i)) }
+        #expect(profile.stampArt == ["stamp-run-1", "stamp-rest-1", "stamp-run-2", "stamp-run-3", "stamp-run-1", "stamp-lesson-1"])
+    }
+    @Test func aStampCardRemembersItsFiveStamps() {
+        let end = Day(Date())
+        let page = model { p in for ago in stride(from: 24, through: 0, by: -4) { _ = p.addStamp(.run, on: end.adding(-ago)) } }
+        #expect(page.earned.count == 1 && page.earned[0].stamps.map(\.day) == [24, 20, 16, 12, 8].map { end.adding(-$0) })
+        #expect(page.upcoming[0].name == "Palm Boulevard" && page.upcoming[0].how == "2 of 5 stamps")
+        #expect(page.story(of: page.earned[0].stamps[1]).contains("Stamp 2 of 5 for Sunset Pier"))
+    }
+    @Test func aFirstHasNoStampsOnItsBack() {
+        let page = model { _ = $0.addPostcard(PostcardCatalog.milestones[0], on: Day(Date())) }
+        #expect(page.earned[0].stamps.isEmpty && page.earned[0].backLine == "Finish your first run")
+    }
+    @Test func theCalendarHasTheRightDays() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        func day(_ y: Int, _ m: Int, _ d: Int) -> Day { Day(calendar.date(from: DateComponents(year: y, month: m, day: d, hour: 12))!, calendar: calendar) }
+        let stamp = DatedStamp(stamp: Stamp(day: day(2026, 12, 31), source: .run), art: "a")
+        let january = StampMonth(monthsBack: 0, from: day(2027, 1, 20), stamps: [stamp])
+        // January 1, 2027 is a Friday.
+        #expect(january.days.count == 31 && january.stamps.isEmpty && january.leadingBlanks(firstWeekday: 1) == 5 && january.leadingBlanks(firstWeekday: 2) == 4)
+        let december = StampMonth(monthsBack: 1, from: day(2027, 1, 31), stamps: [stamp])
+        #expect(december.first == day(2026, 12, 1) && december.stamps.count == 1 && december.number(of: stamp.day) == 31)
+        #expect(StampMonth(monthsBack: 11, from: day(2029, 1, 31), stamps: []).days.count == 29)
+        #expect(day(2027, 1, 12).longText.contains("12") && day(2027, 1, 1).monthText.contains("2027"))
+    }
+    @Test func theCalendarStopsAtTheFirstStampAndToday() {
+        let page = model { _ = $0.addStamp(.run, on: Day(Date()).adding(-40)) }
+        #expect(!page.canGoForward && page.canGoBack)
+        while page.canGoBack { page.goBack() }
+        #expect(page.month.stamps.count == 1 && page.monthSummary == "1 stamp, 0 postcards" && page.canGoForward)
+        #expect(!model { _ in }.canGoBack)
+    }
+    @Test func restingLearningAndComingBackEarnPostcards() {
+        var s = state { $0.profile.stamps = (1...4).map { Stamp(day: today.adding(-10 * $0), source: .rest) }.reversed() }
+        _ = s.refresh(today: today)
+        #expect(s.rest(today: today).contains(.postcard(PostcardCatalog.postcard(id: "care-rest")!)))
+        var learner = state { $0.profile.lessonsRead = ["refuel"] }
+        _ = learner.refresh(today: today)
+        #expect(learner.finishLesson("eating-enough", today: today) == [.postcard(PostcardCatalog.postcard(id: "care-food")!)])
+        #expect(learner.finishLesson("eating-enough", today: today).isEmpty)
+        for (days, isBack) in [(9, false), (10, true)] {
+            var s = state(normalHistory(runsDaysAgo: [days]))
+            _ = s.refresh(today: today)
+            ranToday(&s.history)
+            #expect(s.finishRun(finishedEveryPart: true, feeling: .good, today: today).contains(.postcard(PostcardCatalog.postcard(id: "care-comeback")!)) == isBack)
+        }
+    }
+    @Test func aFirstRunIsNotAComebackAndEmergenciesPauseTheGame() {
+        var s = state(normalHistory(runsDaysAgo: []))
+        _ = s.refresh(today: today)
+        ranToday(&s.history)
+        #expect(!s.finishRun(finishedEveryPart: true, feeling: .good, today: today).contains(.postcard(PostcardCatalog.postcard(id: "care-comeback")!)))
+        var ill = state { $0.profile.lessonsRead = ["refuel"] }
+        ill.answer(.emergency, today: today)
+        _ = ill.refresh(today: today)
+        #expect(ill.finishLesson("eating-enough", today: today).isEmpty && ill.refresh(today: today).rewards.isEmpty)
+    }
+    @Test func theSampleCollectionHasEveryKindOfStamp() {
+        let page = PostcardsViewModel(app: SampleServices(.collector).makeApp())
+        #expect(page.earned.contains { $0.id == "care-every-kind" } && page.earned.contains { $0.stamps.count == 5 })
     }
 }

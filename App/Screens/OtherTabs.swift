@@ -66,45 +66,6 @@ struct ProgressScreen: View {
     }
 }
 
-struct PostcardsView: View {
-    @State private var model: PostcardsViewModel
-    init(app: AppModel) { _model = State(initialValue: PostcardsViewModel(app: app)) }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Headline("Postcards")
-                if let newest = model.earned.first {
-                    VStack(alignment: .leading, spacing: 6) {
-                        PostcardImage(art: newest.art, description: newest.artDescription, height: 230)
-                        Text(newest.name).font(.headline(32, relativeTo: .title))
-                        Text(newest.how).font(.subheadline).foregroundStyle(Theme.textSoft)
-                    }
-                } else {
-                    Text("Five stamps earn a postcard. So does each big first.").foregroundStyle(Theme.textSoft)
-                }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], alignment: .leading, spacing: 18) {
-                    ForEach(model.earned.dropFirst()) { cell($0, isEarned: true) }
-                    ForEach(model.upcoming) { cell($0, isEarned: false) }
-                }
-            }
-            .padding(20)
-        }
-        .pageBackground()
-    }
-
-    private func cell(_ card: Postcard, isEarned: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            PostcardImage(art: card.art, description: isEarned ? card.artDescription : "Not earned yet", height: 112)
-                .saturation(isEarned ? 1 : 0.2).opacity(isEarned ? 1 : 0.3)
-                .overlay { if !isEarned { Image(systemName: "lock.fill").font(.title2).accessibilityHidden(true) } }
-            Text(card.name).font(.headline(22, relativeTo: .headline)).foregroundStyle(isEarned ? .white : Theme.gold)
-            Text(card.how).font(.caption).foregroundStyle(Theme.textSoft)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 struct LearnView: View {
     let app: AppModel
     @State private var model: LearnViewModel

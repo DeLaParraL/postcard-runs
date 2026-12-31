@@ -16,6 +16,24 @@ public struct Day: Hashable, Comparable, Codable, Sendable {
         number = Int((midnight.timeIntervalSinceReferenceDate / 86_400).rounded(.down))
     }
 
+    /// Midnight in UTC, for calendar pages and dates on postcards. Always read it with `Day.utc`.
+    public var date: Date { Date(timeIntervalSinceReferenceDate: Double(number) * 86_400) }
+    public static let utc: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }()
+
+    private static let style = Date.FormatStyle(timeZone: TimeZone(secondsFromGMT: 0)!)
+    /// "Jan 12, 2027"
+    public var dateText: String { date.formatted(Self.style.month(.abbreviated).day().year()) }
+    /// "Jan 12"
+    public var shortText: String { date.formatted(Self.style.month(.abbreviated).day()) }
+    /// "Tuesday, January 12"
+    public var longText: String { date.formatted(Self.style.weekday(.wide).month(.wide).day()) }
+    /// "January 2027"
+    public var monthText: String { date.formatted(Self.style.month(.wide).year()) }
+
     public static func < (a: Day, b: Day) -> Bool { a.number < b.number }
     public static func - (a: Day, b: Day) -> Int { a.number - b.number }
     public func adding(_ days: Int) -> Day { Day(number: number + days) }

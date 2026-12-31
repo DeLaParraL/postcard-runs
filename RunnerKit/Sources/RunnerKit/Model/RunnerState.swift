@@ -37,6 +37,7 @@ public struct RunnerState: Sendable {
         } else if case .strength(let minutes) = guidance.activity, didWorkout(.strength, atLeast: minutes.lowerBound, on: today) {
             rewards += profile.addStamp(.strength, on: today)
         }
+        if guidance.activity.kind != .getHelp { rewards += addCarePostcards(today: today) }
         return (guidance, rewards)
     }
 
@@ -49,6 +50,7 @@ public struct RunnerState: Sendable {
     public mutating func finishRun(finishedEveryPart: Bool, feeling: RunFeeling, today: Day) -> [Reward] {
         guard !log.results.contains(where: { $0.day == today }) else { return [] }
         let entry = log.entries[today]
+        let isComeback = daysAwayBefore(today).map { $0 >= RunnerProfile.comebackDays } ?? false
         let workout = history.workouts(.run, from: today, through: today).max { $0.minutes < $1.minutes }
         // A run the app didn't plan counts only what the Watch measured, which is in the workout.
         let unplanned = PlannedRun(name: "Your own run", warmup: 0, blocks: [Block([Segment(.walk, workout?.minutes ?? 0)])], cooldown: 0)
@@ -59,6 +61,8 @@ public struct RunnerState: Sendable {
         // Only a day that suggested a run gives a stamp for running, so the game never argues with the advice.
         var rewards = entry?.suggested == .run ? profile.addStamp(.run, on: today) : []
         for card in PostcardCatalog.earnedMilestones(by: result, stretch: workout?.stretch, kilometers: workout?.kilometers) { rewards += profile.addPostcard(card, on: today) }
+        if isComeback, let card = PostcardCatalog.postcard(id: "care-comeback") { rewards += profile.addPostcard(card, on: today) }
+        rewards += addCarePostcards(today: today)
 
         if entry?.movesPlanForward == true, result.finishedEveryPart, let step = result.run.race,
            step.isLong, step.plan == profile.racePlan, step.week == profile.raceWeek {
@@ -92,7 +96,25 @@ public struct RunnerState: Sendable {
         log.restDays = (log.restDays ?? []) + [today]
         log.entries[today]?.run = nil
         log.entries[today]?.movesPlanForward = false
-        return profile.addStamp(.rest, on: today)
+        return profile.addStamp(.rest, on: today) + addCarePostcards(today: today)
+    }
+
+    /// Days between today and the last run before it.
+    private func daysAwayBefore(_ today: Day) -> Int? {
+        let measured = history.workouts.filter { $0.kind == .run && $0.day < today }.map(\.day)
+        let reported = log.results.map(\.day).filter { $0 < today }
+        return (measured + reported).max().map { today - $0 }
+    }
+
+    /// Postcards for resting, learning and trying a bit of everything. They wait while a health warning is showing.
+    private mutating func addCarePostcards(today: Day) -> [Reward] {
+        guard log.checkIns[today] != .emergency, log.entries[today]?.suggested != .getHelp else { return [] }
+        var ids: [String] = []
+        if profile.stamps.filter({ $0.source == .rest }).count >= 5 { ids.append("care-rest") }
+        if profile.lessonsRead.count >= 5 { ids.append("care-lessons") }
+        if Set(["refuel", "eating-enough"]).isSubset(of: profile.lessonsRead) { ids.append("care-food") }
+        if Set(profile.stamps.map(\.source)).count == Stamp.Source.allCases.count { ids.append("care-every-kind") }
+        return ids.compactMap(PostcardCatalog.postcard(id:)).flatMap { profile.addPostcard($0, on: today) }
     }
 
     /// Rest days in a row up to today.
@@ -129,7 +151,7 @@ public struct RunnerState: Sendable {
         // Move it to the end, so the lesson read longest ago comes first when all are read.
         profile.lessonsRead.removeAll { $0 == id }
         profile.lessonsRead.append(id)
-        return rewards
+        return rewards + addCarePostcards(today: today)
     }
 
     private mutating func makeGold(_ day: Day) {

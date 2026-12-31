@@ -3,7 +3,7 @@ import Foundation
 /// Made-up runners for previews and the iPhone Simulator, which has no Watch data.
 /// The app only uses these in debug builds, never in one from the App Store.
 public enum SampleData: String, CaseIterable, Identifiable, Sendable {
-    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay
+    case firstDay, casualRunner, experiencedRunner, freshMorning, tiredMorning, weekNine, toughWeek, longRunDay, collector
 
     public var id: String { rawValue }
     public var name: String {
@@ -16,6 +16,7 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
         case .weekNine: "30 minutes nonstop"
         case .toughWeek: "Three hard runs in a row"
         case .longRunDay: "Half marathon long run"
+        case .collector: "Lots of stamps and postcards"
         }
     }
 
@@ -43,7 +44,7 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             return state
         }
 
-        let sessions = self == .weekNine ? 27 : 8
+        let sessions = [.weekNine, .collector].contains(self) ? 27 : 8
         // Runs every two or three days, ending yesterday for the tired runner and three days ago for the others.
         let lastRun = self == .tiredMorning ? 1 : 3
         for index in 0..<sessions {
@@ -53,8 +54,9 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             state.log.entries[day] = DayEntry(suggested: .run, run: run, movesPlanForward: true)
             state.history.workouts.append(WorkoutRecord(day: day, kind: .run, minutes: Double(run.totalMinutes), kilometers: Double(run.totalMinutes) / 8.5))
             _ = state.finishRun(finishedEveryPart: true, feeling: self == .toughWeek && fromEnd < 3 ? .veryHard : .good, today: day)
+            if self == .collector { Self.fillGap(after: day, index: index, in: &state) }
         }
-        state.profile.lessonsRead = ["walk-breaks", "easy-pace"]
+        if self != .collector { state.profile.lessonsRead = ["walk-breaks", "easy-pace"] }
         Self.addNormalDays(to: &state.history, today: today)
         if self == .weekNine { state.history.vo2Max = (1...8).map { Reading(day: today.adding(-$0 * 7), value: 32.5 - Double($0) * 0.2) } }
         if self == .tiredMorning {
@@ -62,6 +64,21 @@ public enum SampleData: String, CaseIterable, Identifiable, Sendable {
             state.history.restingHeartRate[today.adding(-1)] = 71
         }
         return state
+    }
+
+    /// Something other than a run on the next day, so a collection has every kind of stamp.
+    private static func fillGap(after day: Day, index: Int, in state: inout RunnerState) {
+        let next = day.adding(1), lessons = LessonLibrary.all.map(\.id)
+        let kinds: [Activity.Kind] = [.rest, .walk, .rest, .strength, .walk]
+        let kind = kinds[index % kinds.count]
+        state.log.entries[next] = DayEntry(suggested: kind)
+        if index % 6 == 5 { return }
+        switch (kind, index % 4) {
+        case (.rest, 0), (.walk, 1), (.strength, 3): _ = state.finishLesson(lessons[index % lessons.count], today: next)
+        case (.rest, _): _ = state.rest(today: next)
+        case (.walk, _): _ = state.profile.addStamp(.walk, on: next)
+        default: _ = state.profile.addStamp(.strength, on: next)
+        }
     }
 
     private static func addNormalDays(to history: inout HealthHistory, today: Day) {

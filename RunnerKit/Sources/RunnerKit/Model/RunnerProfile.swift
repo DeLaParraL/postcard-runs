@@ -1,7 +1,20 @@
 import Foundation
 
 public struct Stamp: Codable, Hashable, Sendable {
-    public enum Source: String, Codable, Sendable { case run, walk, strength, lesson, rest }
+    public enum Source: String, Codable, CaseIterable, Sendable {
+        case run, walk, strength, lesson, rest
+        /// How many pictures this kind of stamp has.
+        public var pictures: Int { self == .run ? 3 : 2 }
+        public var name: String {
+            switch self {
+            case .run: "Run"
+            case .walk: "Walk"
+            case .strength: "Strength"
+            case .lesson: "Lesson"
+            case .rest: "Rest"
+            }
+        }
+    }
     public var day: Day
     public var source: Source
     /// A rest day's stamp gets a gold edge when the runner also finishes a lesson.
