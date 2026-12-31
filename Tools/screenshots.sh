@@ -89,6 +89,9 @@ shot stamps-bottom -sample collector -tab postcards -collection stamps -scroll b
 shot treadmill-sent -sample freshMorning -treadmill YES -open planSent
 shot treadmill-recap -sample freshMorning -treadmill YES -open recap -scroll middle
 shot treadmill-today -sample freshMorning -treadmill YES -open none -scroll bottom
+# These two only open in December and January.
+shot year -sample collector -tab postcards -year YES
+shot year-share -sample collector -tab postcards -year YES -scroll bottom
 xcrun simctl ui "$phone" content_size large
 
 # The Watch app shows its sample plan in the simulator.
