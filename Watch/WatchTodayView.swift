@@ -28,6 +28,8 @@ struct WatchTodayView: View {
                     } else {
                         Text("Open the iPhone app once to get today's plan.")
                     }
+                    // Here on rest days too, when there's time to learn them.
+                    Button("Feel the alerts") { showsAlerts = true }.buttonStyle(WatchSecondButton())
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -52,7 +54,6 @@ struct WatchTodayView: View {
                 .buttonStyle(WatchMainButton()).disabled(model.recorder.phase != .idle)
             place
             if let hint = guide.hint { Text(hint).font(.footnote).foregroundStyle(Theme.textSoft) }
-            Button("Feel the alerts") { showsAlerts = true }.buttonStyle(WatchSecondButton())
             Button("Use Apple's Workout app") { Task { await model.openWorkout() } }.buttonStyle(WatchSecondButton())
         } else {
             Button("Open Workout") { Task { await model.openWorkout() } }.buttonStyle(WatchMainButton())
