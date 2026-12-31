@@ -60,12 +60,14 @@ public struct PlannedRun: Codable, Hashable, Sendable {
     public var race: RaceStep?
     public var fitness: FitnessStep?
 
-    public init(name: String, style: Style = .easy, warmup: Double = 5, blocks: [Block], cooldown: Double = 5) {
+    /// Without a cool-down of its own, a run gets one that fits its length and effort.
+    public init(name: String, style: Style = .easy, warmup: Double = 5, blocks: [Block], cooldown: Double? = nil) {
         self.name = name
         self.style = style
         self.warmup = warmup
         self.blocks = blocks
-        self.cooldown = cooldown
+        let main = blocks.reduce(0) { $0 + Double($1.times) * $1.segments.reduce(0) { $0 + $1.minutes } }
+        self.cooldown = cooldown ?? CoolDown.minutes(after: main, style: style)
     }
 
     /// The main part, with repeats written out.
@@ -104,8 +106,8 @@ public struct PlannedRun: Codable, Hashable, Sendable {
     }
 
     /// Every step in words, with the walks at each end. A race has none of those.
-    public func stepsWithWalks(cooldown showsCooldown: Bool = true) -> [String] {
+    public var stepsWithWalks: [String] {
         if isRealRace { return hasWalkBreaks ? steps : ["Start gently, settle in, and walk whenever you want"] }
-        return ["Warm up with a \(Int(warmup)) minute walk"] + steps + (showsCooldown ? ["Cool down with a \(Int(cooldown)) minute walk"] : [])
+        return ["Warm up with a \(Int(warmup)) minute walk"] + steps + ["Cool down with a \(Int(cooldown)) minute walk"]
     }
 }

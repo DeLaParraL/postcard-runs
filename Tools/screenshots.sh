@@ -82,6 +82,10 @@ shot feel-hard -sample vo2Plan -page feel
 shot feel-ask -sample experiencedRunner -open today -page feel
 shot recap-middle -sample freshMorning -open recap -scroll middle
 shot plan-sent-hard -sample vo2Plan -open planSent
+shot cool-long -sample longRunDay
+shot cool-long-sent -sample longRunDay -open planSent
+shot cool-race-sent -sample raceDay -open planSent
+shot cool-lesson -sample freshMorning -open coolDownLesson
 shot zones-lesson -sample freshMorning -open zonesLesson
 shot then-now -sample weekNine -tab progress -scroll middle
 shot routes-offer -sample weekNine -tab postcards -scroll middle

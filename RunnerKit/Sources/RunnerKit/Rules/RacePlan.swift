@@ -189,8 +189,8 @@ public struct RaceCoach: Sendable {
         let wanted = step.isRace ? planned : min(planned, settings.longestTrainingMinutes / pace)
         let kilometers = step.isRace ? planned : min(wanted, limit)
         // The distance covers the walks at each end too, so take them off the running part.
-        let running = max((kilometers * pace).rounded(.down) - 10, 5)
-        var run = PlannedRun(name: name, style: style, blocks: [Block([Segment(.run, running)])])
+        let (running, cooldown) = CoolDown.split(total: (kilometers * pace).rounded(.down), style: style)
+        var run = PlannedRun(name: name, style: style, blocks: [Block([Segment(.run, running)])], cooldown: cooldown)
         run.race = step
         run.race?.kilometers = kilometers
         run.race?.isFull = kilometers >= wanted * 0.9
