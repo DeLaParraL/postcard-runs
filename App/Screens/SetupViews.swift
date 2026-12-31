@@ -93,7 +93,7 @@ struct AboutView: View {
                         }
                         .labelsHidden()
                     }
-                    Text("Your age changes some advice, such as when to add balance work. It doesn't change how far you run.").font(.subheadline).foregroundStyle(Theme.textSoft)
+                    Text("Your age helps work out your heart rate zones and changes some advice, such as when to add balance work. It doesn't change how far you run.").font(.subheadline).foregroundStyle(Theme.textSoft)
                 }
                 Panel(spacing: 10) {
                     Text("Your sex or gender").font(.headline)
