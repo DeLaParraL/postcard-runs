@@ -52,8 +52,29 @@ struct SupportView: View {
 
 private struct TalkLink: View {
     var body: some View {
-        NavigationLink("Talk to someone") { TalkView() }
-            .font(.headline).foregroundStyle(Theme.teal).frame(minHeight: 44)
+        NavigationLink { TalkView() } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "heart.fill")
+                    .font(.title2)
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 54, height: 54)
+                    .background(Theme.action, in: .circle)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Talk to someone").font(.headline).foregroundStyle(.white)
+                    Text("Free helplines with real people who listen").font(.subheadline).foregroundStyle(Theme.textSoft)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.subheadline.bold()).foregroundStyle(Theme.softPink).accessibilityHidden(true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(LinearGradient(colors: [Theme.pink.opacity(0.32), Theme.orange.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing), in: .rect(cornerRadius: 24))
+            .overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(Theme.softPink.opacity(0.6)) }
+            .contentShape(.rect(cornerRadius: 24))
+        }
+        .buttonStyle(.plain)
     }
 }
 
