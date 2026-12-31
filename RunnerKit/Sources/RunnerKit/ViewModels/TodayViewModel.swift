@@ -70,6 +70,8 @@ public final class TodayViewModel {
     /// A health concern reported after resting must still be what the runner sees.
     public var isResting: Bool { !isPaused && state.profile.stamp(on: app.today)?.source == .rest }
     private var isPaused: Bool { [.getHelp, .seeDoctor].contains(activity.kind) }
+    /// Stays on the screen for the rest of the day, because people often eat later.
+    public var refuelTip: RefuelTip? { isPaused ? nil : state.refuelTip(today: app.today) }
     public var showsDone: Bool { isDone && !isPaused }
     /// Several rest days in a row can mean illness, pain or low spirits, so the app asks. It takes nothing away.
     public var asksAboutRest: Bool { isResting && state.restDaysInARow(today: app.today) >= 3 }

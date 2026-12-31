@@ -34,6 +34,8 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How does the game avoid rewarding overtraining?** Resting earns the same stamp as running. `RunnerState.rest` works on any day, asks for no reason and leaves the plan where it was. A lesson adds a gold edge but is never needed. After three chosen rest days in a row the app asks if something is wrong, and it takes nothing away. If the runner then reports an emergency, that replaces the rest message on every screen.
 
+**Why doesn't the app track food?** Most beginners' runs need only water and a normal meal, and counting can harm people with a history of disordered eating. So `RefuelTip` uses one input, the length of the run, and the app never asks what anyone ate.
+
 **What is the hardest bug you designed around?** Health data changes during the day. If the app only looked at the latest guidance, a run could change the advice and cost the runner their stamp. So it saves the morning's suggestion and judges the stamp against that.
 
 **How do you handle missing data?** Every reading is a dictionary keyed by day, so a missing day is simply absent. It never counts as good or bad. Apple also doesn't tell apps when Health access is refused, so the app says "No data" instead of claiming that permission was denied.

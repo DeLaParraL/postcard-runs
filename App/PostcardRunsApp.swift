@@ -100,6 +100,12 @@ final class AppSetup {
                 app.restToday()
                 app.dismissReward()
                 if name == "gold" { app.finishLesson("rest-day") }
+            case "refuel":
+                sample?.recordRun(minutes: 30)
+                await app.refresh()
+                app.finishRun(finishedEveryPart: true, feeling: .good)
+                while !app.rewards.isEmpty { app.dismissReward() }
+            case "refuelLesson": app.sheet = .lesson(id: "refuel")
             case "feedback", "stamp":
                 sample?.recordRun(minutes: 30)
                 await app.refresh()

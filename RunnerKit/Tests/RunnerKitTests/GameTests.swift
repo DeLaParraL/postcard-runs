@@ -181,7 +181,41 @@ private func ranToday(_ history: inout HealthHistory, minutes: Double = 30, km: 
     }
 }
 
+@Suite struct Refueling {
+    @Test func tipsFollowTheLengthOfTheRun() {
+        #expect((1...8).map { RefuelTip.after(minutes: 30, runsSoFar: $0) } == RefuelTip.short + RefuelTip.short)
+        #expect(RefuelTip.short.contains(.after(minutes: 60, runsSoFar: 3)))
+        #expect(RefuelTip.after(minutes: 61, runsSoFar: 3) == .longer && RefuelTip.after(minutes: 121, runsSoFar: 3) == .long)
+    }
+    @Test func theWatchDecidesTheLength() {
+        var s = RunnerState(profile: RunnerProfile(goal: .firstFiveK), history: normalHistory())
+        _ = s.refresh(today: today)
+        #expect(s.refuelTip(today: today) == nil)
+        s.history.workouts.append(WorkoutRecord(day: today, kind: .run, minutes: 130))
+        _ = s.finishRun(finishedEveryPart: true, feeling: .good, today: today)
+        #expect(s.refuelTip(today: today) == .long)
+        #expect(s.refuelTip(today: today.adding(1)) == nil)
+    }
+    /// Counting can harm people with a history of disordered eating.
+    @Test func foodAdviceNeverCountsCaloriesOrWeight() {
+        let words = (RefuelTip.short + [.longer, .long]).map { $0.title + $0.text } + ["refuel", "eating-enough"].compactMap(LessonLibrary.lesson(id:)).flatMap(\.paragraphs)
+        for text in words { #expect(!["calorie", "weight", "burn", "diet "].contains { text.lowercased().contains($0) }, "\(text)") }
+    }
+}
+
 @MainActor @Suite struct RestScreens {
+    @Test func theRefuelTipStaysAfterTheRunIsDone() async {
+        let services = SampleServices(.freshMorning), app = services.makeApp()
+        await app.refresh()
+        let page = TodayViewModel(app: app)
+        #expect(page.refuelTip == nil)
+        services.recordRun(minutes: 30)
+        await app.refresh()
+        app.finishRun(finishedEveryPart: true, feeling: .good)
+        #expect(page.refuelTip != nil && page.showsDone)
+        await app.answer(.emergency)
+        #expect(page.refuelTip == nil)
+    }
     @Test func askingForRestOnARunDay() async {
         let services = SampleServices(.freshMorning), app = services.makeApp()
         await app.refresh()

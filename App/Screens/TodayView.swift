@@ -70,6 +70,14 @@ struct TodayView: View {
                 Text(model.doneText).foregroundStyle(Theme.textSoft)
             }
         }
+        if let tip = model.refuelTip {
+            Panel(spacing: 8) {
+                Label("Refuel", systemImage: "fork.knife").font(.subheadline.bold()).foregroundStyle(Theme.gold)
+                Text(tip.title).font(.headline)
+                Text(tip.text).foregroundStyle(Theme.textSoft)
+                Button("Learn more about refueling") { app.sheet = .lesson(id: "refuel") }.frame(minHeight: 44)
+            }
+        }
         switch model.mainAction {
         case .sendToWatch:
             Button { Task { await app.sendToWatch() } } label: { Label("Send to Watch", systemImage: "applewatch") }.buttonStyle(.main)

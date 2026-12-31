@@ -37,6 +37,8 @@ for screen in checkIn planSent feedback stamp; do shot "$screen" -sample freshMo
 shot rest-thanks -sample freshMorning -open rest
 shot rest-done -sample freshMorning -open restDone
 shot rest-gold -sample tiredMorning -open gold
+shot refuel -sample freshMorning -open refuel
+shot refuel-lesson -sample freshMorning -open refuelLesson
 shot lesson -sample tiredMorning -open lesson
 # The largest everyday text size, to check that nothing is cut off.
 xcrun simctl ui "$phone" content_size accessibility-large

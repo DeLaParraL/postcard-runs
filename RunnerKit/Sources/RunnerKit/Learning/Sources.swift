@@ -12,6 +12,10 @@ extension Source {
         Source(claim: "Age and running injuries", name: "Study in PubMed Central", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7856562/"),
         Source(claim: "Balance and strength from age 65", name: "World Health Organization guidelines", url: "https://bjsm.bmj.com/content/54/24/1451"),
         Source(claim: "Missed periods and stress fractures", name: "Children's Hospital of Philadelphia", url: "https://www.chop.edu/news/health-tip/connection-between-diet-periods-and-stress-fractures-female-athletes"),
+        Source(claim: "Eating and drinking after a run", name: "Mayo Clinic", url: "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/exercise/art-20045506"),
+        Source(claim: "Water is enough for up to an hour", name: "Ohio State University Extension", url: "https://livesmartohio.osu.edu/?p=6604"),
+        Source(claim: "Drinking too much on very long runs", name: "Harvard Gazette, on a McLean Hospital study", url: "https://news.harvard.edu/gazette/story/2007/05/too-much-water-can-be-life-threatening-for-marathoners/"),
+        Source(claim: "Signs of eating too little", name: "University of Rochester Medical Center", url: "https://www.urmc.rochester.edu/news/publications/health-matters/reds-underfueling-athletes"),
         Source(claim: "Heart risk in long races", name: "Emory University", url: "https://news.emory.edu/stories/2025/03/preventable-cardiac-deaths-during-marathons-are-down-emory-study-finds"),
     ]
 }
