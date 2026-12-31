@@ -176,7 +176,7 @@ struct RewardView: View {
         case .stamp(_, .lesson): "You learned something and gave your body time to recover."
         case .stamp(_, .walk): "An easy walk keeps the habit going."
         case .stamp(_, .strength): "Stronger legs support your running."
-        case .postcard(let card): card.how == "Earn five stamps" ? "Five days on plan. Every run, walk and rest day counted." : "You did it: \(card.how.prefix(1).lowercased())\(card.how.dropFirst())."
+        case .postcard(let card): card.how == "Earn five stamps" ? "Five days on plan. Every run, walk and rest day counted." : "\(card.how). You did it!"
         case .newStage(let stage): stage.summary
         }
     }
