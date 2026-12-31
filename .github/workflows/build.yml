@@ -80,9 +80,15 @@ jobs:
       - name: Save
         env:
           TOKEN: ${{ github.token }}
+          ONLY: ${{ inputs.only }}
         run: |
           cd screenshots
           git init -q -b screenshots
+          # A run that took only some pictures keeps the others from last time.
+          if [ -n "$ONLY" ]; then
+            git fetch -q --depth 1 "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" screenshots
+            git reset -q FETCH_HEAD && git ls-files -z --deleted | xargs -0 -r git checkout -q --
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add . && git commit -qm "Screenshots of ${{ github.sha }}"

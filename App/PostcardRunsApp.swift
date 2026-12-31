@@ -6,15 +6,24 @@ import SwiftUI
 @main
 struct PostcardRunsApp: App {
     @State private var setup = AppSetup()
+    /// True until the opening picture has played. This only happens when the app starts fresh.
+    @State private var isOpening = true
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
-            RootView(app: setup.app)
-                .id(ObjectIdentifier(setup.app))
-                .environment(setup)
-                .preferredColorScheme(.dark)
-                .tint(Theme.teal)
+            ZStack {
+                RootView(app: setup.app, isOpening: isOpening)
+                    .id(ObjectIdentifier(setup.app))
+                    .environment(setup)
+                if isOpening {
+                    OpeningView { withAnimation(.easeOut(duration: OpeningTimeline.fadeOut)) { isOpening = false } }
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
+            }
+            .preferredColorScheme(.dark)
+            .tint(Theme.teal)
         }
         .onChange(of: phase, initial: true) { _, phase in
             // Every return to the app checks for a new day and new workouts.

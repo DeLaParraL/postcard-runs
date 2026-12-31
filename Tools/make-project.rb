@@ -55,7 +55,7 @@ app = make.(:application, 'PostcardRuns', :ios, '18.0', files['App'] + shared.('
             assets.('App.xcassets', 'Shared.xcassets', 'BarlowCondensed-Bold.ttf') + privacy.('App'),
             'PRODUCT_BUNDLE_IDENTIFIER' => '$(APP_ID)', 'INFOPLIST_FILE' => 'Config/App-Info.plist', 'CODE_SIGN_ENTITLEMENTS' => '$(APP_ENTITLEMENTS)',
             'TARGETED_DEVICE_FAMILY' => '1', 'ASSETCATALOG_COMPILER_APPICON_NAME' => 'AppIcon', 'LD_RUNPATH_SEARCH_PATHS' => ['$(inherited)', '@executable_path/Frameworks'],
-            'INFOPLIST_KEY_UILaunchScreen_Generation' => 'YES', 'INFOPLIST_KEY_UISupportedInterfaceOrientations' => 'UIInterfaceOrientationPortrait',
+            'INFOPLIST_KEY_UISupportedInterfaceOrientations' => 'UIInterfaceOrientationPortrait',
             'INFOPLIST_KEY_UIUserInterfaceStyle' => 'Dark', 'INFOPLIST_KEY_LSApplicationCategoryType' => 'public.app-category.healthcare-fitness',
             'INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription' => 'Saves a postcard to your photos when you ask, so you can share it anywhere. The app can\'t see your other photos.',
             'INFOPLIST_KEY_NSHealthShareUsageDescription' => 'Your past runs set your starting point. Your workouts, steps, sleep, heart rate and fitness score help the app suggest a run, walk or rest each day and show your progress. If you turn it on, your routes are used to draw postcards. These readings stay on your iPhone and Watch and are never sold or used for ads.')

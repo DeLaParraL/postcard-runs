@@ -58,6 +58,10 @@ Read the files in that order. Then read `GuidanceTests.swift`, which has the twe
 
 **How do the guided warm-up and stretches fit in?** Four moves of 30 seconds take the last two minutes of the warm-up walk, so the run never gets longer and muscles are warm first. The stretches come after the runner taps Finish. The session is paused then, not ended, because a Watch app can only tap with the wrist down while a workout session is open, and a pause keeps the stretching out of the run's time.
 
+**Why is the opening animation not the launch screen?** Apple's launch screen is a still picture that iOS shows before any of our code runs, and Apple asks for it to be plain. Ours is one solid color. The runner is the first thing the app itself draws, and it starts from that same color, so there is no flash between them. It lasts 1.7 seconds, plays only when the app starts fresh, and a tap skips it. The app loads behind it and never waits for it, so the animation doesn't add to the loading. If loading makes a frame late, `OpeningClock` moves the picture on by a small step instead of skipping ahead, and three seconds is the most the opening can ever last. With Reduce Motion on, the picture stays still and is shorter. With VoiceOver on, it is skipped.
+
+**How is the runner drawn?** `RunnerPose` works like a puppet. It holds seven key poses of a stride, blends smoothly between them, and gives back the joints. `OpeningScene` draws rounded limbs between those joints in a SwiftUI `Canvas`. The math is in the shared core, so tests check that the stride has no jumps and that both feet leave the ground.
+
 **What would you do next?** Support runners without a Watch, record routes in our own run screen, and check the guessed limits against real runners' data.
 
 ## Things to be honest about

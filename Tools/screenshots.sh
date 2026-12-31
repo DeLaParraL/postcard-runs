@@ -10,14 +10,26 @@ xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b > /dev/null
 xcrun simctl status_bar "$phone" override --time 9:41 || true
 xcrun simctl install "$phone" "$app"
+# Set ONLY to a pattern, such as 'opening|today', to take just those pictures.
+wanted() { [[ -z "${ONLY:-}" || "$1" =~ $ONLY ]]; }
 shot() {
+  wanted "$1" || return 0
   name=$1; shift
-  # ONLY="stamps|year" takes just the pictures whose names match, which is much faster.
-  [[ "$name" =~ ${ONLY:-.} ]] || return 0
   xcrun simctl launch --terminate-running-process "$phone" "$id" "$@" > /dev/null
   sleep 6
   xcrun simctl io "$phone" screenshot "screenshots/$name.png"
 }
+for second in 0 0.15 0.5 0.9 1.5; do shot "opening-$second" -sample freshMorning -opening "$second"; done
+# A film of the opening, from tapping the icon to Today.
+if wanted opening-film; then
+  xcrun simctl terminate "$phone" "$id" || true
+  xcrun simctl io "$phone" recordVideo --codec h264 --force screenshots/opening-film.mp4 &
+  film=$!
+  sleep 3
+  xcrun simctl launch "$phone" "$id" -sample freshMorning > /dev/null
+  sleep 6
+  kill -INT "$film" && wait "$film" || true
+fi
 shot goal -sample firstDay
 shot goal-bottom -sample firstDay -scroll bottom
 shot about -sample firstDay -open about
@@ -108,7 +120,7 @@ fi
 # The Watch app shows its sample plan in the simulator.
 watch=$(xcrun simctl list devices available | grep -E '^ +Apple Watch' | grep -oE '[0-9A-F-]{36}' | head -1 || true)
 watchapp=$(find build/Build/Products -maxdepth 2 -path '*watchsimulator/PostcardRunsWatch.app' | head -1)
-if [ -n "$watch" ] && [ -n "$watchapp" ]; then
+if wanted watch && [ -n "$watch" ] && [ -n "$watchapp" ]; then
   xcrun simctl boot "$watch" || true
   xcrun simctl bootstatus "$watch" -b > /dev/null
   xcrun simctl install "$watch" "$watchapp"
